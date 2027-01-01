@@ -161,24 +161,32 @@ namespace Lakpura.Sim
             if (node != null)
             {
                 float amount = Math.Min(node.Amount, (node.Carcass != 0 ? Defs.MeatRate : Defs.GatherRate(node.Kind)) * dt);
-                u.CarryAmount += amount;
+                u.CarryAmount += amount * Skill(u);
                 node.Amount -= amount;
                 if (node.Amount <= 0.001f) node.Dead = true;
             }
-            else u.CarryAmount += Defs.FarmRate * FarmBonus(farm) * dt;
+            else u.CarryAmount += Defs.FarmRate * FarmBonus(farm) * Skill(u) * dt;
         }
+
+        float Skill(Unit u) { return u.Owner == 0 ? 1f + GatherBonus : 1f; }
 
         static bool Works(Unit farmer, Building farm)
         {
             return farmer.TargetId == farm.Id && (farmer.Order == Order.Gather || farmer.Order == Order.Return);
         }
 
+        /// <summary>In a drought nothing grows without a wewa, and no more than usual beside one.</summary>
         public float FarmBonus(Building farm)
+        {
+            return Watered(farm) ? Drought ? 1f : Defs.ReservoirBonus : Drought ? 0f : 1f;
+        }
+
+        public bool Watered(Building farm)
         {
             foreach (var b in Buildings)
                 if (!b.Dead && b.Done && b.Type == BuildingType.Reservoir && b.Owner == farm.Owner && Dist(b, farm) <= Defs.ReservoirRange)
-                    return Defs.ReservoirBonus;
-            return 1f;
+                    return true;
+            return false;
         }
 
         void ReleaseFarm(Unit u)

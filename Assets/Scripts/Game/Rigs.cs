@@ -72,6 +72,7 @@ namespace Lakpura
                 case "YakkhaWarrior": return YakkhaWarrior();
                 case "Hero_Vijaya": return Vijaya();
                 case "Hero_Kuveni": return Kuveni();
+                case "Hero_Pandukabhaya": return Pandukabhaya();
                 case "Horseman": return Horseman();
                 case "WarElephant": return WarElephant();
                 case "Deer": return Deer();
@@ -272,9 +273,13 @@ namespace Lakpura
             return r;
         }
 
-        static Rig Vijaya()
+        static Rig Vijaya() { return SwordAndCape(Person(14, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8 }, new[] { 11, 12, 13 })); }
+
+        static Rig Pandukabhaya() { return SwordAndCape(Person(16, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8, 11 }, new[] { 12, 13, 14, 15 })); }
+
+        static Rig SwordAndCape(Rig r)
         {
-            var r = Person(14, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8 }, new[] { 11, 12, 13 }).Add(Tool, ArmTool, -0.25f, 0.49f, 0.20f, 7, 9).Add(Cape, Body, 0, 0.67f, -0.12f, 2);
+            r.Add(Tool, ArmTool, -0.25f, 0.49f, 0.20f, 7, 9).Add(Cape, Body, 0, 0.67f, -0.12f, 2);
             r.StandSeconds = 3.5f; r.StandFrames = 32;
             r.Pose = (clip, t) =>
             {

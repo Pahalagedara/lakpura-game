@@ -43,7 +43,7 @@ namespace LakpuraPack
         }
 
         // The models in Rigs.cs
-        static readonly string[] Movable = { "Villager", "Spearman", "Swordsman", "Archer", "Horseman", "WarElephant", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant" };
+        static readonly string[] Movable = { "Villager", "Spearman", "Swordsman", "Archer", "Horseman", "WarElephant", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant" };
 
         void OnPreprocessModel()
         {

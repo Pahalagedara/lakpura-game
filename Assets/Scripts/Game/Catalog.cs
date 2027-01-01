@@ -78,7 +78,7 @@ namespace Lakpura
                 case UnitType.Elephant: return "WarElephant" + Team(owner);
                 case UnitType.Vijaya: return "Hero_Vijaya";
                 case UnitType.Kuveni: return "Hero_Kuveni";
-                case UnitType.Pandukabhaya: return "Swordsman_Blue"; // until Hero_Pandukabhaya is made
+                case UnitType.Pandukabhaya: return "Hero_Pandukabhaya";
                 case UnitType.YakkhaWarrior: return "YakkhaWarrior";
                 case UnitType.Leopard:
                 case UnitType.Crocodile:

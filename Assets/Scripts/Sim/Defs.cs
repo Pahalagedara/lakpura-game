@@ -86,6 +86,8 @@ namespace Lakpura.Sim
             "Giritale Wewa", "Nachchaduwa Wewa", "Kaudulla Wewa", "Padaviya Wewa" };
         public const float ReservoirBonus = 1.4f;
         public const float FarmRate = 0.55f;
+        // Missions where people eat: without food, one villager after another leaves after this many seconds
+        public const float HungerPatience = 10f, FoodWarning = 30f; // seconds of food left when the warning comes
         public const float AdvanceTime = 40f;
         public const int QueueLimit = 5;
         public const float ForestSpeed = 1.2f; // yakkha warriors near trees

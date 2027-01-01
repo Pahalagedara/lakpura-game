@@ -391,6 +391,7 @@ namespace Lakpura
                 else if (b.Def.Trains.Length > 0) s += "\nTap the map to set where units go";
                 else if (b.Type == BuildingType.Hospital && root.Sim.Patients(b) > 0) s += "\nTaking care of " + root.Sim.Patients(b) + (root.Sim.Patients(b) == 1 ? " person" : " people");
                 else if (b.Type == BuildingType.Hospital && root.Sim.WhyNoMedicine(0, b) == null) s += "\nHeals people nearby. Strong medicine: +15% health for everyone";
+                else if (b.Type == BuildingType.Farm && root.Sim.Drought) s += root.Sim.Watered(b) ? "\nThe wewa keeps it green" : "\nDry. Nothing grows here without a wewa nearby";
                 else if (b.Type == BuildingType.Farm && root.Sim.FarmBonus(b) > 1f) s += "\nWatered by a wewa: +40% food";
                 else s += "\n" + b.Def.Help;
                 Set(details, s);

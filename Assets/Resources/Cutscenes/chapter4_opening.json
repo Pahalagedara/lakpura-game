@@ -1,0 +1,43 @@
+{
+  "length": 30, "dawnFrom": 3, "dawnTo": 26, "keepBuildings": true,
+  "clear": [
+    {"x": 21, "y": 25, "r": 11},
+    {"x": 34, "y": 35, "r": 12}
+  ],
+  "actors": [
+    {"id": "king", "model": "Hero_Pandukabhaya", "x": 22, "y": 23.5, "yaw": 0, "moves": [{"t": 25.2, "seconds": 0.01, "x": 22, "y": 23.5, "face": 180}]},
+    {"id": "man0", "model": "Villager_Blue", "x": 20.8, "y": 25.3, "yaw": 180},
+    {"id": "man1", "model": "Villager_Blue", "x": 21.6, "y": 25.3, "yaw": 180},
+    {"id": "man2", "model": "Villager_Blue", "x": 22.4, "y": 25.3, "yaw": 180},
+    {"id": "man3", "model": "Villager_Blue", "x": 23.2, "y": 25.3, "yaw": 180},
+    {"id": "man4", "model": "Villager_Blue", "x": 20.8, "y": 26.2, "yaw": 180},
+    {"id": "man5", "model": "Villager_Blue", "x": 21.6, "y": 26.2, "yaw": 180},
+    {"id": "man6", "model": "Villager_Blue", "x": 22.4, "y": 26.2, "yaw": 180},
+    {"id": "man7", "model": "Villager_Blue", "x": 23.2, "y": 26.2, "yaw": 180},
+    {"id": "chittaraja", "model": "YakkhaWarrior", "x": 38.5, "y": 39.5, "yaw": 215, "until": 25},
+    {"id": "cow0", "model": "Cow_Brown", "x": 30.6, "y": 31.2, "yaw": 45, "until": 25, "moves": [{"t": 15.4, "seconds": 5.2, "x": 35.6, "y": 36.6, "face": 200}]},
+    {"id": "cow1", "model": "Cow_White", "x": 29.3, "y": 31.8, "yaw": 45, "until": 25, "moves": [{"t": 15.52, "seconds": 5.2, "x": 34.3, "y": 37.2, "face": 120}]},
+    {"id": "cow2", "model": "Cow_White", "x": 31.9, "y": 30.5, "yaw": 45, "until": 25, "moves": [{"t": 15.64, "seconds": 5.2, "x": 36.9, "y": 35.9, "face": 260}]},
+    {"id": "cow3", "model": "Cow_White", "x": 30.2, "y": 29.6, "yaw": 45, "until": 25, "moves": [{"t": 15.76, "seconds": 5.2, "x": 35.2, "y": 35.0, "face": 20}]},
+    {"id": "cow4", "model": "Cow_Brown", "x": 32.3, "y": 32.0, "yaw": 45, "until": 25, "moves": [{"t": 15.88, "seconds": 5.2, "x": 37.3, "y": 37.4, "face": 230}]}
+  ],
+  "shots": [
+    {"t": 0, "seconds": 5, "a": {"x": 21, "y": 26, "h": 0.3, "distance": 17, "pitch": 26, "yaw": 200}, "b": {"x": 22, "y": 24.6, "h": 0.5, "distance": 8.5, "pitch": 18, "yaw": 212}},
+    {"t": 5.3, "seconds": 4.6, "a": {"x": 22.2, "y": 24.4, "h": 0.65, "distance": 5, "pitch": 10, "yaw": 262}, "b": {"x": 22.2, "y": 24.4, "h": 0.65, "distance": 4.4, "pitch": 9, "yaw": 266}},
+    {"t": 10.2, "seconds": 4.8, "a": {"x": 22, "y": 23.5, "h": 0.75, "distance": 2.8, "pitch": 7, "yaw": 246}, "b": {"x": 22, "y": 23.5, "h": 0.75, "distance": 2.5, "pitch": 6, "yaw": 242}},
+    {"t": 15.3, "seconds": 7.4, "a": {"x": 33, "y": 34, "h": 0.3, "distance": 13, "pitch": 22, "yaw": 225}, "b": {"x": 36, "y": 37, "h": 0.4, "distance": 8.5, "pitch": 16, "yaw": 214}},
+    {"t": 23, "seconds": 2.2, "a": {"x": 38.5, "y": 39.5, "h": 0.8, "distance": 3, "pitch": 7, "yaw": 205}, "b": {"x": 38.5, "y": 39.5, "h": 0.8, "distance": 2.7, "pitch": 6, "yaw": 203}},
+    {"t": 25.3, "seconds": 4.7, "a": {"x": 22, "y": 24.2, "h": 0.3, "distance": 11, "pitch": 36, "yaw": 45}, "b": {"x": 22, "y": 24, "h": 0, "distance": 21, "pitch": 48, "yaw": 45}}
+  ],
+  "captions": [
+    {"t": 1.6, "seconds": 4.2, "speaker": "name.villager", "text": "ch4.open1"},
+    {"t": 6, "seconds": 1.6, "speaker": "name.pandukabhaya", "text": "ch4.open2"},
+    {"t": 7.7, "seconds": 2.3, "speaker": "name.villager", "text": "ch4.open3"},
+    {"t": 10.6, "seconds": 4.3, "speaker": "name.pandukabhaya", "text": "ch4.open4"},
+    {"t": 16.2, "seconds": 4.6, "speaker": "name.villager", "text": "ch4.open5"},
+    {"t": 25.8, "seconds": 2.8, "speaker": "name.pandukabhaya", "text": "ch4.open6"}
+  ],
+  "sounds": [
+
+  ]
+}

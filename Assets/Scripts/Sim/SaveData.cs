@@ -37,7 +37,8 @@ namespace Lakpura.Sim
         public string[] dialogues = new string[0], tasks = new string[0];
         public int[] extraUnits = new int[0];
         public Pair[] flags = new Pair[0], named = new Pair[0], fallen = new Pair[0];
-        public bool alarmed;
+        public bool alarmed, drought;
+        public float appetite, hunger, gatherBonus;
         public int[] tiles, allowed;
         public string explored; // one 0 or 1 per tile
         public bool limited;
@@ -63,6 +64,7 @@ namespace Lakpura.Sim
             if (Mission == null) throw new InvalidOperationException("Only missions can be saved");
             var s = new SaveData
             {
+                drought = Drought, appetite = Appetite, hunger = hunger, gatherBonus = GatherBonus,
                 nextId = nextId, time = Time, limited = Allowed != null,
                 tiles = Array.ConvertAll(Map.Tiles, t => (int)t), explored = PackExplored(),
                 players = Array.ConvertAll(Players, p => new SaveData.PlayerData
@@ -100,7 +102,7 @@ namespace Lakpura.Sim
         public static Simulation Load(SaveData s, MissionDef def)
         {
             if (s.version != SaveData.CurrentVersion) throw new ArgumentException("The save is from another version");
-            var sim = new Simulation { Time = s.time };
+            var sim = new Simulation { Time = s.time, Drought = s.drought, Appetite = s.appetite, hunger = s.hunger, GatherBonus = s.gatherBonus };
             for (int i = 0; i < s.tiles.Length; i++)
             {
                 sim.Map.Tiles[i] = (Ground)s.tiles[i];

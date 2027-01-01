@@ -132,7 +132,7 @@ A hero who falls in battle ends the mission only where the chapter says so. Othe
 |---|---|---|
 | Chapter 1 | `Hero_Vijaya`, `Hero_Kuveni`, `VijayaShip`, `YakkhaHut` | Pond tile (use `Ground_Water`) |
 | Chapter 2 | `YakkhaWarrior`, `Campfire` as signal fire | Story pictures for the ending |
-| Chapter 3 | `Villager`, `Spearman`, `Horseman` | `Hero_Pandukabhaya` (until then, use `Swordsman_Blue` at 1.15 scale) |
+| Chapter 3 | `Villager`, `Spearman`, `Horseman` | None: `Hero_Pandukabhaya` is made |
 | Chapters 4 to 11 | `Dagoba`, `Gate`, `Wall`, `WallCorner`, `Monk` | Canal pieces, Bo sapling, Sigiriya rock, the heroes of each chapter |
 
 ## How to build it

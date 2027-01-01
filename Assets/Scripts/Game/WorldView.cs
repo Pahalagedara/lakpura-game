@@ -13,7 +13,7 @@ namespace Lakpura
             public Entity E;
             public Vector3 Pos;
             public float Yaw = -999f, Phase;
-            public bool Seen, Veiled;
+            public bool Seen, Veiled, Withered;
             public Renderer[] Renderers;
             public Material Own;
             public MeshFilter Shape;
@@ -21,7 +21,7 @@ namespace Lakpura
             public float DeadFor = -1f;
         }
 
-        public static Material Land, Ground, Bars, Ghost, Veil;
+        public static Material Land, Ground, Bars, Ghost, Veil, Dry;
 
         readonly GameRoot root;
         readonly Transform parent;
@@ -155,7 +155,7 @@ namespace Lakpura
             UpdateDying(dt);
 
             clouds.Update(dt);
-            if (scene != null) scene.DrawFloor(floor); else DrawGoal();
+            if (scene != null) { scene.DrawFloor(floor); scene.DrawRain(bars, right); } else DrawGoal();
             if (pingTime > 0)
             {
                 pingTime -= dt;
@@ -244,6 +244,7 @@ namespace Lakpura
             if (v.T.gameObject.activeSelf == hidden) v.T.gameObject.SetActive(!hidden);
             if (hidden) return;
             v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);
+            if (b.Type == BuildingType.Farm) Wither(v, Sim.Drought && !Sim.Watered(b));
             if (b.Type == BuildingType.Ship && Sim.Map.Tiles[Sim.Map.Index((int)b.X, (int)b.Z)] == Lakpura.Sim.Ground.Water)
             {
                 float rise, roll, lean;
@@ -267,6 +268,19 @@ namespace Lakpura
             if (!b.Done) bars.Bar(at - up * 0.24f, right, up, b.Size * 0.6f, 0.1f, b.Progress, new Color32(240, 200, 80, 255));
         }
 
+        /// <summary>A paddy field without water turns brown in a drought.</summary>
+        static void Wither(Visual v, bool on)
+        {
+            if (v.Withered == on) return;
+            v.Withered = on;
+            foreach (var r in v.T.GetComponentsInChildren<Renderer>())
+            {
+                if (v.Own == null) v.Own = r.sharedMaterial;
+                if (Dry == null) { Dry = new Material(v.Own); Dry.SetColor("_BaseColor", new Color(1f, 0.66f, 0.36f)); }
+                r.sharedMaterial = on ? Dry : v.Own;
+            }
+        }
+
         /// <summary>The light of a fire on the ground.</summary>
         public static void FireGlow(OverlayMesh floor, float x, float z, int id, float size)
         {
@@ -279,7 +293,6 @@ namespace Lakpura
             var v = Get(u, () =>
             {
                 var t = Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent);
-                if (u.Type == UnitType.Pandukabhaya) t.localScale *= 1.15f;
                 return t;
             });
             if (v.Shape == null)

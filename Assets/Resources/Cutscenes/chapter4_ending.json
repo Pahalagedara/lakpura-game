@@ -1,0 +1,45 @@
+{
+  "length": 34, "dawnFrom": 0, "dawnTo": 0, "rainFrom": 9, "rainTo": 17, "fadeOut": true, "elsewhere": true,
+  "clear": [
+    {"x": 36, "y": 37, "r": 17}
+  ],
+  "actors": [
+    {"id": "wewa", "model": "Wewa_Blue", "x": 36, "y": 35.6, "yaw": 0},
+    {"id": "field0", "model": "PaddyField", "x": 40.4, "y": 34.8, "yaw": 0},
+    {"id": "field1", "model": "PaddyField", "x": 42.5, "y": 34.8, "yaw": 0},
+    {"id": "field2", "model": "PaddyField", "x": 40.4, "y": 37, "yaw": 0},
+    {"id": "field3", "model": "PaddyField", "x": 42.5, "y": 37, "yaw": 0},
+    {"id": "field4", "model": "PaddyField", "x": 32, "y": 34.6, "yaw": 0},
+    {"id": "field5", "model": "PaddyField", "x": 32, "y": 36.8, "yaw": 0},
+    {"id": "field6", "model": "PaddyField", "x": 29.9, "y": 34.6, "yaw": 0},
+    {"id": "house0", "model": "House_Blue", "x": 33.2, "y": 30.6, "yaw": 15},
+    {"id": "house1", "model": "House_Blue", "x": 39.4, "y": 30.4, "yaw": 340},
+    {"id": "king", "model": "Hero_Pandukabhaya", "x": 35.5, "y": 38.4, "yaw": 0, "moves": [{"t": 17.6, "seconds": 0.01, "x": 35.5, "y": 38.4, "face": 180}]},
+    {"id": "chittaraja", "model": "YakkhaWarrior", "x": 36.7, "y": 38.4, "yaw": 0, "moves": [{"t": 18, "seconds": 0.01, "x": 36.7, "y": 38.4, "face": 180}]},
+    {"id": "girl", "model": "Villager_Blue", "x": 39.6, "y": 41.8, "yaw": 200, "moves": [{"t": 18.6, "seconds": 2.4, "x": 37.9, "y": 37.9, "face": 250}]},
+    {"id": "man0", "model": "Villager_Blue", "x": 33.6, "y": 39.4, "yaw": 40},
+    {"id": "man1", "model": "Villager_Blue", "x": 32.7, "y": 38.8, "yaw": 60},
+    {"id": "man2", "model": "Villager_Blue", "x": 38.6, "y": 40.2, "yaw": 330},
+    {"id": "man3", "model": "Villager_Blue", "x": 39.5, "y": 39.4, "yaw": 310},
+    {"id": "cow0", "model": "Cow_Brown", "x": 34.4, "y": 41.3, "yaw": 20},
+    {"id": "cow1", "model": "Cow_White", "x": 35.9, "y": 42, "yaw": 350},
+    {"id": "cow2", "model": "Cow_White", "x": 37.3, "y": 41.4, "yaw": 10},
+    {"id": "abhaya", "model": "Swordsman_Red", "x": 33.2, "y": 40.4, "yaw": 40, "flag": "abhaya_spared", "least": 1}
+  ],
+  "shots": [
+    {"t": 0, "seconds": 6, "a": {"x": 36, "y": 36.5, "h": 0.2, "distance": 17, "pitch": 30, "yaw": 190}, "b": {"x": 36, "y": 37.6, "h": 0.4, "distance": 10, "pitch": 20, "yaw": 186}},
+    {"t": 6.3, "seconds": 5.2, "a": {"x": 36.1, "y": 38.4, "h": 0.75, "distance": 4, "pitch": 8, "yaw": 188}, "b": {"x": 36.1, "y": 38.4, "h": 0.75, "distance": 3.5, "pitch": 6, "yaw": 184}},
+    {"t": 11.8, "seconds": 5.6, "a": {"x": 35.9, "y": 40.6, "h": 0.5, "distance": 7.5, "pitch": 15, "yaw": 160}, "b": {"x": 35.9, "y": 40.2, "h": 0.5, "distance": 6.2, "pitch": 12, "yaw": 166}},
+    {"t": 17.7, "seconds": 5.8, "a": {"x": 36.2, "y": 36.6, "h": 0.3, "distance": 8.5, "pitch": 26, "yaw": 20}, "b": {"x": 36.2, "y": 36.4, "h": 0.3, "distance": 7, "pitch": 22, "yaw": 12}},
+    {"t": 23.8, "seconds": 10, "a": {"x": 36.1, "y": 38.2, "h": 0.7, "distance": 4.6, "pitch": 10, "yaw": 182}, "b": {"x": 36.1, "y": 36.4, "h": 0.2, "distance": 19, "pitch": 36, "yaw": 180}}
+  ],
+  "captions": [
+    {"t": 2.4, "seconds": 3.4, "speaker": "name.pandukabhaya", "text": "ch4.rain1"},
+    {"t": 6.9, "seconds": 2.6, "speaker": "name.chittaraja", "text": "ch4.rain2"},
+    {"t": 19.4, "seconds": 3.8, "speaker": "name.villager", "text": "ch4.rain3"},
+    {"t": 25, "seconds": 4.8, "speaker": "name.pandukabhaya", "text": "ch4.rain4"}
+  ],
+  "sounds": [
+    {"t": 17, "sound": "AgeUp"}
+  ]
+}

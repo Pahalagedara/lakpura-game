@@ -245,8 +245,9 @@ public class WildlifeTests
             { "chapter1", new[] { new[] { 25.5f, 17.5f }, new[] { 31f, 32f }, new[] { 32.6f, 33.4f }, new[] { 30f, 30f } } },
             { "chapter2", new[] { new[] { 26f, 22f }, new[] { 18f, 37f }, new[] { 49f, 28f }, new[] { 38f, 52f }, new[] { 35f, 36f } } },
             { "chapter3", new[] { new[] { 18f, 15.5f }, new[] { 30f, 20f }, new[] { 44f, 12f }, new[] { 22f, 50f }, new[] { 50f, 24f }, new[] { 35.5f, 9f } } },
+            { "chapter4", new[] { new[] { 37.5f, 38.5f }, new[] { 36f, 37f }, new[] { 30f, 10f }, new[] { 24f, 23f }, new[] { 43f, 37f } } },
         };
-        var expected = new Dictionary<string, string> { { "chapter1", "Crocodile 1, Deer 4" }, { "chapter2", "Leopard 1" }, { "chapter3", "Boar 2, Deer 4, WildElephant 1" } };
+        var expected = new Dictionary<string, string> { { "chapter1", "Crocodile 1, Deer 4" }, { "chapter2", "Leopard 1" }, { "chapter3", "Boar 2, Deer 4, WildElephant 1" }, { "chapter4", "Boar 2, Deer 5, WildElephant 1" } };
         foreach (var chapter in places)
         {
             var sim = MissionRunner.Start(Story.Mission(chapter.Key), null);

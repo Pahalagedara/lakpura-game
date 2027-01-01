@@ -160,7 +160,7 @@ public class MissionTests
     [Test]
     public void Map_IsRoundAndEverythingIsOnIt()
     {
-        var all = new List<Simulation> { Begin(), Begin2(), Begin3(0) };
+        var all = new List<Simulation> { Begin(), Begin2(), Begin3(0), MissionRunner.Start(Story.Mission("chapter4"), null) };
         for (int seed = 1; seed <= 8; seed++) all.Add(Simulation.NewGame(seed * 1000, Difficulty.Normal));
         foreach (var sim in all)
         {

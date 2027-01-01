@@ -15,7 +15,7 @@
     {"id": "patrol0", "model": "Spearman_Red", "x": 10.9, "y": 40.6, "yaw": 180, "until": 28.5, "moves": [{"t": 1.4, "seconds": 4.6, "x": 12.4, "y": 35.5, "face": 180}, {"t": 20.4, "seconds": 2.6, "x": 15.2, "y": 33.6}, {"t": 23.0, "seconds": 6, "x": 14.0, "y": 25.5}]},
     {"id": "patrol1", "model": "Spearman_Red", "x": 10.4, "y": 41.5, "yaw": 180, "until": 28.5, "moves": [{"t": 1.5, "seconds": 4.6, "x": 11.7, "y": 36.4, "face": 180}, {"t": 20.9, "seconds": 2.6, "x": 14.92, "y": 33.6}, {"t": 23.5, "seconds": 6, "x": 13.72, "y": 25.5}]},
     {"id": "patrol2", "model": "Spearman_Red", "x": 11.2, "y": 41.5, "yaw": 180, "until": 28.5, "moves": [{"t": 1.6, "seconds": 4.6, "x": 12.9, "y": 36.4, "face": 180}, {"t": 21.4, "seconds": 2.6, "x": 15.36, "y": 33.6}, {"t": 24.0, "seconds": 6, "x": 14.16, "y": 25.5}]},
-    {"id": "prince", "model": "Swordsman_Blue", "x": 10, "y": 38, "yaw": 180, "from": 28.5},
+    {"id": "prince", "model": "Hero_Pandukabhaya", "x": 10, "y": 38, "yaw": 180, "from": 28.5},
     {"id": "spear0", "model": "Spearman_Blue", "x": 8.3, "y": 40, "yaw": 180, "from": 28.5},
     {"id": "spear1", "model": "Spearman_Blue", "x": 9.1, "y": 40, "yaw": 180, "from": 28.5},
     {"id": "spear2", "model": "Spearman_Blue", "x": 9.9, "y": 40, "yaw": 180, "from": 28.5},

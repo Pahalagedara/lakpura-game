@@ -78,6 +78,7 @@ MonoBehaviour:
   - {fileID: 6551892753164354155, guid: 1a30ee883663bb646873f016e69d6c6d, type: 3}
   - {fileID: 7281390885602370321, guid: aaa6f1256fa9ba84094335068606bb40, type: 3}
   - {fileID: 6172359062058350722, guid: 77137bdc2e29ec544a5150925c1e3794, type: 3}
+  - {fileID: 7544731013381370379, guid: b61957aa851e0b34ab4744103b7fe0cf, type: 3}
   icons:
   - {fileID: 2800000, guid: b74f89e8a0b378b41b982598d1213402, type: 3}
   - {fileID: 2800000, guid: 4c2b6c8a11bc3624aa61f80cdfa48e69, type: 3}
@@ -135,6 +136,7 @@ MonoBehaviour:
   - {fileID: 2800000, guid: c63cfb380489b4c42aff8609c86249b1, type: 3}
   - {fileID: 2800000, guid: 01c62c996b2c59e4eb09c715c772965c, type: 3}
   - {fileID: 2800000, guid: dc597166783a17e4eab31b4808677641, type: 3}
+  - {fileID: 2800000, guid: b44ab08eb3f15aa48999b45444817a1d, type: 3}
   sounds:
   - {fileID: 8300000, guid: ceff8710e5cd7d5418ad3788c0cc35c1, type: 3}
   - {fileID: 8300000, guid: 2a2b8bbfcaf85c6448ae10a5019fe1c1, type: 3}

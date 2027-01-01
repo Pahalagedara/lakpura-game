@@ -78,7 +78,7 @@ namespace Lakpura.Sim
         public ActionDef[] done = new ActionDef[0];
     }
 
-    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone }
+    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone, People }
 
     [Serializable]
     public class TriggerDef
@@ -96,7 +96,7 @@ namespace Lakpura.Sim
         public bool gathered;
     }
 
-    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown, PlayScene }
+    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown, PlayScene, Drought, Appetite, GatherBonus }
 
     [Serializable]
     public class ActionDef
@@ -104,6 +104,7 @@ namespace Lakpura.Sim
         public string type;
         public string unit, building, name, text, flag;
         public int owner, from, value = 1, count = 1;
+        // Drought: value 1 begins it and 0 ends it. Appetite: value is the food each person eats in a minute. GatherBonus: value in percent.
         /// <summary>Use the number stored in this flag instead of count.</summary>
         public string countFlag;
         /// <summary>Remove: always leave at least this many.</summary>
@@ -132,8 +133,8 @@ namespace Lakpura.Sim
     [Serializable] public class ChoiceDef { public string text, flag, next; public int value = 1; }
 
     /// <summary>Type: UnitDefeated (with unit), NoVillagers, NoPalace
-    /// or NoHome (no villagers, and no palace to train more).</summary>
-    [Serializable] public class LoseDef { public string type, unit, text; }
+    /// NoHome (no villagers, and no palace to train more) or FewPeople (fewer than count during a drought).</summary>
+    [Serializable] public class LoseDef { public string type, unit, text; public int count; }
 
     [Serializable] public class DialogueDef { public string id; public LineDef[] lines = new LineDef[0]; }
     [Serializable] public class LineDef { public string speaker, text, portrait; }

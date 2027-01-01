@@ -13,6 +13,8 @@ namespace Lakpura
         public float length;
         /// <summary>It begins in the light of dawn, which turns to day between these two times.</summary>
         public float dawnFrom, dawnTo;
+        /// <summary>It begins to rain at the first time, and pours from the second. 0: no rain.</summary>
+        public float rainFrom, rainTo;
         /// <summary>Ends in black instead of gliding into the game's own view.</summary>
         public bool fadeOut;
         /// <summary>The player's buildings stay in view; otherwise they are hidden like all the real people.</summary>
@@ -201,6 +203,28 @@ namespace Lakpura
             var v = View(Def, t);
             root.Cam.Pose(new Vector3(v.x, v.h, v.y), v.distance, v.pitch, v.yaw);
             root.SetDawn(Def.dawnTo > 0 ? 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Def.dawnFrom, Def.dawnTo, t)) : 0f);
+            root.SetRain(Rain(t));
+        }
+
+        float Rain(float t) { return Def.rainTo > 0 ? Mathf.InverseLerp(Def.rainFrom, Def.rainTo, t) : 0f; }
+
+        /// <summary>Falling streaks around the place the camera looks at, and rings where drops land.</summary>
+        public void DrawRain(OverlayMesh air, Vector3 right)
+        {
+            const int Drops = 260;
+            const float Top = 7f;
+            float heavy = Rain(Time);
+            if (heavy <= 0) return;
+            var v = View(Def, Mathf.Min(Time, Def.length));
+            float reach = Mathf.Clamp(v.distance * 0.8f, 4f, 14f);
+            Vector3 w = right * 0.012f, fall = new Vector3(0.05f, 0.42f, 0);
+            for (int i = 0; i < Drops * heavy; i++)
+            {
+                float way = Time * (1.5f + 0.25f * (i % 5)) + i * 0.618f, n = Mathf.Floor(way);
+                float x = Mathf.Repeat(Mathf.Sin(i * 12.9898f + n * 3.1f) * 43758.5f, 1f) - 0.5f, z = Mathf.Repeat(Mathf.Sin(i * 78.233f + n * 5.7f) * 24634.6f, 1f) - 0.5f;
+                var p = new Vector3(v.x + x * 2f * reach, Top * (1f - (way - n)), v.y + z * 2f * reach);
+                air.Quad(p - w, p + w, p + w + fall, p - w + fall, new Color32(215, 230, 245, 120));
+            }
         }
 
         /// <summary>The rocking of a ship on the water.</summary>

@@ -255,15 +255,15 @@
   "dialogues": [
     {
       "id": "hide",
-      "lines": [{"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch3.hide1"}, {"speaker": "name.pandukabhaya", "portrait": "Swordsman_Blue", "text": "ch3.hide2"}]
+      "lines": [{"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch3.hide1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch3.hide2"}]
     },
     {"id": "alarm", "lines": [{"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch3.alarm1"}]},
-    {"id": "camp", "lines": [{"speaker": "name.pandukabhaya", "portrait": "Swordsman_Blue", "text": "ch3.camp1"}]},
+    {"id": "camp", "lines": [{"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch3.camp1"}]},
     {
       "id": "villages",
       "lines": [
         {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch3.villages1"},
-        {"speaker": "name.pandukabhaya", "portrait": "Swordsman_Blue", "text": "ch3.villages2"}
+        {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch3.villages2"}
       ]
     },
     {"id": "join_food", "lines": [{"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch3.food1"}]},
@@ -274,18 +274,18 @@
       "id": "chiefs",
       "lines": [
         {"speaker": "name.chittaraja", "portrait": "YakkhaWarrior", "text": "ch3.chiefs1"},
-        {"speaker": "name.pandukabhaya", "portrait": "Swordsman_Blue", "text": "ch3.chiefs2"}
+        {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch3.chiefs2"}
       ]
     },
     {"id": "chiefs_terms", "lines": [{"speaker": "name.kalavela", "portrait": "YakkhaWarrior", "text": "ch3.terms1"}]},
     {"id": "chiefs_taken", "lines": [{"speaker": "name.kalavela", "portrait": "YakkhaWarrior", "text": "ch3.taken1"}]},
     {
       "id": "town",
-      "lines": [{"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch3.town1"}, {"speaker": "name.pandukabhaya", "portrait": "Swordsman_Blue", "text": "ch3.town2"}]
+      "lines": [{"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch3.town1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch3.town2"}]
     },
     {
       "id": "abhaya",
-      "lines": [{"speaker": "name.abhaya", "portrait": "Swordsman_Red", "text": "ch3.abhaya1"}, {"speaker": "name.pandukabhaya", "portrait": "Swordsman_Blue", "text": "ch3.abhaya2"}]
+      "lines": [{"speaker": "name.abhaya", "portrait": "Swordsman_Red", "text": "ch3.abhaya1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch3.abhaya2"}]
     }
   ],
   "ending": [{"portrait": "Palace_Blue", "text": "ch3.end1"}, {"portrait": "YakkhaHut", "text": "ch3.end2"}, {"portrait": "Wewa_Blue", "text": "ch3.end3"}]

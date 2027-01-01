@@ -418,11 +418,43 @@ namespace Lakpura.Sim
             for (int i = 0; i < Buildings.Count; i++) if (!Buildings[i].Dead) UpdateBuilding(Buildings[i], dt);
             foreach (var p in Projectiles) UpdateProjectile(p, dt);
 
+            if (Appetite > 0) Eat(dt);
             RemoveDead();
             UpdateVision(dt);
             UpdatePopulation();
             if (Mission != null) Mission.Step(dt); else CheckWinner();
         }
+
+        // ---------------------------------------------------------------- Dry seasons and hungry people (only in missions)
+
+        /// <summary>The rain has failed: paddy fields away from a wewa give nothing.</summary>
+        public bool Drought;
+        /// <summary>Food that each of the player's people eats in a minute. 0: nobody has to eat.</summary>
+        public float Appetite;
+        /// <summary>How much more the player's villagers bring in, such as 0.1 for 10%.</summary>
+        public float GatherBonus;
+        float hunger, warnTimer;
+
+        public int People(int owner) { int n = 0; foreach (var u in Units) if (!u.Dead && u.Owner == owner) n++; return n; }
+
+        void Eat(float dt)
+        {
+            var p = Players[0];
+            float each = Appetite / 60f * People(0);
+            p.Stock[0] = Math.Max(0, p.Stock[0] - each * dt);
+            warnTimer -= dt;
+            if (p.Stock[0] < each * Defs.FoodWarning && warnTimer <= 0) { warnTimer = Defs.FoodWarning; EmitFor(0, EventKind.FoodLow); }
+            if (p.Stock[0] > 0) { hunger = Math.Max(0, hunger - dt); return; }
+            hunger += dt;
+            if (hunger < Defs.HungerPatience) return;
+            hunger = 0;
+            var leaver = Units.Find(u => !u.Dead && u.Owner == 0 && u.Type == UnitType.Villager && u.Order == Order.Idle) ?? Units.FindLast(u => !u.Dead && u.Owner == 0 && u.Type == UnitType.Villager);
+            if (leaver == null) return;
+            Emit(EventKind.PersonLeft, leaver);
+            Vanish(leaver);
+        }
+
+        void EmitFor(int owner, EventKind kind) { if (Events.Count < 500) Events.Add(new SimEvent { Kind = kind, Owner = owner }); }
 
         void RemoveDead()
         {

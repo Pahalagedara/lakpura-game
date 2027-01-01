@@ -203,6 +203,7 @@ namespace Lakpura.Sim
         bool IsLost(LoseDef l)
         {
             if (l.type == "UnitDefeated") return Defeated(l.unit);
+            if (l.type == "FewPeople") return sim.Drought && sim.People(0) < l.count;
             if (l.type == "NoPalace") return !sim.HasFinished(0, BuildingType.Palace);
             if (l.type == "NoHome" && sim.HasFinished(0, BuildingType.Palace)) return false; // it can train new villagers
             if (l.type != "NoVillagers" && l.type != "NoHome") throw new ArgumentException("Unknown way to lose: " + l.type);
@@ -251,6 +252,7 @@ namespace Lakpura.Sim
                     return held >= t.seconds;
                 case TriggerType.GroupDefeated: return GroupDefeated(t.group);
                 case TriggerType.TasksDone: return CountTasks() >= t.count;
+                case TriggerType.People: return sim.People(t.owner) >= t.count;
                 case TriggerType.DialogueEnded: return dialogues.Count == 0;
                 default: return chosen >= 0;
             }
@@ -284,6 +286,7 @@ namespace Lakpura.Sim
                 else if (t.type == "BuildingFinished") Add(list, t.building, Count(t.building, t.owner, true), t.count);
                 else if (t.type == "BuildingDestroyed") Add(list, t.building, standing - Count(t.building, t.owner, false), t.count);
                 else if (t.type == "HoldTime") Add(list, "Time", (int)held, (int)t.seconds);
+                else if (t.type == "People") Add(list, "People", sim.People(t.owner), t.count);
                 else if (t.type == "TasksDone") Add(list, "Tasks", CountTasks(), t.count);
             }
         }
@@ -359,6 +362,9 @@ namespace Lakpura.Sim
                     if (Def.Dialogue(a.text) == null) throw new ArgumentException("No dialogue called '" + a.text + "'");
                     dialogues.Add(a.text);
                     return;
+                case ActionType.Drought: sim.Drought = a.value != 0; return;
+                case ActionType.Appetite: sim.Appetite = a.value; return;
+                case ActionType.GatherBonus: sim.GatherBonus = a.value / 100f; return;
                 case ActionType.PlayScene: SceneId = a.text; return;
                 case ActionType.SetFlag: Flags[a.flag] = a.value; return;
                 case ActionType.GiveResources: sim.Players[a.owner].Refund(new Cost(a.food, a.wood, a.gold)); return;

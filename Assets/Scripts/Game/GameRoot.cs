@@ -87,6 +87,23 @@ namespace Lakpura
             Shader.SetGlobalColor("_RtsTint", night ? new Color(0.46f, 0.54f, 0.78f) : Color.white);
         }
 
+        /// <summary>The hard yellow light of a drought, from 0 to 1.</summary>
+        void SetDry(float k)
+        {
+            sun.color = Color.Lerp(new Color(1f, 0.95f, 0.85f), new Color(1f, 0.86f, 0.58f), k);
+            Shader.SetGlobalColor("_RtsTint", Color.Lerp(Color.white, new Color(1.08f, 0.93f, 0.66f), k));
+        }
+
+        /// <summary>Grey light under rain clouds, from 0 to 1. Comes after SetDawn.</summary>
+        public void SetRain(float k)
+        {
+            if (k <= 0) return;
+            sun.color = Color.Lerp(sun.color, new Color(0.78f, 0.84f, 0.92f), k);
+            sun.intensity *= 1f - 0.35f * k;
+            Shader.SetGlobalColor("_RtsTint", Color.Lerp(Color.white, new Color(0.74f, 0.82f, 0.86f), k));
+            Cam.Sky(Color.Lerp(new Color(0.84f, 0.88f, 0.92f), new Color(0.55f, 0.62f, 0.68f), k));
+        }
+
         /// <summary>1 is the first light of dawn, 0 full day.</summary>
         public void SetDawn(float k)
         {
@@ -122,9 +139,12 @@ namespace Lakpura
             if (Sim.Mission != null) Sim.Mission.CloseScene();
         }
 
+        float dry; // how much of the drought shows in the light
+
         void Use(Simulation sim, int seed)
         {
             EndScene();
+            dry = sim.Drought ? 1f : 0f;
             SetNight(sim.Mission != null && sim.Mission.Def.night);
             Sfx.Calm();
             if (View != null) { View.ShowGhost(false, 0, 0, 0, false); View.Destroy(); }
@@ -224,6 +244,7 @@ namespace Lakpura
             else if (InGame) Controls.Cancel();
             else if (!InGame) Cam.MoveBy(new Vector3(Mathf.Sin(Time.time * 0.05f), 0, Mathf.Cos(Time.time * 0.07f)) * dt);
 
+            if (Scene == null && (dry > 0 || Sim.Drought)) SetDry(dry = Mathf.MoveTowards(dry, Sim.Drought ? 1f : 0f, dt / 4f));
             FollowMission();
             if (Scene == null && InGame && !Paused && !ended && Sim.Mission != null) PlayScene(Sim.Mission.SceneId);
             if (Scene != null && !Paused && !hud.Story.IntroOpen)
@@ -298,6 +319,8 @@ namespace Lakpura
                 switch (e.Kind)
                 {
                     case EventKind.UnderAttack: hud.Toast(e.By != 0 ? "A " + Defs.Of(e.By).Name.ToLower() + " is attacking!" : "You're under attack!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); break;
+                    case EventKind.FoodLow: hud.Toast("Food is running out! Your people need to eat"); Sfx.Play(Sound.Alarm); break;
+                    case EventKind.PersonLeft: hud.Toast("There is no food. Someone has left the city"); hud.PingMinimap(e.X, e.Z); break;
                     case EventKind.MedicineReady: hud.Toast("Strong medicine is ready! All your people have 15% more health"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.BuildingDone:
