@@ -68,7 +68,7 @@
   ],
   "dialogues": [
     {"id": "low", "lines": [{"speaker": "name.chittaraja", "portrait": "YakkhaWarrior", "text": "ch4.low1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch4.low2"}, {"speaker": "name.chittaraja", "portrait": "YakkhaWarrior", "text": "ch4.low3"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch4.low4"}]},
-    {"id": "dug", "lines": [{"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch4.dug1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch4.dug2"}]},
+    {"id": "dug", "lines": [{"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch4.dug1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch4.dug2"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch4.dug3"}]},
     {"id": "abhaya", "lines": [{"speaker": "name.abhaya", "portrait": "Swordsman_Red", "text": "ch4.abhaya1"}]},
     {"id": "fields", "lines": [{"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch4.fields1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch4.fields2"}]},
     {"id": "dry", "lines": [{"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch4.dry1"}, {"speaker": "name.pandukabhaya", "portrait": "Hero_Pandukabhaya", "text": "ch4.dry2"}]},

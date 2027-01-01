@@ -2,7 +2,73 @@
 
 A single-player campaign that runs from Prince Vijaya's landing to the age of the great reservoirs. It follows the Mahavamsa and its continuation, the Culavamsa, and turns each episode into a mission.
 
-Build chapters 1 to 3 first. They are the first release. The rest can ship as updates.
+Chapters 1 to 5 are built. The rest can ship as updates.
+
+## Progress and plan
+
+Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here when its work is committed.
+
+### Done
+
+- [x] **Chapter 1, The Landing:** mission, opening, meeting with Kuveni, ending pictures
+- [x] **Chapter 2, Kuveni's Bargain:** mission with the choice, opening, ending pictures
+- [x] **Chapter 3, The Herdsman Prince:** mission with 4 villages and the choice about Abhaya, opening, ending scene, ending pictures
+- [x] **Chapter 4, The First Wewa:** city and drought mission, opening, ending scene, ending pictures
+- [x] **Chapter 5, The Hill of Mihintale:** build and escort mission, three scenes, ending pictures
+- [x] Mission system: steps, choices that carry over to later chapters, guides, saving
+- [x] Painted story map of the island, with real places and history notes
+- [x] Clouds over unexplored land, minimap, sounds, menus
+- [x] Wild animals: deer and boar to hunt; leopard, crocodile and elephant as dangers
+- [x] Moving people, soldiers, heroes and animals
+- [x] Hospital with strong medicine, and taking down buildings for 70% of their cost
+- [x] Three ages, the dagoba and monks
+- [x] Full read-through of the story of chapters 1 to 5, with five text fixes
+
+### To do next
+
+- [ ] **Next chapter** button on the victory screen
+- [ ] Play all five chapters on a real phone, and note speed, text size and difficulty
+
+### To do for chapter 6, Two Kings
+
+Finish each step before the next.
+
+1. [ ] Walls and gates that the player can build. Today walls are only placed by a mission map
+2. [ ] Siege: war elephants break gates, soldiers on watchtowers shoot over walls
+3. [ ] Hero models: Dutugemunu, Elara and the elephant Kandula
+4. [ ] Side choice before the mission, remembered by the campaign
+5. [ ] Dutugemunu's mission: march north, take Vijithapura, duel
+6. [ ] Elara's mission: three disputes to judge, hold the city, duel
+7. [ ] The duel on elephants
+8. [ ] The shared ending at Elara's tomb
+9. [ ] Tests that play both sides to the end
+
+Read the ground rules again before writing this chapter. The war is about a throne, both kings are honourable, and neither side is named after a people.
+
+### To do for chapters 7 to 11
+
+| # | Chapter | New work it needs |
+|---|---|---|
+| 7 | The King in the Caves | Hidden camps to move between, supply raids, hero model for Valagamba |
+| 8 | The Tank Builder | Canals that link reservoirs, canal models, hero model for Mahasen |
+| 9 | The Lion Rock | Sigiriya model, high ground, a score for time held, hero model for Kashyapa |
+| 10 | The Long Return | Two cities to retake at once, hero model for Vijayabahu |
+| 11 | Not One Drop | Three kingdoms on one map, a very large reservoir, hero model for Parakramabahu |
+
+### To do before release
+
+- [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, and the yakkha chiefs
+- [ ] Someone who knows Buddhism well reads chapter 5
+- [ ] Sinhala and Tamil story texts, written or checked by native speakers. All 259 are still empty, so the story is only in English
+- [ ] App icon
+- [ ] Signing key for the store, kept safe and outside git
+- [ ] App bundle (AAB) for Google Play
+- [ ] iOS build
+
+### Ideas for later
+
+- Blacksmith, market and the stone resource. The models for the two buildings are ready
+- Painted pictures for the endings. A picture named after its text, such as `Resources/Story/ch2.end1`, replaces the model
 
 ## Ground rules
 
@@ -15,19 +81,19 @@ Build chapters 1 to 3 first. They are the first release. The rest can ship as up
 
 ## Chapters
 
-| # | Chapter | Leader | Traditional date | Tag | Mission type | New thing learned |
+| # | Chapter | Leader | Traditional date | Tag | Mission type | New thing learned | Status |
 |---|---|---|---|---|---|---|
-| 1 | The Landing | Vijaya | 543 BCE | Legend | Explore and settle | Moving, gathering, building |
-| 2 | Kuveni's Bargain | Vijaya and Kuveni | 543 BCE | Legend | Night raid, then a choice | Combat, heroes |
-| 3 | The Herdsman Prince | Pandukabhaya | 437 BCE | Chronicle | Gather allies, win the throne | Training an army, alliances |
-| 4 | The First Wewa | Pandukabhaya | after 437 BCE | Chronicle | Economy, no enemy | Wewa and paddy fields |
-| 5 | The Hill of Mihintale | Devanampiya Tissa | 3rd century BCE | History | Build and escort | Monks, dagoba |
-| 6 | Two Kings | Dutugemunu or Elara | 161 BCE | Chronicle | Siege and duel, playable from both sides | Elephants, walls, gates |
-| 7 | The King in the Caves | Valagamba | about 103 to 89 BCE | Chronicle | Survive, then return | Raids with few units |
-| 8 | The Tank Builder | Mahasen | 3rd to 4th century CE | History | Large building mission | Canals, many reservoirs |
-| 9 | The Lion Rock | Kashyapa I | late 5th century CE | History | Defend a fortress | Watchtowers, high ground |
-| 10 | The Long Return | Vijayabahu I | 1070 CE | History | Retake two cities | Two fronts |
-| 11 | Not One Drop | Parakramabahu I | 1153 to 1186 CE | History | Finale: unite and build | Everything |
+| 1 | The Landing | Vijaya | 543 BCE | Legend | Explore and settle | Moving, gathering, building | Done |
+| 2 | Kuveni's Bargain | Vijaya and Kuveni | 543 BCE | Legend | Night raid, then a choice | Combat, heroes | Done |
+| 3 | The Herdsman Prince | Pandukabhaya | 437 BCE | Chronicle | Gather allies, win the throne | Training an army, alliances | Done |
+| 4 | The First Wewa | Pandukabhaya | after 437 BCE | Chronicle | Economy, no enemy | Wewa and paddy fields | Done |
+| 5 | The Hill of Mihintale | Devanampiya Tissa | 3rd century BCE | History | Build and escort | Monks, dagoba | Done |
+| 6 | Two Kings | Dutugemunu or Elara | 161 BCE | Chronicle | Siege and duel, playable from both sides | Elephants, walls, gates | Next |
+| 7 | The King in the Caves | Valagamba | about 103 to 89 BCE | Chronicle | Survive, then return | Raids with few units | Planned |
+| 8 | The Tank Builder | Mahasen | 3rd to 4th century CE | History | Large building mission | Canals, many reservoirs | Planned |
+| 9 | The Lion Rock | Kashyapa I | late 5th century CE | History | Defend a fortress | Watchtowers, high ground | Planned |
+| 10 | The Long Return | Vijayabahu I | 1070 CE | History | Retake two cities | Two fronts | Planned |
+| 11 | Not One Drop | Parakramabahu I | 1153 to 1186 CE | History | Finale: unite and build | Everything | Planned |
 
 ## Chapter 1: The Landing
 
@@ -48,6 +114,8 @@ Build chapters 1 to 3 first. They are the first release. The rest can ship as up
 | 6 | Build the palace of Tambapanni | Palace finished: **win** |
 
 **Lose if** Vijaya falls or no villagers are left.
+
+**Ending:** five still pictures. Vijaya asks before drinking from the pond, and Kuveni comes to live in the palace.
 
 **Key lines**
 - *Kuveni:* "You drink from my pond and call the shore empty."
@@ -121,6 +189,7 @@ Build chapters 1 to 3 first. They are the first release. The rest can ship as up
 | Vijaya | 260 | 14 | *Lion's Call:* nearby soldiers hit 25% harder for 10 s | 60 s |
 | Kuveni | 180 | 8 | *Forest Veil:* hides herself and 6 units near trees for 12 s | 75 s |
 | Pandukabhaya | 280 | 13 | *Common Cause:* heals nearby allies by 30% | 70 s |
+| Tissa | 250 | 12 | *Helping Hands:* nearby villagers work 50% faster for 15 s | 60 s |
 
 A hero who falls in battle ends the mission only where the chapter says so. Otherwise they return at the palace after 45 seconds.
 

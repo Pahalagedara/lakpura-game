@@ -96,5 +96,12 @@
     { "id": "missing", "lines": [
       { "speaker": "name.follower", "portrait": "Villager_Blue", "text": "ch1.missing1" },
       { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.missing2" } ] }
+  ],
+  "ending": [
+    { "portrait": "Hero_Vijaya", "text": "ch1.end1" },
+    { "speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch1.end2" },
+    { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.end3" },
+    { "portrait": "Palace_Blue", "text": "ch1.end4" },
+    { "portrait": "Campfire", "text": "ch1.end5" }
   ]
 }
