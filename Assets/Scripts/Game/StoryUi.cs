@@ -167,7 +167,7 @@ namespace Lakpura
         public void Update()
         {
             var run = Run;
-            bool on = run != null && !IntroOpen && root.Sim.Winner < 0;
+            bool on = run != null && !IntroOpen && root.Scene == null && root.Sim.Winner < 0;
             Show(objective.gameObject, on);
             var d = on ? run.Dialogue : null;
             if (d != null && shown != d) { shown = d; lineIndex = 0; ShowLine(); }

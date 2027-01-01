@@ -4,6 +4,7 @@ namespace Lakpura
 {
     public class CameraRig
     {
+        static readonly Color Plain = new Color(0.27f, 0.38f, 0.21f);
         const float Pitch = 48f, MinDistance = 11f, MaxDistance = 34f;
 
         public readonly Camera Camera;
@@ -23,9 +24,8 @@ namespace Lakpura
             Camera.nearClipPlane = 1f;
             Camera.farClipPlane = 150f;
             Camera.clearFlags = CameraClearFlags.SolidColor;
-            Camera.backgroundColor = new Color(0.27f, 0.38f, 0.21f);
-            Camera.transform.rotation = Quaternion.Euler(Pitch, 45f, 0f);
-            Apply();
+            Camera.backgroundColor = Plain;
+            Release();
         }
 
         public void LookAt(float x, float z) { focus = new Vector3(x, 0, z); Apply(); }
@@ -33,6 +33,24 @@ namespace Lakpura
         public void MoveBy(Vector3 delta) { focus += new Vector3(delta.x, 0, delta.z); Apply(); }
 
         public void Zoom(float factor) { distance = Mathf.Clamp(distance * factor, MinDistance, MaxDistance); Apply(); }
+
+        /// <summary>Free camera for cut scenes. Call Release to go back to the player's view.</summary>
+        public void Pose(Vector3 at, float away, float pitch, float yaw)
+        {
+            Camera.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            Camera.transform.position = at - Camera.transform.forward * away;
+        }
+
+        /// <summary>What shows beyond the edge of the world when the camera looks far.</summary>
+        public void Sky(Color c) { Camera.backgroundColor = c; }
+
+        public void Release()
+        {
+            Camera.transform.rotation = Quaternion.Euler(Pitch, 45f, 0f);
+            Camera.backgroundColor = Plain;
+            distance = 21f;
+            Apply();
+        }
 
         void Apply()
         {

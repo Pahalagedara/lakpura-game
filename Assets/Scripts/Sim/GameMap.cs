@@ -55,7 +55,7 @@ namespace Lakpura.Sim
                 for (int i = x; i < x + size; i++)
                 {
                     Occupant[Index(i, j)] = id;
-                    Blocked[Index(i, j)] = block;
+                    Blocked[Index(i, j)] = block || Tiles[Index(i, j)] == Ground.Water;
                 }
         }
 

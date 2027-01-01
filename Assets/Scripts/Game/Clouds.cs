@@ -13,6 +13,8 @@ namespace Lakpura
         static Material material, shade;
 
         readonly Simulation sim;
+        /// <summary>A cut scene that clears some ground for itself.</summary>
+        Cutscene scene;
         readonly Texture2D mask;
         readonly byte[] pixels;
         readonly float[] now, target;
@@ -60,6 +62,13 @@ namespace Lakpura
 
         public void Destroy() { Object.Destroy(mask); }
 
+        public void Light(Cutscene s)
+        {
+            scene = s;
+            Retarget();
+            if (s != null) { target.CopyTo(now, 0); Upload(); }
+        }
+
         public void Update(float dt)
         {
             if (version != sim.VisionVersion) Retarget();
@@ -84,7 +93,13 @@ namespace Lakpura
                 for (int x = 0; x < n; x++)
                 {
                     int covered = 0, dark = 0;
-                    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { if (!sim.Seen(x + i, y + j)) covered++; if (!sim.InSight(x + i, y + j)) dark++; }
+                    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) 
+                    {
+                        // At the map's edge this opens the view over the sea beyond, as the mask repeats there
+                        if (scene != null && scene.Clear(x + i + 0.5f, y + j + 0.5f)) continue;
+                        if (!sim.Seen(x + i, y + j)) covered++;
+                        if (!sim.InSight(x + i, y + j)) dark++;
+                    }
                     target[(y * n + x) * 2] = covered / 9f;
                     target[(y * n + x) * 2 + 1] = dark / 9f;
                 }

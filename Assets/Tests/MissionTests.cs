@@ -43,6 +43,9 @@ public class MissionTests
         var run = sim.Mission;
         var vijaya = new List<Unit> { run.Find("vijaya") };
         Assert.AreEqual(5, Villagers(sim).Count);
+        var ship = sim.Buildings.Find(b => b.Type == BuildingType.Ship);
+        for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) Assert.AreEqual(Ground.Water, sim.Map.Tiles[sim.Map.Index(ship.TileX + x, ship.TileY + y)], "the ship lies in the sea");
+        Assert.IsTrue(sim.Map.Walkable(ship.TileX + 4, ship.TileY + 1), "and can be reached from the beach");
         Assert.IsNotNull(sim.CmdBuild(0, BuildingType.Palace, 20, 20, Villagers(sim)), "palace must be locked at first");
 
         Talk(sim);
@@ -477,7 +480,38 @@ public class MissionTests
             foreach (var s in m.steps) { keys.Add(s.objective); foreach (var c in s.choices) keys.Add(c.text); foreach (var t in s.tasks) keys.Add(t.objective); }
             foreach (var d in m.dialogues) foreach (var l in d.lines) { keys.Add(l.speaker); keys.Add(l.text); }
             foreach (var l in m.ending) { if (!string.IsNullOrEmpty(l.speaker)) keys.Add(l.speaker); keys.Add(l.text); }
+            if (!string.IsNullOrEmpty(m.opening)) foreach (var c in Cutscene.Load(m.opening).captions) { if (!string.IsNullOrEmpty(c.speaker)) keys.Add(c.speaker); keys.Add(c.text); }
             foreach (var k in keys) Assert.IsTrue(Texts.Has(k), id + " has no text for '" + k + "'");
+        }
+    }
+
+    [Test]
+    public void Openings_EndWhereTheMissionStarts()
+    {
+        foreach (string id in Story.Chapters)
+        {
+            var m = Story.Mission(id);
+            if (string.IsNullOrEmpty(m.opening)) continue;
+            var def = Cutscene.Load(m.opening);
+            var sim = MissionRunner.Start(m, null);
+            int onStage = 0;
+            foreach (var a in def.actors)
+            {
+                Assert.IsTrue(System.Array.Exists(Catalog.Get.prefabs, p => p.name == a.model), "no model " + a.model);
+                if (a.until < def.length) continue;
+                onStage++;
+                Vector3 p; float yaw, moving;
+                Cutscene.Where(def, a, def.length, out p, out yaw, out moving);
+                Assert.AreEqual(0, moving, a.id + " is still moving at the end");
+                bool same = sim.Units.Exists(u => u.Owner == 0 && Catalog.UnitModel(u.Type, 0) == a.model && Simulation.Dist(u.X, u.Z, p.x, p.z) < 0.05f)
+                    || sim.Buildings.Exists(b => b.Owner == 0 && Catalog.BuildingModel(b.Type, 0) == a.model && Simulation.Dist(b.X, b.Z, p.x, p.z) < 0.05f);
+                Assert.IsTrue(same, a.id + " ends at " + p + ", where nobody like that stands");
+            }
+            Assert.AreEqual(sim.Units.FindAll(u => u.Owner == 0).Count + sim.Buildings.FindAll(b => b.Owner == 0).Count, onStage, "everybody is in the scene");
+            var last = Cutscene.View(def, def.length);
+            Assert.AreEqual(21f, last.distance); Assert.AreEqual(48f, last.pitch); Assert.AreEqual(45f, last.yaw);
+            foreach (var s in def.sounds) Names.Parse<Sound>(s.sound);
+            for (int i = 0; i < def.captions.Length; i++) Assert.LessOrEqual(def.captions[i].t + def.captions[i].seconds, i + 1 < def.captions.Length ? def.captions[i + 1].t : def.length);
         }
     }
 

@@ -12,7 +12,7 @@ namespace Lakpura
             public Transform T;
             public Entity E;
             public Vector3 Pos;
-            public float Yaw, Phase;
+            public float Yaw = -999f, Phase;
             public bool Seen, Veiled;
             public Renderer[] Renderers;
             public Material Own;
@@ -32,6 +32,7 @@ namespace Lakpura
         readonly Mesh terrain;
         readonly List<Goal> goals = new List<Goal>();
         readonly Dictionary<int, float> hitFlash = new Dictionary<int, float>();
+        Cutscene scene;
         Transform ghost;
         BuildingType ghostType;
         Vector3 pingPos;
@@ -91,6 +92,9 @@ namespace Lakpura
             pingTime = 0.5f;
         }
 
+        /// <summary>Shows a cut scene in the world instead of the player's own people and ship. Null ends it.</summary>
+        public void Stage(Cutscene s) { scene = s; clouds.Light(s); }
+
         public void ShowGhost(bool show, BuildingType type, float x, float z, bool valid)
         {
             if (!show)
@@ -149,7 +153,7 @@ namespace Lakpura
             UpdateDying(dt);
 
             clouds.Update(dt);
-            DrawGoal();
+            if (scene != null) scene.DrawFloor(floor); else DrawGoal();
             if (pingTime > 0)
             {
                 pingTime -= dt;
@@ -187,7 +191,7 @@ namespace Lakpura
 
         void UpdateNode(ResourceNode n)
         {
-            if (!Sim.Seen(n)) return;
+            if (!Sim.Seen(n) && (scene == null || !scene.Clear(n.X, n.Z))) return;
             if (visuals.TryGetValue(n.Id, out var known) && n.Amount >= n.MaxAmount) { known.Seen = true; return; }
             var v = Get(n, () =>
             {
@@ -217,7 +221,16 @@ namespace Lakpura
                 t.rotation = Quaternion.Euler(0, alongZ && !alongX ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
+            bool hidden = scene != null && b.Owner == 0;
+            if (v.T.gameObject.activeSelf == hidden) v.T.gameObject.SetActive(!hidden);
+            if (hidden) return;
             v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);
+            if (b.Type == BuildingType.Ship && Sim.Map.Tiles[Sim.Map.Index((int)b.X, (int)b.Z)] == Lakpura.Sim.Ground.Water)
+            {
+                float rise, roll, lean;
+                Cutscene.Rock(Time.time, 0.35f, out rise, out roll, out lean);
+                v.T.SetPositionAndRotation(new Vector3(b.X, rise - 0.12f, b.Z), Quaternion.Euler(lean, BuildingYaw(b.Type), roll));
+            }
             if (b.Type == BuildingType.SignalFire)
             {
                 float flame = 1f + 0.12f * Mathf.Sin(Time.time * 9f + b.Id) + 0.08f * Mathf.Sin(Time.time * 23f);
@@ -243,7 +256,8 @@ namespace Lakpura
                 if (u.Type == UnitType.Pandukabhaya) t.localScale *= 1.15f;
                 return t;
             });
-            bool big = u.Type == UnitType.Elephant, seen = Sim.InSight(u);
+            if (v.Yaw < -900f) v.Yaw = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg; // new: no turning on the spot
+            bool big = u.Type == UnitType.Elephant, seen = Sim.InSight(u) && (scene == null || u.Owner != 0);
             if (v.T.gameObject.activeSelf != seen) v.T.gameObject.SetActive(seen);
             if (!seen) { v.Pos = new Vector3(u.X, 0, u.Z); return; }
 

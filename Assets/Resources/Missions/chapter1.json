@@ -1,6 +1,6 @@
 {
   "id": "chapter1",
-  "title": "ch1.title", "intro": "ch1.intro", "tag": "tag.legend", "date": "ch1.date", "win": "ch1.win",
+  "title": "ch1.title", "intro": "ch1.intro", "tag": "tag.legend", "date": "ch1.date", "win": "ch1.win", "opening": "chapter1_opening",
   "seed": 543,
   "food": 150, "wood": 100, "gold": 0,
   "allow": ["Storehouse", "House"],
@@ -29,7 +29,7 @@
     { "kind": "Wood", "x": 28, "y": 57, "count": 45 }
   ],
   "setup": [
-    { "type": "Spawn", "building": "Ship", "owner": 0, "x": 9, "y": 15 },
+    { "type": "Spawn", "building": "Ship", "owner": 0, "x": 7, "y": 15 },
     { "type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 48, "y": 50 },
     { "type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 51, "y": 47 },
     { "type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 50, "y": 53 },

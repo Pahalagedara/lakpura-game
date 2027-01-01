@@ -30,7 +30,7 @@ namespace Lakpura.Sim
                         {
                             int edge = f.x + (int)Math.Round(Math.Sin(y * 0.33) * 1.2 + Math.Sin(y * 0.11 + 1) * 1.5);
                             for (int x = 0; x < edge + f.w; x++)
-                                if (x < edge && sim.Map.Occupant[sim.Map.Index(x, y)] == 0) sim.Map.SetWater(x, y); // never under the ship
+                                if (x < edge) sim.Map.SetWater(x, y); // under a ship as well
                                 else if (sim.Map.InBounds(x, y)) sim.Map.Tiles[sim.Map.Index(x, y)] = Ground.Sand;
                         }
                         break;

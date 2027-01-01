@@ -10,3 +10,4 @@
 *.aab
 .vs/
 .idea/
+/.utmp/

@@ -30,6 +30,7 @@ namespace Lakpura
         readonly Button idleButton;
         readonly Minimap minimap;
         public readonly StoryUi Story;
+        readonly CutsceneUi sceneUi;
         Button continueButton;
         Button[] chapterButtons;
         Text soundLabel;
@@ -46,10 +47,14 @@ namespace Lakpura
             this.root = root;
             canvas = UiKit.Canvas();
             boxSelect = UiKit.Box(canvas.transform, "Selection box", new Color(0.6f, 1f, 0.5f, 0.22f), false);
+            var under = UiKit.Group(canvas.transform, "Cut scene");
+            UiKit.Fill(under);
             safe = UiKit.Group(canvas.transform, "Safe area");
             UiKit.Fill(safe);
             game = UiKit.Group(safe, "Game");
             UiKit.Fill(game);
+
+            sceneUi = new CutsceneUi(root, under, safe);
 
             // Top bar
             var top = UiKit.Box(game, "Top bar", UiKit.Panel);
@@ -210,6 +215,8 @@ namespace Lakpura
         }
 
         public void ShowGame() { Story.HideAll(); Show(null); game.gameObject.SetActive(true); Refresh(); }
+        /// <summary>Bars and captions in place of the game's controls. 'cut': it was skipped.</summary>
+        public void ShowScene(bool on, bool cut = false) { game.gameObject.SetActive(!on); sceneUi.Show(on, cut); Refresh(); }
         public void ShowPause(bool on) { Show(on ? pause : null); }
 
         public void ShowEnd(bool won)
@@ -252,6 +259,7 @@ namespace Lakpura
                 if (toastTime <= 0) toastBox.gameObject.SetActive(false);
             }
             DrawBox();
+            sceneUi.Update(dt);
             if (!root.InGame) return;
             Story.Update();
             infoGroup.alpha = actionsGroup.alpha = Story.Talking ? 0 : 1; // the dialogue box sits on top of them

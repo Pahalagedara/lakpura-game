@@ -19,6 +19,8 @@ namespace Lakpura
         /// <summary>False while the menu is up; two AIs then play in the background.</summary>
         public bool InGame { get; private set; }
         public bool Paused { get; private set; }
+        /// <summary>The cut scene that is playing, or null.</summary>
+        public Cutscene Scene { get; private set; }
 
         public readonly List<Unit> Selection = new List<Unit>();
         readonly HashSet<int> selectedIds = new HashSet<int>();
@@ -81,8 +83,41 @@ namespace Lakpura
             Shader.SetGlobalColor("_RtsTint", night ? new Color(0.46f, 0.54f, 0.78f) : Color.white);
         }
 
+        /// <summary>1 is the first light of dawn, 0 full day.</summary>
+        public void SetDawn(float k)
+        {
+            sun.color = Color.Lerp(new Color(1f, 0.95f, 0.85f), new Color(1f, 0.64f, 0.42f), k);
+            sun.intensity = Mathf.Lerp(1.1f, 0.85f, k);
+            RenderSettings.ambientLight = Color.Lerp(new Color(0.55f, 0.57f, 0.62f), new Color(0.44f, 0.41f, 0.56f), k);
+            var tint = Color.Lerp(Color.white, new Color(1f, 0.76f, 0.66f), k);
+            Shader.SetGlobalColor("_RtsTint", tint);
+            Cam.Sky(new Color(0.84f, 0.88f, 0.92f) * tint * tint.g);
+        }
+
+        void PlayScene(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            Scene = new Cutscene(this, Cutscene.Load(id));
+            View.Stage(Scene);
+            hud.ShowScene(true);
+        }
+
+        /// <summary>Ends the cut scene, whether it has finished or is being skipped.</summary>
+        public void EndScene()
+        {
+            if (Scene == null) return;
+            bool cut = !Scene.Over;
+            Scene.Destroy();
+            Scene = null;
+            View.Stage(null);
+            Cam.Release();
+            SetNight(Sim.Mission != null && Sim.Mission.Def.night);
+            hud.ShowScene(false, cut);
+        }
+
         void Use(Simulation sim, int seed)
         {
+            EndScene();
             SetNight(sim.Mission != null && sim.Mission.Def.night);
             Sfx.Calm();
             if (View != null) { View.ShowGhost(false, 0, 0, 0, false); View.Destroy(); }
@@ -118,7 +153,8 @@ namespace Lakpura
         {
             var def = Story.Mission(id);
             OpenMission(MissionRunner.Start(def, Story.Flags()), 0);
-            hud.Story.ShowIntro(def);
+            PlayScene(def.opening);
+            hud.Story.ShowIntro(def); // the scene waits behind it
         }
 
         /// <summary>Carries on from the last save.</summary>
@@ -144,7 +180,7 @@ namespace Lakpura
         {
             var m = Sim.Mission;
             if (m == null || !InGame) return;
-            if (m.CameraWaiting) { m.CameraWaiting = false; Cam.LookAt(m.CameraX, m.CameraZ); }
+            if (m.CameraWaiting && (Scene == null || hud.Story.IntroOpen)) { m.CameraWaiting = false; Cam.LookAt(m.CameraX, m.CameraZ); if (Scene != null) Scene.Update(0); }
             if (m.StepsEntered == savedStep || Sim.Winner >= 0) return;
             bool first = m.StepsEntered == 1;
             savedStep = m.StepsEntered;
@@ -169,7 +205,7 @@ namespace Lakpura
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back(); // also Android's back button
 
-            bool waiting = hud.Story.IntroOpen || (Sim.Mission != null && Sim.Mission.Waiting);
+            bool waiting = hud.Story.IntroOpen || Scene != null || (Sim.Mission != null && Sim.Mission.Waiting);
             if (!Paused && !ended && !waiting)
             {
                 accumulator += dt;
@@ -182,6 +218,11 @@ namespace Lakpura
             else if (!InGame) Cam.MoveBy(new Vector3(Mathf.Sin(Time.time * 0.05f), 0, Mathf.Cos(Time.time * 0.07f)) * dt);
 
             FollowMission();
+            if (Scene != null && !Paused && !hud.Story.IntroOpen)
+            {
+                Scene.Update(dt);
+                if (Scene.Over) EndScene();
+            }
             HandleEvents();
             PruneSelection();
             if (Placing) View.ShowGhost(true, PlacingType, GhostCentre.x, GhostCentre.z, Sim.CanPlace(PlacingType, ghostX, ghostY, 0));
@@ -211,6 +252,7 @@ namespace Lakpura
         void Back()
         {
             if (!InGame || ended) return;
+            if (Scene != null && !Paused && !hud.Story.IntroOpen) { EndScene(); return; }
             if (Placing) CancelPlacing(); else SetPaused(!Paused);
         }
 

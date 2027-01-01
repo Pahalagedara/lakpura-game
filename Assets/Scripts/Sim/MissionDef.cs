@@ -18,6 +18,8 @@ namespace Lakpura.Sim
         public StepDef[] steps = new StepDef[0];
         public LoseDef[] lose = new LoseDef[0];
         public bool night;
+        /// <summary>Cut scene shown after the intro (Resources/Cutscenes).</summary>
+        public string opening;
         /// <summary>Done once, when a sentry raises the alarm.</summary>
         public ActionDef[] alarm = new ActionDef[0];
         /// <summary>Names of heroes who return at the palace some time after they fall.</summary>
