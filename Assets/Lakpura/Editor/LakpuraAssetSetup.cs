@@ -49,6 +49,7 @@ namespace LakpuraPack
             m.materialImportMode = ModelImporterMaterialImportMode.None; // prefabs share one material instead
             m.importAnimation = false;
             m.animationType = ModelImporterAnimationType.None;
+            m.isReadable = Path.GetFileName(assetPath).StartsWith("Villager"); // Puppet.cs makes its poses while the game runs
         }
 
         void OnPreprocessAudio()

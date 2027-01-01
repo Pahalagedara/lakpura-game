@@ -16,6 +16,8 @@ namespace Lakpura
             public bool Seen, Veiled;
             public Renderer[] Renderers;
             public Material Own;
+            public MeshFilter Shape; // only for those with moving arms and legs
+            public Puppet Puppet;
             public float DeadFor = -1f;
         }
 
@@ -279,6 +281,11 @@ namespace Lakpura
                 if (u.Type == UnitType.Pandukabhaya) t.localScale *= 1.15f;
                 return t;
             });
+            if (v.Puppet == null && Puppet.Has(u.Type))
+            {
+                v.Puppet = Puppet.Get(Catalog.UnitModel(u.Type, u.Owner));
+                v.Shape = v.T.GetComponentInChildren<MeshFilter>();
+            }
             if (v.Yaw < -900f) v.Yaw = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg; // new: no turning on the spot
             bool big = u.Type == UnitType.Elephant || u.Type == UnitType.WildElephant, seen = Sim.InSight(u) && scene == null;
             if (v.T.gameObject.activeSelf != seen) v.T.gameObject.SetActive(seen);
@@ -289,12 +296,21 @@ namespace Lakpura
             float want = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg;
             v.Yaw = Mathf.LerpAngle(v.Yaw, want, 1f - Mathf.Exp(-dt * 10f));
             int swing = Swing(v.Phase);
-            v.Phase += dt * (u.Moving ? (big || (u.Def.Animal && u.Order == Order.Move && !Running(v, u)) ? 7f : 12f) : u.Working ? 7f : 0f);
+            v.Phase += dt * (u.Moving ? v.Puppet != null ? 15f : (big || (u.Def.Animal && u.Order == Order.Move && !Running(v, u)) ? 7f : 12f) : u.Working ? 7f : 0f);
             if (u.Working && !u.IsMilitary && Swing(v.Phase) != swing) root.WorkSound(u);
             SetVeil(v, u.VeilTime > 0);
 
             float bob = 0, lean = 0, roll = 0;
-            if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
+            bool loaded = u.Carrying && u.Order != Order.Idle;
+            if (v.Puppet != null)
+            {
+                float turn = v.Phase / (Mathf.PI * 2f);
+                var clip = u.Moving ? !loaded ? Clip.Walk : u.CarryKind == ResKind.Food ? Clip.CarryFood : u.CarryKind == ResKind.Wood ? Clip.CarryWood : Clip.CarryGold : u.Working ? Clip.Work : Clip.Stand;
+                // The stroke lands when the working sound is heard
+                var mesh = v.Puppet.At(clip, clip == Clip.Work ? turn - 0.25f + Puppet.Strike : clip == Clip.Stand ? Time.time * 0.4f + u.Id * 0.37f : turn);
+                if (v.Shape.sharedMesh != mesh) v.Shape.sharedMesh = mesh;
+            }
+            else if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
             else if (u.Working) lean = (0.5f + 0.5f * Mathf.Sin(v.Phase)) * (big ? 9f : 20f);
             if (u.Warning > 0) { roll = Mathf.Sin(Time.time * 7f) * 5f; lean = -4f; } // swaying, head up
             v.T.position = v.Pos + Vector3.up * bob;
@@ -321,7 +337,7 @@ namespace Lakpura
                 if (u.SpotTime > 0) bars.Bar(head + up * 0.3f, right, up, 0.9f, 0.15f, u.SpotTime / Defs.SentryDelay, new Color32(255, 90, 50, 255));
             }
             if (selected || Flashing(u.Id)) bars.Bar(head, right, up, big ? 0.9f : 0.55f, 0.09f, u.Hp / u.MaxHp, HealthColor(u.Hp / u.MaxHp));
-            if (u.Carrying && u.Order != Order.Idle)
+            if (loaded && (v.Puppet == null || !u.Moving))
             {
                 // Little load marker behind the villager
                 float a = v.Yaw * Mathf.Deg2Rad;

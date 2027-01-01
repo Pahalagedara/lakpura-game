@@ -51,6 +51,9 @@ namespace Lakpura
             return t;
         }
 
+        /// <summary>The mesh of a model, before anything moved it.</summary>
+        public Mesh Model(string name) { return prefabByName[name].GetComponentInChildren<MeshFilter>().sharedMesh; }
+
         public AudioClip Sound(string name)
         {
             AudioClip c;
