@@ -86,6 +86,8 @@ namespace Lakpura
         readonly GameRoot root;
         readonly Transform parent;
         readonly Transform[] bodies;
+        readonly Puppet[] puppets;
+        readonly MeshFilter[] shapes;
         readonly bool[] absent;
         readonly Light[] lights;
         Material dark;
@@ -106,12 +108,16 @@ namespace Lakpura
             Def = def;
             parent = new GameObject("Cut scene").transform;
             bodies = new Transform[def.actors.Length];
+            puppets = new Puppet[def.actors.Length];
+            shapes = new MeshFilter[def.actors.Length];
             absent = new bool[def.actors.Length];
             lights = new Light[def.actors.Length];
             for (int i = 0; i < bodies.Length; i++)
             {
                 bodies[i] = Catalog.Get.Spawn(def.actors[i].model, parent);
                 bodies[i].localScale *= def.actors[i].scale;
+                puppets[i] = Puppet.Get(def.actors[i].model);
+                shapes[i] = bodies[i].GetComponentInChildren<MeshFilter>();
                 if (def.actors[i].light > 0)
                 {
                     var l = lights[i] = new GameObject("Fire light").AddComponent<Light>();
@@ -174,12 +180,17 @@ namespace Lakpura
                     roll = Mathf.Sin(beat) * 9f;
                     lean = 7f;
                 }
-                else if (moving > 0)
+                else if (moving > 0 && puppets[i] == null)
                 {
                     float phase = t * 12f + i * 0.7f;
                     p.y += Mathf.Abs(Mathf.Sin(phase)) * 0.06f;
                     roll = Mathf.Sin(phase) * 5f;
                     lean = 4f;
+                }
+                if (puppets[i] != null)
+                {
+                    bool steps = moving > 0 && !a.floats;
+                    shapes[i].sharedMesh = puppets[i].At(steps ? Clip.Walk : Clip.Stand, t / (steps ? 0.42f : puppets[i].Rig.StandSeconds) + i * 0.37f);
                 }
                 bodies[i].SetPositionAndRotation(p, Quaternion.Euler(lean, yaw, roll));
                 if (lights[i] != null) lights[i].intensity = 2.6f * (1f + 0.12f * Mathf.Sin(t * 9f + i) + 0.08f * Mathf.Sin(t * 23f + i));

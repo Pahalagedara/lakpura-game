@@ -16,8 +16,8 @@ namespace Lakpura
             public bool Seen, Veiled;
             public Renderer[] Renderers;
             public Material Own;
-            public MeshFilter Shape; // only for those with moving arms and legs
-            public Puppet Puppet;
+            public MeshFilter Shape;
+            public Puppet Puppet; // null without moving arms and legs
             public float DeadFor = -1f;
         }
 
@@ -281,7 +281,7 @@ namespace Lakpura
                 if (u.Type == UnitType.Pandukabhaya) t.localScale *= 1.15f;
                 return t;
             });
-            if (v.Puppet == null && Puppet.Has(u.Type))
+            if (v.Shape == null)
             {
                 v.Puppet = Puppet.Get(Catalog.UnitModel(u.Type, u.Owner));
                 v.Shape = v.T.GetComponentInChildren<MeshFilter>();
@@ -296,7 +296,7 @@ namespace Lakpura
             float want = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg;
             v.Yaw = Mathf.LerpAngle(v.Yaw, want, 1f - Mathf.Exp(-dt * 10f));
             int swing = Swing(v.Phase);
-            v.Phase += dt * (u.Moving ? v.Puppet != null ? 15f : (big || (u.Def.Animal && u.Order == Order.Move && !Running(v, u)) ? 7f : 12f) : u.Working ? 7f : 0f);
+            v.Phase += dt * (u.Moving ? v.Puppet != null ? StepRate(u, v.Puppet.Rig) : (big ? 7f : 12f) : u.Working ? 7f : 0f);
             if (u.Working && !u.IsMilitary && Swing(v.Phase) != swing) root.WorkSound(u);
             SetVeil(v, u.VeilTime > 0);
 
@@ -305,9 +305,14 @@ namespace Lakpura
             if (v.Puppet != null)
             {
                 float turn = v.Phase / (Mathf.PI * 2f);
-                var clip = u.Moving ? !loaded ? Clip.Walk : u.CarryKind == ResKind.Food ? Clip.CarryFood : u.CarryKind == ResKind.Wood ? Clip.CarryWood : Clip.CarryGold : u.Working ? Clip.Work : Clip.Stand;
-                // The stroke lands when the working sound is heard
-                var mesh = v.Puppet.At(clip, clip == Clip.Work ? turn - 0.25f + Puppet.Strike : clip == Clip.Stand ? Time.time * 0.4f + u.Id * 0.37f : turn);
+                var rig = v.Puppet.Rig;
+                var clip = !u.Moving ? u.Working ? Clip.Work : Clip.Stand
+                    : loaded ? u.CarryKind == ResKind.Food ? Clip.CarryFood : u.CarryKind == ResKind.Wood ? Clip.CarryWood : Clip.CarryGold
+                    : u.Def.Animal && !u.Wandering ? Clip.Run : Clip.Walk;
+                // A soldier's or animal's blow lands when it hurts, a villager's stroke when the working sound is heard
+                if (clip == Clip.Work) turn = rig.Strike + (u.IsMilitary || u.Def.Animal ? 1f - Mathf.Clamp01(u.Cooldown / u.Def.Cooldown) : turn - 0.25f);
+                else if (clip == Clip.Stand) turn = Time.time / rig.StandSeconds + u.Id * 0.37f;
+                var mesh = v.Puppet.At(clip, turn);
                 if (v.Shape.sharedMesh != mesh) v.Shape.sharedMesh = mesh;
             }
             else if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
@@ -347,8 +352,11 @@ namespace Lakpura
             }
         }
 
-        /// <summary>Whether an animal is running rather than wandering.</summary>
-        static bool Running(Visual v, Unit u) { return (v.Pos - new Vector3(u.X, 0, u.Z)).sqrMagnitude > 0.02f; }
+        /// <summary>How fast the legs have to go for the feet to keep up with the ground.</summary>
+        static float StepRate(Unit u, Rig rig)
+        {
+            return Mathf.PI * 2f * u.Def.Speed * (u.Wandering ? Defs.AnimalCalmSpeed / rig.Walk : 1f / (u.Def.Animal ? rig.Run : rig.Walk));
+        }
 
         /// <summary>Counts the strokes of the working animation.</summary>
         static int Swing(float phase) { return Mathf.FloorToInt((phase - Mathf.PI * 0.5f) / (Mathf.PI * 2f)); }

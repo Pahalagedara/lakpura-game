@@ -76,6 +76,8 @@ namespace Lakpura.Sim
         internal int PathIndex;
         internal float RepathTimer, AcquireTimer;
         internal int PathFails, GoalKey;
+        /// <summary>An animal that wanders rather than runs.</summary>
+        public bool Wandering { get { return Def.Animal && Order == Order.Move && Fright <= 0; } }
         internal float Fright;     // seconds an animal keeps running
         public float Calm;         // seconds a dangerous animal leaves people alone
         public float Warning;      // how long a wild elephant has been warning someone

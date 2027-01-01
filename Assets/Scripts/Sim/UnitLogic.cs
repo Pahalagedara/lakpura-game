@@ -381,7 +381,7 @@ namespace Lakpura.Sim
         {
             float d = Dist(u.X, u.Z, x, z);
             if (d < 0.001f) return true;
-            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Def.Animal && u.Order == Order.Move && u.Fright <= 0 ? Defs.AnimalCalmSpeed : 1f);
+            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Wandering ? Defs.AnimalCalmSpeed : 1f);
             float step = Math.Min(d, speed * dt);
             float nx = u.X + (x - u.X) / d * step, nz = u.Z + (z - u.Z) / d * step;
             if (!Map.WalkableAt(nx, nz) && Map.WalkableAt(u.X, u.Z)) return false;

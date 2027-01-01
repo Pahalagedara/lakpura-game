@@ -42,6 +42,9 @@ namespace LakpuraPack
             return Vector4.zero;
         }
 
+        // The models in Rigs.cs
+        static readonly string[] Movable = { "Villager", "Spearman", "Swordsman", "Archer", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant" };
+
         void OnPreprocessModel()
         {
             if (!assetPath.StartsWith(Root)) return;
@@ -49,7 +52,7 @@ namespace LakpuraPack
             m.materialImportMode = ModelImporterMaterialImportMode.None; // prefabs share one material instead
             m.importAnimation = false;
             m.animationType = ModelImporterAnimationType.None;
-            m.isReadable = Path.GetFileName(assetPath).StartsWith("Villager"); // Puppet.cs makes its poses while the game runs
+            m.isReadable = System.Array.IndexOf(Movable, Path.GetFileNameWithoutExtension(assetPath).Replace("_Blue", "").Replace("_Red", "")) >= 0; // Puppet.cs makes its poses while the game runs
         }
 
         void OnPreprocessAudio()

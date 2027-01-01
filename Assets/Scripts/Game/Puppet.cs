@@ -1,174 +1,229 @@
 using System.Collections.Generic;
-using Lakpura.Sim;
 using UnityEngine;
 
 namespace Lakpura
 {
-    public enum Clip { Stand, Walk, Work, CarryFood, CarryWood, CarryGold }
+    /// <summary>Work is also the fight. A puppet that lacks a movement uses the nearest one.</summary>
+    public enum Clip { Stand, Walk, Run, Work, CarryFood, CarryWood, CarryGold }
 
     /// <summary>
-    /// Makes the villager's arms and legs move. The model's loose pieces are turned around their joints, and every
-    /// pose is kept as one finished mesh that all villagers share, so that a moving one is still a single draw.
+    /// Makes arms, legs, tails and trunks move. A model's loose pieces are turned around the joints in Rigs.cs, and every
+    /// pose is kept as one finished mesh that all its kind share, so that a moving one is still a single draw.
     /// </summary>
     public class Puppet
     {
-        public const int Frames = 16;
-        public const float Strike = 0.70f; // where in the working movement the tool lands
-
-        // The pieces from the lowest to the highest. 0 and 1 are the legs
-        const int Pieces = 12;
-        static readonly Joint[] Of = { Joint.LegA, Joint.LegB, Joint.Body, Joint.Tool, Joint.ArmFree, Joint.Body, Joint.Body, Joint.ArmTool, Joint.Head, Joint.Tool, Joint.Head, Joint.Head };
-        enum Joint { Body, Head, ArmFree, ArmTool, Tool, LegA, LegB }
-
-        /// <summary>Degrees; for arms and legs above 0 is forward, for body and head it is a bow.</summary>
-        struct Pose { public float LegA, LegB, ArmFree, ArmTool, Body, Head, Up, Twist; }
-
         static readonly Dictionary<string, Puppet> all = new Dictionary<string, Puppet>();
+
+        public readonly Rig Rig;
+        readonly string name;
+        // Kept as in the model files, where the right hand is at -x. Unity turns x round when it reads them
         readonly Vector3[] points, normals;
         readonly Vector2[] uv;
         readonly int[] triangles;
         readonly Joint[] joints; // of each vertex
-        readonly float toolSide; // -1 or 1
-        readonly Mesh[] made = new Mesh[6 * Frames];
+        readonly Mesh[][] made = new Mesh[7][];
 
-        public static bool Has(UnitType t) { return t == UnitType.Villager; }
-
+        /// <summary>Null for models that don't move their parts yet.</summary>
         public static Puppet Get(string model)
         {
             Puppet p;
-            if (!all.TryGetValue(model, out p)) all[model] = p = new Puppet(Catalog.Get.Model(model));
-            return p;
+            if (all.TryGetValue(model, out p)) return p;
+            var rig = Rigs.Of(model);
+            return all[model] = rig == null ? null : new Puppet(model, rig);
         }
 
-        Puppet(Mesh m)
+        Puppet(string name, Rig rig)
         {
+            this.name = name;
+            Rig = rig;
+            var m = Catalog.Get.Model(name);
             points = m.vertices; normals = m.normals; uv = m.uv; triangles = m.triangles;
+            for (int i = 0; i < points.Length; i++) { points[i].x = -points[i].x; normals[i].x = -normals[i].x; }
 
             // Triangles that touch belong to one piece
             var group = new int[points.Length];
             var at = new Dictionary<Vector3Int, int>();
             for (int i = 0; i < points.Length; i++)
             {
-                var key = Vector3Int.RoundToInt(points[i] * 1000f);
                 int first;
+                var key = Round(points[i]);
                 if (!at.TryGetValue(key, out first)) at[key] = first = i;
                 group[i] = first;
             }
             for (int i = 0; i < triangles.Length; i += 3)
                 for (int k = 1; k < 3; k++) group[Top(group, triangles[i + k])] = Top(group, triangles[i]);
 
-            var box = new Dictionary<int, Bounds>();
+            var low = new Dictionary<int, Vector3Int>();
             for (int i = 0; i < points.Length; i++)
             {
                 int g = Top(group, i);
-                Bounds b;
-                if (box.TryGetValue(g, out b)) b.Encapsulate(points[i]); else b = new Bounds(points[i], Vector3.zero);
-                box[g] = b;
+                Vector3Int b, p = Round(points[i]);
+                low[g] = low.TryGetValue(g, out b) ? Vector3Int.Min(b, p) : p;
             }
-            var order = new List<int>(box.Keys);
-            if (order.Count != Pieces) throw new System.InvalidOperationException(m.name + " has " + order.Count + " pieces, not " + Pieces);
-            order.Sort((a, b) => box[a].min.y.CompareTo(box[b].min.y));
-            toolSide = Mathf.Sign(box[order[3]].center.x);
-            if (box[order[0]].center.x * toolSide > 0) { int swap = order[0]; order[0] = order[1]; order[1] = swap; } // LegB is under the tool
+            // Numbered from the lowest up, then from the right hand, then from the back
+            var order = new List<int>(low.Keys);
+            if (order.Count != rig.Pieces.Length) throw new System.InvalidOperationException(name + " has " + order.Count + " pieces, not " + rig.Pieces.Length);
+            order.Sort((a, b) =>
+            {
+                Vector3Int p = low[a], q = low[b];
+                return p.y != q.y ? p.y.CompareTo(q.y) : p.x != q.x ? p.x.CompareTo(q.x) : p.z.CompareTo(q.z);
+            });
             joints = new Joint[points.Length];
-            for (int i = 0; i < points.Length; i++) joints[i] = Of[order.IndexOf(Top(group, i))];
+            for (int i = 0; i < points.Length; i++) joints[i] = rig.Pieces[order.IndexOf(Top(group, i))];
         }
 
+        static Vector3Int Round(Vector3 p) { return Vector3Int.RoundToInt(p * 1000f); }
         static int Top(int[] group, int i) { while (group[i] != i) i = group[i]; return i; }
+
+        public static int Frames(Clip clip, Rig rig) { return clip == Clip.Stand ? rig.StandFrames : clip == Clip.Work ? 24 : 16; }
 
         /// <summary>The mesh for a moment of a movement; at goes from 0 to 1 and round again.</summary>
         public Mesh At(Clip clip, float at)
         {
-            int frame = Mathf.FloorToInt(Mathf.Repeat(at, 1f) * Frames) % Frames, k = (int)clip * Frames + frame;
-            if (made[k] == null) made[k] = Make(clip, frame / (float)Frames);
-            return made[k];
+            int n = Frames(clip, Rig), frame = Mathf.FloorToInt(Mathf.Repeat(at, 1f) * n) % n;
+            var poses = made[(int)clip] ?? (made[(int)clip] = new Mesh[n]);
+            if (poses[frame] == null) poses[frame] = Make(clip, frame / (float)n);
+            return poses[frame];
         }
 
-        // ---------------------------------------------------------------- Movements
-
-        static Pose PoseAt(Clip clip, float at)
-        {
-            float s = Mathf.Sin(at * Mathf.PI * 2f), up = Mathf.Abs(Mathf.Cos(at * Mathf.PI * 2f));
-            switch (clip)
-            {
-                case Clip.Stand: return new Pose { ArmFree = 3 * s, ArmTool = 2 * s, Body = 1.2f * s, Head = -2 * s, Up = 0.004f * s };
-                case Clip.Walk: return new Pose { LegA = 44 * s, LegB = -44 * s, ArmFree = -32 * s, ArmTool = 10 * s, Body = 5, Head = -2, Up = 0.03f * up, Twist = 6 * s };
-                case Clip.Work:
-                    // A slow lift, a fast stroke, a short rest
-                    float a = Mathf.SmoothStep(0, 1, at < 0.55f ? at / 0.55f : 1 - (at - 0.55f) / (Strike - 0.55f));
-                    return new Pose { LegA = 14, LegB = -14, ArmFree = 10 + 35 * a, ArmTool = -25 + 110 * a, Body = 18 - 24 * a, Head = -8 + 10 * a, Twist = -10 * a };
-                default: return new Pose { LegA = 38 * s, LegB = -38 * s, ArmFree = 62, ArmTool = 18, Body = -5, Head = 4, Up = 0.02f * up };
-            }
-        }
+        // ---------------------------------------------------------------- Making a pose
 
         Mesh Make(Clip clip, float at)
         {
-            var p = PoseAt(clip, at);
-            bool load = clip >= Clip.CarryFood;
-            Vector3 hip = new Vector3(0, 0.30f, 0), neck = new Vector3(0, 0.69f, 0), side = new Vector3(toolSide, 0, 0);
-            var body = Turn(hip, p.Body, -toolSide * p.Twist, p.Up);
-            var turn = new Matrix4x4[7];
-            turn[(int)Joint.Body] = body;
-            turn[(int)Joint.Head] = body * Turn(neck, p.Head, 0, 0);
-            turn[(int)Joint.ArmFree] = body * Turn(new Vector3(0, 0.65f, 0) - side * 0.18f, -p.ArmFree, 0, 0);
-            turn[(int)Joint.ArmTool] = turn[(int)Joint.Tool] = body * Turn(new Vector3(0, 0.65f, 0) + side * 0.18f, -p.ArmTool, 0, 0);
-            turn[(int)Joint.LegA] = Turn(hip - side * 0.09f, -p.LegA, 0, 0);
-            turn[(int)Joint.LegB] = Turn(hip + side * 0.09f, -p.LegB, 0, 0);
+            var pose = Rig.Pose(clip, at);
+            var turn = new Matrix4x4[Rig.Joints.Length];
+            for (int i = 0; i < turn.Length; i++) if (Rig.Joints[i] != null) turn[i] = Turned((Joint)i, pose);
 
-            var vs = new List<Vector3>(); var ns = new List<Vector3>(); var us = new List<Vector2>(); var ts = new List<int>();
+            bool load = Rig.Extras == Extras.Load && clip >= Clip.CarryFood;
+            var s = new Shape();
+            var place = new int[points.Length];
             for (int i = 0; i < points.Length; i++)
             {
+                if (joints[i] == Joint.String || (load && joints[i] == Joint.Tool)) { place[i] = -1; continue; } // drawn anew, or both hands are full
+                place[i] = s.Points.Count;
+                Vector3 p = points[i], n = normals[i];
+                if (joints[i] == Joint.Body && pose.TailBend != 0) BendTail(pose, ref p, ref n);
+                if (joints[i] == Joint.Trunk) BendTrunk(pose, ref p, ref n);
                 var m = turn[(int)joints[i]];
-                vs.Add(m.MultiplyPoint3x4(points[i])); ns.Add(m.MultiplyVector(normals[i])); us.Add(uv[i]);
+                s.Points.Add(m.MultiplyPoint3x4(p)); s.Normals.Add(m.MultiplyVector(n)); s.Uv.Add(uv[i]);
             }
-            for (int i = 0; i < triangles.Length; i += 3)
-            {
-                if (load && joints[triangles[i]] == Joint.Tool) continue; // both hands are full
-                for (int k = 0; k < 3; k++) ts.Add(triangles[i + k]);
-            }
+            foreach (int i in triangles) if (place[i] >= 0) s.Triangles.Add(place[i]);
             if (load)
             {
-                int first = vs.Count;
-                AddLoad(clip, vs, ns, us, ts);
-                for (int i = first; i < vs.Count; i++) { vs[i] = body.MultiplyPoint3x4(vs[i]); ns[i] = body.MultiplyVector(ns[i]); }
+                int first = s.Points.Count;
+                AddLoad(clip, s);
+                var body = turn[(int)Joint.Body];
+                for (int i = first; i < s.Points.Count; i++) { s.Points[i] = body.MultiplyPoint3x4(s.Points[i]); s.Normals[i] = body.MultiplyVector(s.Normals[i]); }
             }
-            var mesh = new Mesh { name = "Villager " + clip + " " + at };
-            mesh.SetVertices(vs); mesh.SetNormals(ns); mesh.SetUVs(0, us); mesh.SetTriangles(ts, 0);
+            if (Rig.Extras == Extras.Bow) AddString(pose, clip == Clip.Work, turn[(int)Joint.ArmFree], turn[(int)Joint.ArmTool], s);
+
+            for (int i = 0; i < s.Points.Count; i++)
+            {
+                Vector3 p = s.Points[i], n = s.Normals[i];
+                s.Points[i] = new Vector3(-p.x, p.y, p.z); s.Normals[i] = new Vector3(-n.x, n.y, n.z);
+            }
+            var mesh = new Mesh { name = name + " " + clip + " " + at };
+            mesh.SetVertices(s.Points); mesh.SetNormals(s.Normals); mesh.SetUVs(0, s.Uv); mesh.SetTriangles(s.Triangles, 0);
             mesh.RecalculateBounds();
             mesh.UploadMeshData(true);
             return mesh;
         }
 
-        static Matrix4x4 Turn(Vector3 joint, float pitch, float yaw, float up)
+        Matrix4x4 Turned(Joint joint, Pose pose)
         {
-            return Matrix4x4.Translate(joint + Vector3.up * up) * Matrix4x4.Rotate(Quaternion.Euler(pitch, yaw, 0)) * Matrix4x4.Translate(-joint);
+            var j = Rig.Joints[(int)joint];
+            var t = pose[joint];
+            var own = Matrix4x4.Translate(j.Pivot + new Vector3(0, t.Up, t.Forward)) * Matrix4x4.Rotate(Quaternion.Euler(-t.Swing, t.Yaw, t.Roll)) * Matrix4x4.Translate(-j.Pivot);
+            if (j.Parent != Joint.None) return Turned(j.Parent, pose) * own;
+            if (joint == Joint.Body) return own;
+            if (t.Ride) return Matrix4x4.Translate(Turned(Joint.Body, pose).MultiplyPoint3x4(j.Pivot) - j.Pivot) * own; // a jump takes the legs along
+            var body = pose[Joint.Body];
+            return Matrix4x4.Translate(new Vector3(0, Mathf.Min(0, body.Up), body.Forward * 0.5f)) * own;
         }
 
-        // ---------------------------------------------------------------- What the villager carries
+        const int Links = 8;
 
-        static void AddLoad(Clip clip, List<Vector3> vs, List<Vector3> ns, List<Vector2> us, List<int> ts)
+        /// <summary>A wave runs down the crocodile's tail.</summary>
+        static void BendTail(Pose pose, ref Vector3 p, ref Vector3 n)
+        {
+            const float root = -0.42f, whole = 0.88f;
+            float length = root - p.z, x = 0, z = root, a = 0;
+            if (length <= 0) return;
+            for (int i = 0; i < Links; i++)
+            {
+                float far = (i + 0.5f) / Links * length / whole;
+                a = pose.TailBend * far * Mathf.Sin((pose.TailAt - 0.35f * far) * Mathf.PI * 2f) * Mathf.Deg2Rad;
+                x += Mathf.Sin(a) * length / Links; z -= Mathf.Cos(a) * length / Links;
+            }
+            var turn = Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0);
+            p = turn * new Vector3(p.x, 0, 0) + new Vector3(x, p.y, z);
+            n = turn * n;
+        }
+
+        /// <summary>The elephant's trunk curls more towards its tip.</summary>
+        static void BendTrunk(Pose pose, ref Vector3 p, ref Vector3 n)
+        {
+            const float top = 1f, front = 0.97f, whole = 0.9f;
+            float length = Mathf.Max(0, top - p.y), x = 0, y = top, z = front;
+            for (int i = 0; i < Links; i++)
+            {
+                float far = (i + 0.5f) / Links * length / whole, a = pose.TrunkCurl * far * Mathf.Deg2Rad;
+                y -= Mathf.Cos(a) * length / Links; z += Mathf.Sin(a) * length / Links;
+                x += Mathf.Sin(pose.TrunkSide * far * Mathf.Deg2Rad) * length / Links;
+            }
+            var turn = Quaternion.Euler(-pose.TrunkCurl * length / whole, 0, 0);
+            p = turn * new Vector3(p.x, 0, p.z - front) + new Vector3(x, y, z);
+            n = turn * n;
+        }
+
+        // ---------------------------------------------------------------- Things in their hands
+
+        class Shape
+        {
+            public readonly List<Vector3> Points = new List<Vector3>(), Normals = new List<Vector3>();
+            public readonly List<Vector2> Uv = new List<Vector2>();
+            public readonly List<int> Triangles = new List<int>();
+        }
+
+        static void AddLoad(Clip clip, Shape s)
         {
             if (clip == Clip.CarryWood)
             {
                 for (int k = 0; k < 3; k++)
-                    Prism(new Vector3(-0.23f, k == 2 ? 0.59f : 0.50f, k == 0 ? 0.20f : k == 1 ? 0.31f : 0.255f), Vector3.right, 0.055f, 0.055f, 0.46f, 7, Cell(0, 4), vs, ns, us, ts);
+                    Prism(new Vector3(-0.23f, k == 2 ? 0.59f : 0.50f, k == 0 ? 0.20f : k == 1 ? 0.31f : 0.255f), Vector3.right, 0.055f, 0.055f, 0.46f, 7, Cell(0, 4), s);
                 return;
             }
             var basket = new Vector3(0, 0.46f, 0.26f);
-            Prism(basket, Vector3.up, 0.11f, 0.16f, 0.14f, 8, Cell(0, 15), vs, ns, us, ts);
+            Prism(basket, Vector3.up, 0.11f, 0.16f, 0.14f, 8, Cell(0, 15), s);
             var fill = clip == Clip.CarryGold ? Cell(0, 6) : Cell(1, 8);
             for (int k = 0; k < 4; k++)
             {
                 float a = k * Mathf.PI * 2f / 3f;
                 var at = basket + (k < 3 ? new Vector3(Mathf.Sin(a) * 0.075f, 0.13f, Mathf.Cos(a) * 0.075f) : new Vector3(0, 0.16f, 0));
-                Prism(at, Vector3.up, 0.065f, 0.035f, 0.06f, 5, fill, vs, ns, us, ts);
+                Prism(at, Vector3.up, 0.065f, 0.035f, 0.06f, 5, fill, s);
             }
+        }
+
+        /// <summary>The bowstring, pulled to the hand, and the arrow on it.</summary>
+        static void AddString(Pose pose, bool shooting, Matrix4x4 bow, Matrix4x4 hand, Shape s)
+        {
+            Vector3 nock = bow.MultiplyPoint3x4(new Vector3(0.18f, 0.60f, 0.20f)), grip = bow.MultiplyPoint3x4(new Vector3(0.18f, 0.60f, 0.36f));
+            if (shooting) nock = Vector3.Lerp(nock, hand.MultiplyPoint3x4(new Vector3(-0.03f, 0.60f, 0.19f)), pose.Draw * 4f);
+            foreach (float end in new[] { 0.22f, 0.98f })
+            {
+                var along = bow.MultiplyPoint3x4(new Vector3(0.18f, end, 0.20f)) - nock;
+                Prism(nock, along.normalized, 0.007f, 0.007f, along.magnitude, 4, Cell(0, 1), s);
+            }
+            if (!pose.Arrow) return;
+            var aim = (grip - nock).normalized;
+            Prism(nock, aim, 0.010f, 0.010f, 0.50f, 4, Cell(0, 4), s);
+            Prism(nock + aim * 0.50f, aim, 0.024f, 0.001f, 0.08f, 4, Cell(0, 5), s);
         }
 
         /// <summary>The middle of a cell of the palette, counted from the top left.</summary>
         static Vector2 Cell(int row, int column) { return new Vector2((column + 0.5f) / 16f, 1f - (row + 0.5f) / 16f); }
 
-        static void Prism(Vector3 from, Vector3 along, float r0, float r1, float length, int sides, Vector2 colour, List<Vector3> vs, List<Vector3> ns, List<Vector2> us, List<int> ts)
+        static void Prism(Vector3 from, Vector3 along, float r0, float r1, float length, int sides, Vector2 colour, Shape s)
         {
             var u = Vector3.Cross(along, Mathf.Abs(along.y) > 0.5f ? Vector3.forward : Vector3.up).normalized;
             var w = Vector3.Cross(along, u);
@@ -177,18 +232,20 @@ namespace Lakpura
             {
                 float a = i * Mathf.PI * 2f / sides, b = (i + 1) * Mathf.PI * 2f / sides;
                 Vector3 da = u * Mathf.Cos(a) + w * Mathf.Sin(a), db = u * Mathf.Cos(b) + w * Mathf.Sin(b);
-                Face(middle, from + da * r0, from + db * r0, to + db * r1, colour, vs, ns, us, ts);
-                Face(middle, from + da * r0, to + db * r1, to + da * r1, colour, vs, ns, us, ts);
-                Face(middle, from, from + da * r0, from + db * r0, colour, vs, ns, us, ts);
-                Face(middle, to, to + da * r1, to + db * r1, colour, vs, ns, us, ts);
+                Face(middle, from + da * r0, from + db * r0, to + db * r1, colour, s);
+                Face(middle, from + da * r0, to + db * r1, to + da * r1, colour, s);
+                Face(middle, from, from + da * r0, from + db * r0, colour, s);
+                Face(middle, to, to + da * r1, to + db * r1, colour, s);
             }
         }
 
-        static void Face(Vector3 middle, Vector3 a, Vector3 b, Vector3 c, Vector2 colour, List<Vector3> vs, List<Vector3> ns, List<Vector2> us, List<int> ts)
+        static void Face(Vector3 middle, Vector3 a, Vector3 b, Vector3 c, Vector2 colour, Shape s)
         {
             var n = Vector3.Cross(b - a, c - a).normalized;
             if (Vector3.Dot(n, a + b + c - middle * 3f) < 0) { var t = b; b = c; c = t; n = -n; }
-            foreach (var p in new[] { a, b, c }) { ts.Add(vs.Count); vs.Add(p); ns.Add(n); us.Add(colour); }
+            int first = s.Points.Count;
+            foreach (var p in new[] { a, b, c }) { s.Points.Add(p); s.Normals.Add(n); s.Uv.Add(colour); }
+            s.Triangles.Add(first); s.Triangles.Add(first + 2); s.Triangles.Add(first + 1); // turning x round shows the other side
         }
     }
 }
