@@ -65,12 +65,20 @@ namespace Lakpura.EditorTools
         public static void BuildApk()
         {
             if (!File.Exists(ScenePath)) Setup();
+            const string apk = "Build/Lakpura.apk";
             Directory.CreateDirectory("Build");
+            var started = System.DateTime.Now;
             EditorUserBuildSettings.buildAppBundle = false;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Build/Lakpura.apk", BuildTarget.Android, BuildOptions.None);
-            Debug.Log("Android build: " + report.summary.result);
-            if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorUtility.RevealInFinder("Build/Lakpura.apk");
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, apk, BuildTarget.Android, BuildOptions.None);
+            // Unity can report success without having packed the file, such as when the Android module was installed while it was open
+            bool made = File.Exists(apk) && File.GetLastWriteTime(apk) >= started;
+            if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded && made)
+            {
+                Debug.Log("Android build finished: " + Path.GetFullPath(apk));
+                EditorUtility.RevealInFinder(apk);
+            }
+            else Debug.LogError("No APK was made (" + report.summary.result + "). If the Android module was installed a moment ago, close Unity, open it again and retry.");
         }
     }
 }

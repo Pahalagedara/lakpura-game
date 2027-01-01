@@ -50,7 +50,7 @@ namespace Lakpura.Sim
             switch (f.kind)
             {
                 case "Clear": break;
-                case "Water": map.SetWater(x, y); break;
+                case "Water": if (!kept) map.SetWater(x, y); break; // paths become fords
                 case "Sand":
                 case "Dry":
                 case "Path":

@@ -145,7 +145,7 @@ namespace Lakpura
             var back = UiKit.Box(safe, "Menu", new Color(0.08f, 0.06f, 0.05f, 0.62f));
             UiKit.Fill(back, -200);
             var panel = UiKit.Box(back.transform, "Panel", UiKit.Panel);
-            UiKit.Place(panel, 0.5f, 0.5f, 0, 0, 760, 470);
+            UiKit.Place(panel, 0.5f, 0.5f, 0, 0, 760, Mathf.Max(470, 156 + (Lakpura.Story.Chapters.Length + 1) * 84));
             UiKit.Place(UiKit.Label(panel.transform, "LAKPURA", 58, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -22, 700, 70);
 
             // Story on the left, single battles on the right
@@ -385,7 +385,7 @@ namespace Lakpura
             }
             else if (b != null && b.Owner == 0 && b.Done)
             {
-                foreach (var type in b.Def.Trains)
+                foreach (var type in root.Sim.Trains(b))
                 {
                     var t = type; var d = Defs.Of(t);
                     Add(d.Name, Catalog.UnitIcon(t), d.Cost.ToString(), UiKit.Button, () => p.Age >= d.Age && p.CanAfford(d.Cost) && p.PopUsed < p.PopCap, () => root.Train(t));

@@ -157,7 +157,7 @@ public class MissionTests
     [Test]
     public void Map_IsRoundAndEverythingIsOnIt()
     {
-        var all = new List<Simulation> { Begin() };
+        var all = new List<Simulation> { Begin(), Begin2(), Begin3(0) };
         for (int seed = 1; seed <= 8; seed++) all.Add(Simulation.NewGame(seed * 1000, Difficulty.Normal));
         foreach (var sim in all)
         {
@@ -270,6 +270,162 @@ public class MissionTests
         Assert.Less(sim.Winner, 0, "the mission goes on");
     }
 
+    static Simulation Begin3(int terms)
+    {
+        var s = MissionRunner.Start(Story.Mission("chapter3"), new Dictionary<string, int> { { "sirisavatthu_terms", terms } });
+        Talk(s);
+        return s;
+    }
+
+    /// <summary>A plain player: idle villagers gather, and the barracks and palace never stop training.</summary>
+    static void RunTheCamp(Simulation sim, bool saveFood)
+    {
+        var p = sim.Players[0];
+        int i = 0;
+        foreach (var v in Villagers(sim))
+        {
+            i++;
+            if (v.Order != Order.Idle) continue;
+            var kind = (ResKind)(i % 3);
+            var node = sim.FindSource(v, kind, 30f) ?? sim.FindSource(v, ResKind.Wood, 40f);
+            if (node == null) continue;
+            v.GatherKind = node is ResourceNode ? ((ResourceNode)node).Kind : ResKind.Food;
+            sim.CmdTarget(0, new List<Unit> { v }, node);
+        }
+        foreach (var b in sim.Buildings.FindAll(b => b.Owner == 0 && b.Done && b.Queue.Count == 0))
+            if (b.Type == BuildingType.Barracks) { if (sim.CmdTrain(0, b, UnitType.Archer) != null && !saveFood) sim.CmdTrain(0, b, UnitType.Spearman); }
+        if (p.PopUsed >= p.PopCap && p.Stock[1] >= 40 && !sim.Buildings.Exists(b => b.Owner == 0 && !b.Done)) Build(sim, BuildingType.House, 15, 13);
+    }
+
+    [Test]
+    public void Chapter3_CanBePlayedToTheEnd([Values(0, 1)] int terms)
+    {
+        var sim = Begin3(terms);
+        var run = sim.Mission;
+        var log = new System.Text.StringBuilder("Chapter 3, terms " + terms + ": ");
+        System.Action<string> note = s => log.Append(s + " at " + (int)sim.Time + " s with " + Army(sim).Count + " soldiers; ");
+        float next = 0;
+        System.Action<float, float, System.Func<bool>, float, string> go = (x, z, ok, seconds, what) => Until(sim, () =>
+        {
+            if (sim.Time > next) { next = sim.Time + 6; RunTheCamp(sim, run.Current.id == "villages" && !run.TaskDone(run.Current.tasks[0])); sim.CmdMove(0, Army(sim), x, z, true); }
+            return ok();
+        }, seconds, what);
+
+        sim.CmdMove(0, Army(sim), 18, 15, false);
+        Until(sim, () => run.Current.id == "base", 90, "reach the camp");
+        note("camp (alarm " + run.Alarmed + ")");
+        Build(sim, BuildingType.Barracks, 20, 19);
+        Until(sim, () => run.Current.id == "villages", 120, "barracks");
+        var step = run.Current;
+        next = 0; go(30, 20, () => run.TaskDone(step.tasks[0]), 400, "food"); note("food");
+        next = 0;
+        go(20, 18, () => Army(sim).Count >= 12, 500, "a first army");
+        note("army");
+        next = 0; go(44, 13, () => run.TaskDone(step.tasks[1]), 300, "raiders in the south-east"); note("raiders b");
+        next = 0; go(22, 50, () => run.TaskDone(step.tasks[2]), 300, "raiders in the west"); note("raiders c");
+        int before = sim.Units.FindAll(u => u.Owner == 0 && u.Type == UnitType.YakkhaWarrior).Count;
+        next = 0; go(35.5f, 9, () => run.Current.id == "town", 200, "chiefs");
+        Assert.AreEqual(terms == 1 ? 12 : 6, sim.Units.FindAll(u => u.Owner == 0 && u.Type == UnitType.YakkhaWarrior).Count - before);
+        Assert.AreEqual(terms == 1, sim.ExtraUnits.Contains(UnitType.YakkhaWarrior));
+        note("chiefs");
+        bool attacking = true;
+        int attacks = 1;
+        next = 0;
+        Until(sim, () =>
+        {
+            if (sim.Time > next)
+            {
+                next = sim.Time + 6;
+                RunTheCamp(sim, false);
+                int n = Army(sim).Count;
+                if (attacking && n < 7) attacking = false;
+                else if (!attacking && n >= 20) { attacking = true; attacks++; }
+                if (attacking) sim.CmdMove(0, Army(sim), 50, 48, true); else sim.CmdMove(0, Army(sim), 20, 17, true);
+            }
+            return run.Choosing;
+        }, 1200, "the town");
+        log.Append(attacks + " attacks, ");
+        note("town");
+        run.Choose(0);
+        Until(sim, () => sim.Winner == 0, 10, "win");
+        Assert.AreEqual(1, run.Flags["abhaya_spared"]);
+        Debug.Log(log.ToString());
+    }
+
+    [Test]
+    public void Chapter3_TasksFordsAndSaving()
+    {
+        var sim = Begin3(1);
+        var run = sim.Mission;
+        sim.SpawnBuilding(0, BuildingType.Barracks, 22, 16, true);
+        var hero = run.Find("pandukabhaya");
+        hero.X = 18; hero.Z = 15;
+        Until(sim, () => run.Current.id == "villages", 5, "villages");
+        sim.Players[0].Stock[0] = 0;
+        hero.X = 30; hero.Z = 19;
+        for (int i = 0; i < 5; i++) { Talk(sim); sim.Step(); }
+        Assert.IsFalse(run.TaskDone(run.Current.tasks[0]), "no food, no friends");
+        sim.Players[0].Stock[0] = 260;
+        for (int i = 0; i < 5; i++) { Talk(sim); sim.Step(); }
+        Assert.IsTrue(run.TaskDone(run.Current.tasks[0]));
+        Assert.AreEqual(60, sim.Players[0].Get(ResKind.Food));
+        sim.SpawnBuilding(0, BuildingType.Reservoir, 20, 20, true);
+        for (int i = 0; i < 5; i++) { Talk(sim); sim.Step(); }
+        Assert.IsFalse(run.TaskDone(run.Current.tasks[3]), "a wewa elsewhere doesn't count");
+        bool built = false;
+        for (int y = 20; y < 32 && !built; y++) for (int x = 44; x < 56 && !built; x++)
+            if (sim.CanPlace(BuildingType.Reservoir, x, y) && Simulation.Dist(x + 1.5f, y + 1.5f, 50, 24) < 7) { sim.SpawnBuilding(0, BuildingType.Reservoir, x, y, true); built = true; }
+        Assert.IsTrue(built, "room for a wewa at the dry village");
+        for (int i = 0; i < 20; i++) { Talk(sim); sim.Step(); }
+        Assert.IsTrue(run.TaskDone(run.Current.tasks[3]));
+        string json = JsonUtility.ToJson(sim.Save());
+        var again = Simulation.Load(JsonUtility.FromJson<SaveData>(json), Story.Mission("chapter3"));
+        Assert.AreEqual(json, JsonUtility.ToJson(again.Save()));
+        Assert.IsTrue(again.Mission.TaskDone(again.Mission.Current.tasks[3]));
+    }
+
+    [Test]
+    public void IdleSoldiers_DontChaseAcrossTheMap()
+    {
+        var sim = Begin(); Talk(sim);
+        var guard = sim.Units.Find(u => u.Type == UnitType.Swordsman);
+        float x = guard.X, z = guard.Z;
+        var bait = sim.SpawnUnit(1, UnitType.Horseman, x + 6, z);
+        bait.Hp = bait.MaxHp = 9000;
+        sim.CmdMove(1, new List<Unit> { bait }, 50, 24, false);
+        float furthest = 0;
+        for (int i = 0; i < 20 * 30; i++) { Talk(sim); sim.Step(); furthest = Mathf.Max(furthest, Simulation.Dist(guard.X, guard.Z, x, z)); }
+        Assert.Greater(furthest, 2f, "it does go after the enemy");
+        Assert.Less(furthest, 11f);
+        Assert.Less(Simulation.Dist(guard.X, guard.Z, x, z), 2f, "and comes back");
+    }
+
+    [Test]
+    public void Chapter3_EndsWhenNobodyCanRebuild()
+    {
+        var sim = Begin3(0);
+        foreach (var v in Villagers(sim)) v.Dead = true;
+        sim.Step(); sim.Step();
+        Assert.AreEqual(1, sim.Winner); Assert.AreEqual("lose.home", sim.Mission.LoseText);
+        sim = Begin3(0);
+        sim.SpawnBuilding(0, BuildingType.Palace, 20, 12, true);
+        foreach (var v in Villagers(sim)) v.Dead = true;
+        sim.Step(); sim.Step();
+        Assert.Less(sim.Winner, 0, "a palace can train new villagers");
+    }
+
+    [Test]
+    public void CommonCause_HealsButNeverTooMuch()
+    {
+        var sim = Begin3(0);
+        var hero = sim.Mission.Find("pandukabhaya");
+        var friends = Army(sim).FindAll(u => u != hero);
+        friends[0].Hp = 10; friends[1].Hp = friends[1].MaxHp - 1;
+        Assert.IsNull(sim.CmdAbility(0, hero));
+        Assert.AreEqual(28f, friends[0].Hp, 0.01f);
+        Assert.AreEqual(friends[1].MaxHp, friends[1].Hp, 0.01f);
+    }
+
     [Test]
     public void Enemies_AreOnlySeenWhileSomeoneIsNear()
     {
@@ -318,7 +474,7 @@ public class MissionTests
             var m = Story.Mission(id);
             var keys = new List<string> { m.title, m.intro, m.tag, m.date, m.win };
             foreach (var l in m.lose) keys.Add(l.text);
-            foreach (var s in m.steps) { keys.Add(s.objective); foreach (var c in s.choices) keys.Add(c.text); }
+            foreach (var s in m.steps) { keys.Add(s.objective); foreach (var c in s.choices) keys.Add(c.text); foreach (var t in s.tasks) keys.Add(t.objective); }
             foreach (var d in m.dialogues) foreach (var l in d.lines) { keys.Add(l.speaker); keys.Add(l.text); }
             foreach (var l in m.ending) { if (!string.IsNullOrEmpty(l.speaker)) keys.Add(l.speaker); keys.Add(l.text); }
             foreach (var k in keys) Assert.IsTrue(Texts.Has(k), id + " has no text for '" + k + "'");

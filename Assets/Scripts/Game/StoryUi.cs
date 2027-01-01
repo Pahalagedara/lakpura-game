@@ -13,7 +13,7 @@ namespace Lakpura
         readonly GameRoot root;
         readonly GameObject intro, talk, ending;
         readonly Image objective, choice;
-        readonly Text introTag, introTitle, introDate, introText, goal, progress, speaker, line, endingSpeaker, endingLine;
+        readonly Text introTag, introTitle, introDate, introText, goal, progress, tasks, speaker, line, endingSpeaker, endingLine;
         readonly RawImage portrait, picture;
         LineDef[] slides;
         int slide;
@@ -38,6 +38,8 @@ namespace Lakpura
             UiKit.Place(objective, 0, 1, 10, -64, 340, 92);
             goal = UiKit.Label(objective.transform, "", 19, TextAnchor.UpperLeft, UiKit.Ink, true);
             UiKit.Place(goal, 0, 1, 12, -7, 316, 50);
+            tasks = UiKit.Label(objective.transform, "", 16, TextAnchor.UpperLeft, UiKit.Ink);
+            UiKit.Place(tasks, 0, 1, 12, -58, 320, 120);
             progress = UiKit.Label(objective.transform, "", 18, TextAnchor.LowerLeft, UiKit.Accent, true);
             UiKit.Place(progress, 0, 0, 12, 6, 316, 24);
 
@@ -189,6 +191,13 @@ namespace Lakpura
             sb.Length = 0;
             foreach (var p in parts) sb.Append(sb.Length > 0 ? "    " : "").Append(Texts.Get("progress." + p.Key)).Append(' ').Append(p.Have).Append('/').Append(p.Need);
             Set(progress, sb.ToString());
+
+            var list = run.Current.tasks;
+            sb.Length = 0;
+            foreach (var t in list) sb.Append(run.TaskDone(t) ? "<color=#8FD07A>- " : "- ").Append(Texts.Get(t.objective)).Append(run.TaskDone(t) ? " (done)</color>\n" : "\n");
+            Set(tasks, sb.ToString());
+            float height = 92f + (list.Length > 0 ? list.Length * 21f + 6f : 0f);
+            if (objective.rectTransform.sizeDelta.y != height) objective.rectTransform.sizeDelta = new Vector2(340f, height);
         }
 
         static void Show(GameObject g, bool on) { if (g.activeSelf != on) g.SetActive(on); }

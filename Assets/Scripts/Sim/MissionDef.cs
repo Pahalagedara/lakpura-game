@@ -56,10 +56,20 @@ namespace Lakpura.Sim
         /// <summary>All of them must be met.</summary>
         public TriggerDef[] when = new TriggerDef[0];
         public ActionDef[] done = new ActionDef[0];
+        /// <summary>Jobs that can be done in any order. The trigger TasksDone counts them.</summary>
+        public TaskDef[] tasks = new TaskDef[0];
         public ChoiceDef[] choices = new ChoiceDef[0];
     }
 
-    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice }
+    [Serializable]
+    public class TaskDef
+    {
+        public string id, objective;
+        public TriggerDef[] when = new TriggerDef[0];
+        public ActionDef[] done = new ActionDef[0];
+    }
+
+    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone }
 
     [Serializable]
     public class TriggerDef
@@ -67,7 +77,9 @@ namespace Lakpura.Sim
         public string type;
         public string unit;      // name given by Spawn
         public string building;
+        public string group;     // name given by Spawn to several units
         public int owner, count = 1;
+        /// <summary>A place. BuildingFinished only counts there; GroupDefeated just marks it on the map.</summary>
         public float x, y, r;
         public float seconds;
         public int food, wood, gold;
@@ -75,7 +87,7 @@ namespace Lakpura.Sim
         public bool gathered;
     }
 
-    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose }
+    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown }
 
     [Serializable]
     public class ActionDef
@@ -91,6 +103,13 @@ namespace Lakpura.Sim
         public float at;
         /// <summary>Spawn: the units stand guard and can raise the alarm.</summary>
         public bool sentry;
+        /// <summary>Spawn: walk back and forth between here and toX, toY.</summary>
+        public bool patrol;
+        /// <summary>Spawn: name for all of these units together.</summary>
+        public string group;
+        /// <summary>Only do this if the flag has the value.</summary>
+        public string ifFlag;
+        public int ifValue = 1;
         /// <summary>Spawn: health, if it isn't the usual amount.</summary>
         public float hp;
         /// <summary>Spawn: the units set off at once for toX, toY, fighting on the way.</summary>
@@ -103,7 +122,8 @@ namespace Lakpura.Sim
 
     [Serializable] public class ChoiceDef { public string text, flag, next; public int value = 1; }
 
-    /// <summary>Type: UnitDefeated (with unit), NoVillagers or NoPalace.</summary>
+    /// <summary>Type: UnitDefeated (with unit), NoVillagers, NoPalace
+    /// or NoHome (no villagers, and no palace to train more).</summary>
     [Serializable] public class LoseDef { public string type, unit, text; }
 
     [Serializable] public class DialogueDef { public string id; public LineDef[] lines = new LineDef[0]; }

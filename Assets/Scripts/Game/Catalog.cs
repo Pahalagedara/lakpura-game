@@ -75,6 +75,7 @@ namespace Lakpura
                 case UnitType.Elephant: return "WarElephant" + Team(owner);
                 case UnitType.Vijaya: return "Hero_Vijaya";
                 case UnitType.Kuveni: return "Hero_Kuveni";
+                case UnitType.Pandukabhaya: return "Swordsman_Blue"; // until Hero_Pandukabhaya is made
                 case UnitType.YakkhaWarrior: return "YakkhaWarrior";
                 default: return t + Team(owner);
             }
@@ -89,6 +90,7 @@ namespace Lakpura
                 case BuildingType.YakkhaHut: return "YakkhaHut";
                 case BuildingType.Ship: return "VijayaShip";
                 case BuildingType.SignalFire: return "Campfire";
+                case BuildingType.Wall: return "Wall";
                 default: return t + Team(owner);
             }
         }

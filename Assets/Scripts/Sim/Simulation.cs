@@ -25,6 +25,8 @@ namespace Lakpura.Sim
         public MissionRunner Mission;
         /// <summary>What the player may build, or null for everything.</summary>
         public HashSet<BuildingType> Allowed;
+        /// <summary>Units a mission lets the player train besides the usual ones.</summary>
+        public readonly List<UnitType> ExtraUnits = new List<UnitType>();
 
         readonly Dictionary<int, Entity> byId = new Dictionary<int, Entity>();
         readonly Pathfinder pathfinder;
@@ -58,6 +60,14 @@ namespace Lakpura.Sim
         public static bool Hostile(int a, int b) { return a >= 0 && b >= 0 && a != b && a != Neutral && b != Neutral; }
 
         public bool CanBuildType(int owner, BuildingType t) { return !Defs.Of(t).Fixed && (owner != 0 || Allowed == null || Allowed.Contains(t)); }
+
+        /// <summary>What an owner can train at a building.</summary>
+        public List<UnitType> Trains(Building b)
+        {
+            var list = new List<UnitType>(b.Def.Trains);
+            if (b.Owner == 0) foreach (var t in ExtraUnits) if (Defs.Of(t).TrainedAt == b.Type) list.Add(t);
+            return list;
+        }
 
         // ---------------------------------------------------------------- Lookup
 
@@ -141,6 +151,7 @@ namespace Lakpura.Sim
         {
             u.Order = order;
             u.TargetId = target;
+            u.Guarding = false;
             ClearPath(u);
             u.PathFails = 0;
             u.Working = false;
@@ -239,7 +250,7 @@ namespace Lakpura.Sim
         public string CmdTrain(int owner, Building b, UnitType type)
         {
             if (b == null || b.Dead || b.Owner != owner || !b.Done) return "Building isn't ready";
-            if (Array.IndexOf(b.Def.Trains, type) < 0) return "Can't train that here";
+            if (!Trains(b).Contains(type)) return "Can't train that here";
             if (b.Queue.Count >= Defs.QueueLimit) return "Queue is full";
             var p = Players[owner];
             var d = Defs.Of(type);
@@ -289,6 +300,11 @@ namespace Lakpura.Sim
                 near.Sort((a, b) => Dist(a, hero).CompareTo(Dist(b, hero)));
                 hero.VeilTime = Defs.VeilTime;
                 for (int i = 0; i < near.Count && i < Defs.VeilUnits; i++) near[i].VeilTime = Defs.VeilTime;
+            }
+            else if (hero.Type == UnitType.Pandukabhaya)
+            {
+                foreach (var u in Units)
+                    if (!u.Dead && u.Owner == owner && Dist(u, hero) <= Defs.CommonCauseRange) u.Hp = Math.Min(u.MaxHp, u.Hp + u.MaxHp * Defs.CommonCauseHeal);
             }
             else foreach (var u in Units)
                 if (!u.Dead && u.Owner == owner && u.IsMilitary && Dist(u, hero) <= Defs.LionsCallRange) u.BoostTime = Defs.LionsCallTime;
@@ -488,7 +504,15 @@ namespace Lakpura.Sim
                 else Emit(EventKind.BuildingDestroyed, target);
             }
             else if (u != null && u.IsMilitary && u.Order == Order.Idle && source != null && !source.Dead)
-                SetOrder(u, Order.Attack, source.Id);
+                Guard(u, source);
+        }
+
+        /// <summary>Goes after an enemy without having been told to, and remembers where it stood.</summary>
+        static void Guard(Unit u, Entity enemy)
+        {
+            SetOrder(u, Order.Attack, enemy.Id);
+            u.Guarding = true;
+            u.PostX = u.X; u.PostZ = u.Z;
         }
 
         /// <summary>The best thing to attack nearby. Idle soldiers leave a quiet outpost alone, so that they don't spoil a surprise.</summary>
@@ -508,7 +532,7 @@ namespace Lakpura.Sim
             if (best != null) return best;
             foreach (var b in Buildings)
             {
-                if (b.Dead || !Hostile(u.Owner, b.Owner) || HiddenFrom(u.Owner, b) || (idle && b.Type == BuildingType.SignalFire)) continue;
+                if (b.Dead || !Hostile(u.Owner, b.Owner) || HiddenFrom(u.Owner, b) || b.Type == BuildingType.Wall || (idle && b.Type == BuildingType.SignalFire)) continue;
                 float d = EdgeDist(u.X, u.Z, b);
                 if (b.Def.Damage <= 0) d += 1.5f;
                 if (d < bestScore) { bestScore = d; best = b; }

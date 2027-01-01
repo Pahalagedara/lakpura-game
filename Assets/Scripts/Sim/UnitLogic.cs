@@ -23,13 +23,32 @@ namespace Lakpura.Sim
                 case Order.Move: if (GoTo(u, dt)) Stop(u); break;
                 case Order.AttackMove: UpdateAttackMove(u, dt); break;
                 case Order.Attack:
+                    if (u.Guarding && Dist(u.X, u.Z, u.PostX, u.PostZ) > Defs.ChaseRange) { BackToPost(u); break; }
                     var t = Get(u.TargetId);
-                    if (t == null || !Hostile(u.Owner, t.Owner) || HiddenFrom(u.Owner, t)) Stop(u); else Fight(u, t, dt);
+                    if (t == null || !Hostile(u.Owner, t.Owner) || HiddenFrom(u.Owner, t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
+                    else Fight(u, t, dt);
                     break;
                 case Order.Gather: UpdateGather(u, dt); break;
                 case Order.Return: UpdateReturn(u, dt); break;
                 case Order.Build: UpdateBuild(u, dt); break;
             }
+        }
+
+        static void BackToPost(Unit u)
+        {
+            float x = u.PostX, z = u.PostZ;
+            SetOrder(u, Order.Move, 0);
+            u.DestX = x; u.DestZ = z;
+        }
+
+        /// <summary>The enemy is gone: on to another one nearby, or back to where it all began.</summary>
+        void NextFoe(Unit u)
+        {
+            float x = u.PostX, z = u.PostZ;
+            var foe = Acquire(u, u.Sentry ? Defs.SentrySight : Defs.SightRange, true);
+            if (foe == null) { BackToPost(u); return; }
+            Guard(u, foe);
+            u.PostX = x; u.PostZ = z;
         }
 
         /// <summary>A sentry needs a few seconds to be sure of what it sees. Then the whole place hears of it.</summary>
@@ -57,7 +76,11 @@ namespace Lakpura.Sim
             if (!u.IsMilitary || u.AcquireTimer > 0 || u.VeilTime > 0) return; // veiled people wait for an order
             u.AcquireTimer = 0.5f;
             var enemy = Acquire(u, u.Sentry ? Defs.SentrySight : Defs.SightRange, true);
-            if (enemy != null) SetOrder(u, Order.Attack, enemy.Id);
+            if (enemy != null) { Guard(u, enemy); return; }
+            if (!u.Patrol) return;
+            bool far = Dist(u.X, u.Z, u.PatrolX, u.PatrolZ) > Dist(u.X, u.Z, u.PatrolX2, u.PatrolZ2);
+            SetOrder(u, Order.AttackMove, 0);
+            u.DestX = far ? u.PatrolX : u.PatrolX2; u.DestZ = far ? u.PatrolZ : u.PatrolZ2;
         }
 
         void UpdateAttackMove(Unit u, float dt)
@@ -70,7 +93,7 @@ namespace Lakpura.Sim
                 // Keep hitting a soldier; otherwise look for something better
                 if (!(target is Unit))
                 {
-                    var found = Acquire(u, Defs.SightRange);
+                    var found = Acquire(u, u.Sentry ? Defs.SentrySight : Defs.SightRange);
                     if (found != target) { ClearPath(u); target = found; u.TargetId = found == null ? 0 : found.Id; }
                 }
             }

@@ -56,6 +56,10 @@ namespace Lakpura.Sim
         public float VeilTime;     // seconds of Forest Veil left
         public bool Sentry;        // raises the alarm in a mission
         public float SpotTime;     // seconds this sentry has had someone in view
+        public bool Guarding;      // fighting on its own accord, and will return to PostX, PostZ
+        public float PostX, PostZ;
+        public bool Patrol;        // walks between two points while there is nobody to fight
+        public float PatrolX, PatrolZ, PatrolX2, PatrolZ2;
 
         public bool Carrying { get { return CarryAmount >= 1f; } }
         public ResKind CarryKind;

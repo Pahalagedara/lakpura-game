@@ -200,13 +200,21 @@ namespace Lakpura
             v.T.localScale = new Vector3(s, s, s);
         }
 
+        bool IsWall(int x, int y)
+        {
+            var b = Sim.Map.InBounds(x, y) ? Sim.Get(Sim.Map.Occupant[Sim.Map.Index(x, y)]) as Building : null;
+            return b != null && b.Type == BuildingType.Wall;
+        }
+
         void UpdateBuilding(Building b, Vector3 right, Vector3 up)
         {
             if (!Sim.Shown(b)) return;
             var v = Get(b, () =>
             {
-                var t = Catalog.Get.Spawn(Catalog.BuildingModel(b.Type, b.Owner), parent);
-                t.rotation = Quaternion.Euler(0, BuildingYaw(b.Type), 0);
+                bool alongZ = b.Type == BuildingType.Wall && (IsWall(b.TileX, b.TileY - 1) || IsWall(b.TileX, b.TileY + 1));
+                bool alongX = b.Type == BuildingType.Wall && (IsWall(b.TileX - 1, b.TileY) || IsWall(b.TileX + 1, b.TileY));
+                var t = Catalog.Get.Spawn(alongX && alongZ ? "WallCorner" : Catalog.BuildingModel(b.Type, b.Owner), parent);
+                t.rotation = Quaternion.Euler(0, alongZ && !alongX ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
             v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);
@@ -229,7 +237,12 @@ namespace Lakpura
 
         void UpdateUnit(Unit u, float dt, Vector3 right, Vector3 up)
         {
-            var v = Get(u, () => Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent));
+            var v = Get(u, () =>
+            {
+                var t = Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent);
+                if (u.Type == UnitType.Pandukabhaya) t.localScale *= 1.15f;
+                return t;
+            });
             bool big = u.Type == UnitType.Elephant, seen = Sim.InSight(u);
             if (v.T.gameObject.activeSelf != seen) v.T.gameObject.SetActive(seen);
             if (!seen) { v.Pos = new Vector3(u.X, 0, u.Z); return; }
@@ -252,6 +265,7 @@ namespace Lakpura
             float r = u.Def.Radius;
             floor.Disc(new Vector3(v.Pos.x, 0.025f, v.Pos.z), r * 1.15f, new Color32(20, 30, 10, 80));
             bool selected = root.IsSelected(u.Id);
+            if (u.Def.Hero && !selected) floor.Ring(new Vector3(v.Pos.x, 0.032f, v.Pos.z), r * 1.25f, 0.05f, new Color32(255, 205, 70, 200), 14);
             if (u.BoostTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(255, 190, 60, 220), 14);
             if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);
             var head = v.Pos + Vector3.up * (big ? 2.2f : 1.2f);
