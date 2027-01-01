@@ -16,23 +16,26 @@ namespace Lakpura.Sim
         public class UnitData
         {
             public int id, owner, type, order, target, carryKind, gatherKind;
-            public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost;
+            public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost, veil, spot, max;
+            public bool sentry;
         }
         [Serializable]
         public class BuildingData
         {
             public int id, owner, type, x, y, farmer, rallyTarget;
             public float hp, progress, train, advance, rallyX, rallyZ;
-            public bool advancing, rally;
+            public bool advancing, rally, spotted;
             public int[] queue;
         }
 
-        public int version = CurrentVersion, nextId, step, standing;
+        public int version = CurrentVersion, nextId, step, standing, stepTicks;
         public float time, held;
         public string mission, objective;
         public string[] dialogues = new string[0];
-        public Pair[] flags = new Pair[0], named = new Pair[0];
+        public Pair[] flags = new Pair[0], named = new Pair[0], fallen = new Pair[0];
+        public bool alarmed;
         public int[] tiles, allowed;
+        public string explored; // one 0 or 1 per tile
         public bool limited;
         public PlayerData[] players;
         public NodeData[] nodes;
@@ -57,7 +60,7 @@ namespace Lakpura.Sim
             var s = new SaveData
             {
                 nextId = nextId, time = Time, limited = Allowed != null,
-                tiles = Array.ConvertAll(Map.Tiles, t => (int)t),
+                tiles = Array.ConvertAll(Map.Tiles, t => (int)t), explored = PackExplored(),
                 players = Array.ConvertAll(Players, p => new SaveData.PlayerData
                 {
                     stock = (float[])p.Stock.Clone(), gathered = (float[])p.GatheredOf.Clone(), age = p.Age, kills = p.Kills, losses = p.Losses, total = p.Gathered
@@ -70,13 +73,14 @@ namespace Lakpura.Sim
                 {
                     id = u.Id, owner = u.Owner, type = (int)u.Type, order = (int)u.Order, target = u.TargetId, carryKind = (int)u.CarryKind,
                     gatherKind = (int)u.GatherKind, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
-                    carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime
+                    carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime,
+                    veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, sentry = u.Sentry
                 }).ToArray(),
                 buildings = Buildings.FindAll(b => !b.Dead).ConvertAll(b => new SaveData.BuildingData
                 {
                     id = b.Id, owner = b.Owner, type = (int)b.Type, x = b.TileX, y = b.TileY, farmer = b.FarmerId, rallyTarget = b.RallyTargetId,
                     hp = b.Hp, progress = b.Progress, train = b.TrainProgress, advance = b.AdvanceProgress, rallyX = b.RallyX, rallyZ = b.RallyZ,
-                    advancing = b.Advancing, rally = b.HasRally, queue = b.Queue.ConvertAll(t => (int)t).ToArray()
+                    advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, queue = b.Queue.ConvertAll(t => (int)t).ToArray()
                 }).ToArray()
             };
             var allowed = new List<int>();
@@ -114,7 +118,7 @@ namespace Lakpura.Sim
                 sim.nextId = d.id;
                 var b = sim.SpawnBuilding(d.owner, (BuildingType)d.type, d.x, d.y, true);
                 b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance;
-                b.HasRally = d.rally; b.RallyX = d.rallyX; b.RallyZ = d.rallyZ; b.RallyTargetId = d.rallyTarget; b.FarmerId = d.farmer;
+                b.HasRally = d.rally; b.RallyX = d.rallyX; b.RallyZ = d.rallyZ; b.RallyTargetId = d.rallyTarget; b.FarmerId = d.farmer; b.Spotted = d.spotted;
                 foreach (int q in d.queue) b.Queue.Add((UnitType)q);
             }
             foreach (var d in s.units)
@@ -124,10 +128,14 @@ namespace Lakpura.Sim
                 u.Order = (Order)d.order; u.TargetId = d.target; u.CarryKind = (ResKind)d.carryKind; u.GatherKind = (ResKind)d.gatherKind;
                 u.Hp = d.hp; u.DestX = d.destX; u.DestZ = d.destZ; u.FaceX = d.faceX; u.FaceZ = d.faceZ;
                 u.CarryAmount = d.carry; u.AbilityTimer = d.ability; u.BoostTime = d.boost;
+                u.VeilTime = d.veil; u.SpotTime = d.spot; u.Sentry = d.sentry;
+                if (d.max > 0) u.MaxHp = d.max;
             }
             sim.nextId = s.nextId;
             if (s.limited) { sim.Allowed = new HashSet<BuildingType>(); foreach (int t in s.allowed) sim.Allowed.Add((BuildingType)t); }
             MissionRunner.Load(sim, def, s);
+            sim.UnpackExplored(s.explored);
+            sim.EnableFog();
             sim.UpdatePopulation();
             return sim;
         }

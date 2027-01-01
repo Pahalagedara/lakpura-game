@@ -12,6 +12,8 @@ namespace Lakpura.Sim
             u.AcquireTimer -= dt;
             if (u.AbilityTimer > 0) u.AbilityTimer -= dt;
             if (u.BoostTime > 0) u.BoostTime -= dt;
+            if (u.VeilTime > 0) u.VeilTime -= dt;
+            if (u.Sentry && Mission != null) KeepWatch(u, dt);
             u.Moving = false;
             u.Working = false;
 
@@ -22,12 +24,23 @@ namespace Lakpura.Sim
                 case Order.AttackMove: UpdateAttackMove(u, dt); break;
                 case Order.Attack:
                     var t = Get(u.TargetId);
-                    if (t == null || !Hostile(u.Owner, t.Owner)) Stop(u); else Fight(u, t, dt);
+                    if (t == null || !Hostile(u.Owner, t.Owner) || HiddenFrom(u.Owner, t)) Stop(u); else Fight(u, t, dt);
                     break;
                 case Order.Gather: UpdateGather(u, dt); break;
                 case Order.Return: UpdateReturn(u, dt); break;
                 case Order.Build: UpdateBuild(u, dt); break;
             }
+        }
+
+        /// <summary>A sentry needs a few seconds to be sure of what it sees. Then the whole place hears of it.</summary>
+        void KeepWatch(Unit u, float dt)
+        {
+            if (Mission.Alarmed) return;
+            bool sees = false;
+            foreach (var o in Units)
+                if (!o.Dead && Hostile(u.Owner, o.Owner) && !HiddenFrom(u.Owner, o) && Dist(u, o) <= Defs.SentrySight) { sees = true; break; }
+            u.SpotTime = sees ? u.SpotTime + dt : Math.Max(0f, u.SpotTime - dt * 0.5f);
+            if (u.SpotTime >= Defs.SentryDelay) Mission.RaiseAlarm(u);
         }
 
         static void Stop(Unit u) { SetOrder(u, Order.Idle, 0); u.AcquireTimer = Math.Min(u.AcquireTimer, 0.1f); }
@@ -41,15 +54,16 @@ namespace Lakpura.Sim
                 if (Map.NearestWalkable(u.X, u.Z, out tx, out ty)) { SetOrder(u, Order.Move, 0); u.DestX = tx + 0.5f; u.DestZ = ty + 0.5f; }
                 return;
             }
-            if (!u.IsMilitary || u.AcquireTimer > 0) return;
+            if (!u.IsMilitary || u.AcquireTimer > 0 || u.VeilTime > 0) return; // veiled people wait for an order
             u.AcquireTimer = 0.5f;
-            var enemy = Acquire(u, Defs.SightRange);
+            var enemy = Acquire(u, u.Sentry ? Defs.SentrySight : Defs.SightRange, true);
             if (enemy != null) SetOrder(u, Order.Attack, enemy.Id);
         }
 
         void UpdateAttackMove(Unit u, float dt)
         {
             var target = Get(u.TargetId);
+            if (target != null && HiddenFrom(u.Owner, target)) target = null;
             if (u.AcquireTimer <= 0)
             {
                 u.AcquireTimer = 0.5f;
@@ -73,7 +87,8 @@ namespace Lakpura.Sim
             u.Working = true;
             if (u.Cooldown > 0) return;
             u.Cooldown = d.Cooldown;
-            float dmg = d.Damage * Defs.Multiplier(u.Type, target) * (u.BoostTime > 0 ? Defs.LionsCallBonus : 1f);
+            float dmg = d.Damage * Defs.Multiplier(u.Type, target) * (u.BoostTime > 0 ? Defs.LionsCallBonus : 1f) * (u.VeilTime > 0 ? Defs.AmbushBonus : 1f);
+            u.VeilTime = 0; // striking gives them away
             if (d.Ranged) Shoot(u, target, dmg); else Damage(target, dmg, u.Owner, u);
         }
 
@@ -150,7 +165,7 @@ namespace Lakpura.Sim
             float bestD = range;
             foreach (var n in Nodes)
             {
-                if (n.Dead || n.Kind != kind) continue;
+                if (n.Dead || n.Kind != kind || HiddenFrom(u.Owner, n)) continue;
                 float d = Dist(u, n);
                 if (d < bestD && HasOpenSide(n)) { bestD = d; best = n; }
             }

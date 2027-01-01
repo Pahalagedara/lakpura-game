@@ -67,7 +67,7 @@ namespace Lakpura.Sim
                     int n = ny * size + nx;
                     if (closed[n] == stamp) continue;
                     // A unit that starts on a blocked tile (something was built on it) may walk out.
-                    if (map.Blocked[n] && curOpen) continue;
+                    if (curOpen && !map.Walkable(nx, ny)) continue;
                     if (d >= 4 && curOpen && (!map.Walkable(cx, ny) || !map.Walkable(nx, cy))) continue;
 
                     float ng = g[cur] + (d >= 4 ? Diagonal : 1f) + (map.Blocked[n] ? 4f : 0f);

@@ -32,6 +32,7 @@ namespace Lakpura.Sim
         public int RallyTargetId;
         public float Cooldown;
         public int FarmerId; // villager working this paddy field
+        public bool Spotted; // the player has seen it
 
         public BuildingDef Def { get { return Defs.Of(Type); } }
         public int Size { get { return Def.Size; } }
@@ -52,6 +53,9 @@ namespace Lakpura.Sim
         public float Cooldown;
         public float AbilityTimer; // seconds until a hero can use the ability again
         public float BoostTime;    // seconds of Lion's Call left
+        public float VeilTime;     // seconds of Forest Veil left
+        public bool Sentry;        // raises the alarm in a mission
+        public float SpotTime;     // seconds this sentry has had someone in view
 
         public bool Carrying { get { return CarryAmount >= 1f; } }
         public ResKind CarryKind;
@@ -98,7 +102,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack }
 
     public struct SimEvent
     {
@@ -106,5 +110,7 @@ namespace Lakpura.Sim
         public int Owner;
         public int EntityId;
         public float X, Z;
+        public UnitType Type; // when it's about a unit
+        public bool Ranged;   // hit by an arrow
     }
 }

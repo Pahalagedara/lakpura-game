@@ -13,11 +13,13 @@ namespace Lakpura
     {
         public GameObject[] prefabs;
         public Texture2D[] icons;
+        public AudioClip[] sounds;
         public TMP_FontAsset font;
 
         static Catalog loaded;
         Dictionary<string, GameObject> prefabByName;
         Dictionary<string, Texture2D> iconByName;
+        Dictionary<string, AudioClip> soundByName;
 
         public static Catalog Get
         {
@@ -30,6 +32,8 @@ namespace Lakpura
                 loaded.iconByName = new Dictionary<string, Texture2D>();
                 foreach (var p in loaded.prefabs) loaded.prefabByName[p.name] = p;
                 foreach (var t in loaded.icons) loaded.iconByName[t.name] = t;
+                loaded.soundByName = new Dictionary<string, AudioClip>();
+                foreach (var s in loaded.sounds) loaded.soundByName[s.name] = s;
                 return loaded;
             }
         }
@@ -45,6 +49,13 @@ namespace Lakpura
                 r.receiveShadows = false;
             }
             return t;
+        }
+
+        public AudioClip Sound(string name)
+        {
+            AudioClip c;
+            if (!soundByName.TryGetValue(name, out c)) throw new System.ArgumentException("No sound called " + name + ". Run the menu item Lakpura > Set Up Assets");
+            return c;
         }
 
         public Texture2D Icon(string name)
@@ -77,6 +88,7 @@ namespace Lakpura
                 case BuildingType.Reservoir: return "Wewa" + Team(owner);
                 case BuildingType.YakkhaHut: return "YakkhaHut";
                 case BuildingType.Ship: return "VijayaShip";
+                case BuildingType.SignalFire: return "Campfire";
                 default: return t + Team(owner);
             }
         }

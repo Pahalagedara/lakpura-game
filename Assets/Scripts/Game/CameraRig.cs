@@ -36,8 +36,9 @@ namespace Lakpura
 
         void Apply()
         {
-            focus.x = Mathf.Clamp(focus.x, 2f, mapSize - 2f);
-            focus.z = Mathf.Clamp(focus.z, 2f, mapSize - 2f);
+            // The map is round
+            var centre = new Vector3(mapSize * 0.5f, 0, mapSize * 0.5f);
+            focus = centre + Vector3.ClampMagnitude(focus - centre, mapSize * 0.5f - 3f);
             Camera.transform.position = focus - Camera.transform.forward * distance;
         }
 

@@ -11,10 +11,13 @@ namespace Lakpura
     public class StoryUi
     {
         readonly GameRoot root;
-        readonly GameObject intro, talk;
+        readonly GameObject intro, talk, ending;
         readonly Image objective, choice;
-        readonly Text introTag, introTitle, introDate, introText, goal, progress, speaker, line;
-        readonly RawImage portrait;
+        readonly Text introTag, introTitle, introDate, introText, goal, progress, speaker, line, endingSpeaker, endingLine;
+        readonly RawImage portrait, picture;
+        LineDef[] slides;
+        int slide;
+        System.Action afterEnding;
         readonly Button[] options = new Button[3];
         readonly Text[] optionText = new Text[3];
         readonly List<Progress> parts = new List<Progress>();
@@ -77,11 +80,24 @@ namespace Lakpura
             introText = UiKit.Label(back.transform, "", 27, TextAnchor.MiddleCenter, UiKit.Ink);
             UiKit.Place(introText, 0.5f, 0.5f, 0, 0, 800, 180);
             UiKit.Place(UiKit.MakeButton(back.transform, "Begin", 26, UiKit.Good, CloseIntro), 0.5f, 0.5f, 0, -170, 280, 72);
+
+            // Ending: a picture, a line of text, and the whole screen to tap on
+            var last = UiKit.MakeButton(safe, "", 10, new Color(0.05f, 0.05f, 0.08f, 1f), NextSlide);
+            UiKit.Fill(last, -200);
+            ending = last.gameObject;
+            picture = UiKit.Picture(last.transform, null);
+            UiKit.Place(picture, 0.5f, 0.5f, 0, 95, 330, 330);
+            endingSpeaker = UiKit.Label(last.transform, "", 24, TextAnchor.MiddleCenter, UiKit.Accent, true);
+            UiKit.Place(endingSpeaker, 0.5f, 0.5f, 0, -100, 860, 32);
+            endingLine = UiKit.Label(last.transform, "", 27, TextAnchor.UpperCenter, UiKit.Ink);
+            UiKit.Place(endingLine, 0.5f, 0.5f, 0, -185, 860, 130);
+            UiKit.Place(UiKit.Label(last.transform, "Tap to go on", 16, TextAnchor.LowerRight, UiKit.Muted), 1, 0, -220, 214, 200, 24);
             HideAll();
         }
 
         public void HideAll()
         {
+            ending.SetActive(false);
             intro.SetActive(false);
             talk.SetActive(false);
             choice.gameObject.SetActive(false);
@@ -96,6 +112,35 @@ namespace Lakpura
             introDate.text = Texts.Get(m.date);
             introText.text = Texts.Get(m.intro);
             intro.SetActive(true);
+        }
+
+        /// <summary>Shows the ending pictures one by one, then calls back.</summary>
+        public void ShowEnding(MissionDef m, System.Action after)
+        {
+            slides = m.ending;
+            slide = 0;
+            afterEnding = after;
+            ending.SetActive(true);
+            ShowSlide();
+        }
+
+        public void NextSlide()
+        {
+            if (++slide < slides.Length) { ShowSlide(); return; }
+            ending.SetActive(false);
+            afterEnding();
+        }
+
+        void ShowSlide()
+        {
+            var s = slides[slide];
+            // A drawing called Resources/Story/<text key>, such as ch2.end1, takes the place of the model's picture
+            var drawing = Resources.Load<Texture2D>("Story/" + s.text);
+            picture.texture = drawing != null ? drawing : Catalog.Get.Icon(s.portrait);
+            picture.enabled = picture.texture != null;
+            picture.rectTransform.sizeDelta = drawing != null ? new Vector2(330f * drawing.width / drawing.height, 330) : new Vector2(330, 330);
+            endingSpeaker.text = Texts.Get(s.speaker);
+            endingLine.text = Texts.Get(s.text);
         }
 
         public void CloseIntro() { intro.SetActive(false); }
@@ -127,12 +172,15 @@ namespace Lakpura
             Show(talk, d != null);
             bool choosing = on && run.Choosing;
             if (choosing && !choice.gameObject.activeSelf)
+            {
+                UiKit.Place(choice, 0.5f, 0.5f, 0, 0, 620, 20 + run.Current.choices.Length * 84);
                 for (int i = 0; i < options.Length; i++)
                 {
                     bool used = i < run.Current.choices.Length;
                     options[i].gameObject.SetActive(used);
                     if (used) optionText[i].text = Texts.Get(run.Current.choices[i].text);
                 }
+            }
             Show(choice.gameObject, choosing);
             if (!on) return;
 

@@ -10,6 +10,9 @@ namespace Lakpura.Sim
         public int Have, Need;
     }
 
+    /// <summary>A place on the map the current step is about.</summary>
+    public struct Goal { public float X, Z, R; }
+
     /// <summary>
     /// Plays a mission: watches the current step's triggers and carries out its actions.
     /// It can't show anything itself. The game reads Dialogue, Choosing and the camera request, and answers
@@ -32,6 +35,11 @@ namespace Lakpura.Sim
 
         readonly Simulation sim;
         readonly List<string> dialogues = new List<string>();
+        /// <summary>A sentry has raised the alarm.</summary>
+        public bool Alarmed { get; private set; }
+        readonly Dictionary<string, int> fallen = new Dictionary<string, int>(); // ticks since each hero fell
+        bool alarmDue;
+        int stepTicks;
         float held;
         int standing;       // buildings to destroy that stood when the step began
         int chosen = -1;
@@ -62,6 +70,7 @@ namespace Lakpura.Sim
             foreach (var a in def.setup) if (string.IsNullOrEmpty(a.building)) run.Do(a);
             sim.UpdatePopulation();
             run.Enter(0);
+            sim.EnableFog();
             return sim;
         }
 
@@ -71,6 +80,10 @@ namespace Lakpura.Sim
         {
             if (sim.Winner >= 0 || Waiting) return;
             foreach (var l in Def.lose) if (IsLost(l)) { Lose(l.text); return; }
+            BringBackHeroes();
+            if (alarmDue) { alarmDue = false; foreach (var a in Def.alarm) Do(a); }
+            float was = stepTicks * Defs.Tick, now = ++stepTicks * Defs.Tick;
+            foreach (var a in Current.later) if (a.at > was && a.at <= now) Do(a);
 
             var step = Current;
             bool all = true;
@@ -90,6 +103,7 @@ namespace Lakpura.Sim
             StepIndex = index;
             Objective = Current.objective;
             held = 0;
+            stepTicks = 0;
             chosen = -1;
             jump = null;
             foreach (var a in Current.enter) Do(a);
@@ -109,11 +123,45 @@ namespace Lakpura.Sim
             if (!string.IsNullOrEmpty(c.flag)) Flags[c.flag] = c.value;
         }
 
+        internal void RaiseAlarm(Unit sentry)
+        {
+            if (Alarmed) return;
+            Alarmed = alarmDue = true;
+            sim.Emit(EventKind.Alarm, sentry);
+        }
+
+        void BringBackHeroes()
+        {
+            foreach (string name in Def.respawn)
+            {
+                if (!Defeated(name)) continue;
+                int ticks;
+                fallen.TryGetValue(name, out ticks);
+                fallen[name] = ++ticks;
+                if (ticks * Defs.Tick < Defs.HeroReturnTime) continue;
+                var palace = sim.Buildings.Find(b => !b.Dead && b.Done && b.Owner == 0 && b.Type == BuildingType.Palace);
+                var first = Array.Find(Def.setup, a => a.name == name);
+                if (palace == null || first == null) continue;
+                fallen.Remove(name);
+                var u = sim.SpawnUnit(0, Names.Parse<UnitType>(first.unit), palace.X, palace.Z - palace.Size * 0.5f - 0.5f);
+                Named[name] = u.Id;
+                sim.Emit(EventKind.HeroBack, u);
+            }
+        }
+
+        /// <summary>Whether this kind of hero comes back after falling.</summary>
+        public bool Returns(UnitType type)
+        {
+            foreach (var a in Def.setup) if (!string.IsNullOrEmpty(a.name) && a.unit == type.ToString() && Array.IndexOf(Def.respawn, a.name) >= 0) return true;
+            return false;
+        }
+
         void Lose(string text) { LoseText = text; sim.Winner = 1; }
 
         bool IsLost(LoseDef l)
         {
             if (l.type == "UnitDefeated") return Defeated(l.unit);
+            if (l.type == "NoPalace") return !sim.HasFinished(0, BuildingType.Palace);
             if (l.type != "NoVillagers") throw new ArgumentException("Unknown way to lose: " + l.type);
             foreach (var u in sim.Units) if (!u.Dead && u.Owner == 0 && u.Type == UnitType.Villager) return false;
             return true;
@@ -185,6 +233,20 @@ namespace Lakpura.Sim
             }
         }
 
+        /// <summary>Fills a list with the places to mark on the map.</summary>
+        public void GetGoals(List<Goal> list)
+        {
+            list.Clear();
+            foreach (var t in Current.when)
+            {
+                if (t.r > 0) { if (!list.Exists(g => g.X == t.x && g.Z == t.y)) list.Add(new Goal { X = t.x, Z = t.y, R = t.r }); }
+                else if (t.type == "UnitDefeated") { var u = Find(t.unit); if (u != null) list.Add(new Goal { X = u.X, Z = u.Z, R = 0.8f }); }
+                else if (t.type == "BuildingDestroyed")
+                    foreach (var b in sim.Buildings)
+                        if (!b.Dead && b.Owner == t.owner && b.Type.ToString() == t.building) list.Add(new Goal { X = b.X, Z = b.Z, R = b.Size * 0.5f + 0.7f });
+            }
+        }
+
         static void Add(List<Progress> list, string key, int have, int need)
         {
             list.Add(new Progress { Key = key, Have = Math.Max(0, Math.Min(have, need)), Need = need });
@@ -206,14 +268,19 @@ namespace Lakpura.Sim
                         if (!string.IsNullOrEmpty(a.name)) Named[a.name] = b.Id;
                         return;
                     }
+                    var made = new List<Unit>();
                     for (int i = 0; i < count; i++)
                     {
                         // A loose row, so that they don't start on top of each other
                         float dx = count == 1 ? 0 : (i % 4 - 1.5f) * 0.8f, dz = count == 1 ? 0 : i / 4 * 0.9f;
                         var u = sim.SpawnUnit(a.owner, Names.Parse<UnitType>(a.unit), a.x + dx, a.y + dz);
                         u.FaceX = 0; u.FaceZ = -1;
+                        u.Sentry = a.sentry;
+                        if (a.hp > 0) u.Hp = u.MaxHp = a.hp;
                         if (!string.IsNullOrEmpty(a.name)) Named[a.name] = u.Id;
+                        made.Add(u);
                     }
+                    if (a.send) sim.CmdMove(a.owner, made, a.toX, a.toY, true);
                     return;
 
                 case ActionType.Remove: Remove(a, count); return;
@@ -266,6 +333,9 @@ namespace Lakpura.Sim
             s.objective = Objective;
             s.held = held;
             s.standing = standing;
+            s.stepTicks = stepTicks;
+            s.alarmed = Alarmed;
+            s.fallen = SaveData.Pack(fallen);
             s.dialogues = dialogues.ToArray();
             s.flags = SaveData.Pack(Flags);
             s.named = SaveData.Pack(Named);
@@ -274,10 +344,11 @@ namespace Lakpura.Sim
         internal static void Load(Simulation sim, MissionDef def, SaveData s)
         {
             if (def.id != s.mission || s.step < 0 || s.step >= def.steps.Length) throw new ArgumentException("The save belongs to another mission");
-            var run = new MissionRunner(sim, def) { StepIndex = s.step, Objective = s.objective, held = s.held, standing = s.standing };
+            var run = new MissionRunner(sim, def) { StepIndex = s.step, Objective = s.objective, held = s.held, standing = s.standing, stepTicks = s.stepTicks, Alarmed = s.alarmed };
             run.dialogues.AddRange(s.dialogues);
             SaveData.Unpack(s.flags, run.Flags);
             SaveData.Unpack(s.named, run.Named);
+            SaveData.Unpack(s.fallen, run.fallen);
             sim.Mission = run;
         }
     }

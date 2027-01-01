@@ -13,11 +13,13 @@ namespace Lakpura
             public Entity E;
             public Vector3 Pos;
             public float Yaw, Phase;
-            public bool Seen;
+            public bool Seen, Veiled;
+            public Renderer[] Renderers;
+            public Material Own;
             public float DeadFor = -1f;
         }
 
-        public static Material Lit, Ground, Bars, Ghost;
+        public static Material Land, Ground, Bars, Ghost, Veil;
 
         readonly GameRoot root;
         readonly Transform parent;
@@ -25,6 +27,10 @@ namespace Lakpura
         readonly List<int> gone = new List<int>();
         readonly List<Visual> dying = new List<Visual>();
         readonly OverlayMesh floor, bars;
+        readonly Clouds clouds;
+        readonly Texture2D groundMap;
+        readonly Mesh terrain;
+        readonly List<Goal> goals = new List<Goal>();
         readonly Dictionary<int, float> hitFlash = new Dictionary<int, float>();
         Transform ghost;
         BuildingType ghostType;
@@ -39,15 +45,20 @@ namespace Lakpura
             this.root = root;
             LoadMaterials();
             parent = new GameObject("World").transform;
-            Make("Terrain", Models.Terrain(root.Sim.Map, seed), Lit);
+            groundMap = Models.GroundMap(root.Sim.Map, seed);
+            terrain = Models.Terrain(root.Sim.Map.Size);
+            Land.SetTexture("_Map", groundMap);
+            Land.SetFloat("_MapSize", root.Sim.Map.Size);
+            Make("Terrain", terrain, Land);
             floor = new OverlayMesh("Floor marks", parent, Ground);
             bars = new OverlayMesh("Bars", parent, Bars);
+            clouds = new Clouds(parent, root.Sim);
         }
 
         public static void LoadMaterials()
         {
-            if (Lit != null) return;
-            Lit = new Material(Resources.Load<Shader>("Shaders/RtsLit")) { enableInstancing = true };
+            if (Land != null) return;
+            Land = new Material(Resources.Load<Shader>("Shaders/RtsGround"));
             var overlay = Resources.Load<Shader>("Shaders/RtsOverlay");
             Ground = new Material(overlay) { renderQueue = 2900 };
             Ground.SetFloat("_ZTest", 4); // normal depth test
@@ -55,9 +66,11 @@ namespace Lakpura
             Bars.SetFloat("_ZTest", 8);   // always on top
             Ghost = new Material(overlay) { renderQueue = 3000 };
             Ghost.SetFloat("_ZTest", 4);
+            Veil = new Material(Ghost);
+            Veil.SetColor("_Tint", new Color(0.55f, 1f, 0.65f, 0.45f));
         }
 
-        public void Destroy() { Object.Destroy(parent.gameObject); }
+        public void Destroy() { clouds.Destroy(); Object.Destroy(groundMap); Object.Destroy(terrain); Object.Destroy(parent.gameObject); }
 
         Transform Make(string name, Mesh mesh, Material mat)
         {
@@ -135,6 +148,7 @@ namespace Lakpura
             }
             UpdateDying(dt);
 
+            clouds.Update(dt);
             DrawGoal();
             if (pingTime > 0)
             {
@@ -149,8 +163,10 @@ namespace Lakpura
         void DrawGoal()
         {
             if (!root.InGame || Sim.Mission == null || Sim.Winner >= 0) return;
-            foreach (var t in Sim.Mission.Current.when)
-                if (t.r > 0) floor.Ring(new Vector3(t.x, 0.05f, t.y), t.r - 0.25f + Mathf.Sin(Time.time * 4f) * 0.12f, 0.16f, new Color32(255, 220, 90, 230), 36);
+            Sim.Mission.GetGoals(goals);
+            foreach (var g in goals)
+                (Sim.SeenAt(g.X, g.Z) ? floor : bars).Ring( // shines through the clouds
+                    new Vector3(g.X, 0.05f, g.Z), g.R - 0.25f + Mathf.Sin(Time.time * 4f) * 0.12f, 0.16f, new Color32(255, 220, 90, 230), 36);
         }
 
         Visual Get(Entity e, System.Func<Transform> make)
@@ -166,11 +182,12 @@ namespace Lakpura
             return v;
         }
 
-        /// <summary>The ship lies with its bow on the beach. Everything else shows its front to the camera.</summary>
-        static float BuildingYaw(BuildingType t) { return t == BuildingType.Ship ? 90f : 180f; }
+        /// <summary>The ship lies with its bow on the beach. The pack's other buildings already face the camera.</summary>
+        static float BuildingYaw(BuildingType t) { return t == BuildingType.Ship ? 90f : 0f; }
 
         void UpdateNode(ResourceNode n)
         {
+            if (!Sim.Seen(n)) return;
             if (visuals.TryGetValue(n.Id, out var known) && n.Amount >= n.MaxAmount) { known.Seen = true; return; }
             var v = Get(n, () =>
             {
@@ -185,6 +202,7 @@ namespace Lakpura
 
         void UpdateBuilding(Building b, Vector3 right, Vector3 up)
         {
+            if (!Sim.Shown(b)) return;
             var v = Get(b, () =>
             {
                 var t = Catalog.Get.Spawn(Catalog.BuildingModel(b.Type, b.Owner), parent);
@@ -192,6 +210,11 @@ namespace Lakpura
                 return t;
             });
             v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);
+            if (b.Type == BuildingType.SignalFire)
+            {
+                float flame = 1f + 0.12f * Mathf.Sin(Time.time * 9f + b.Id) + 0.08f * Mathf.Sin(Time.time * 23f);
+                for (int i = 1; i <= 4; i++) floor.Disc(new Vector3(b.X, 0.015f + i * 0.002f, b.Z), (3.6f - i * 0.75f) * flame, new Color32(255, 150, 50, 34), 24);
+            }
             bool selected = root.SelectedBuilding == b.Id;
             if (selected)
             {
@@ -207,13 +230,18 @@ namespace Lakpura
         void UpdateUnit(Unit u, float dt, Vector3 right, Vector3 up)
         {
             var v = Get(u, () => Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent));
-            bool big = u.Type == UnitType.Elephant;
+            bool big = u.Type == UnitType.Elephant, seen = Sim.InSight(u);
+            if (v.T.gameObject.activeSelf != seen) v.T.gameObject.SetActive(seen);
+            if (!seen) { v.Pos = new Vector3(u.X, 0, u.Z); return; }
 
             // The simulation runs at 20 steps a second; smooth between them
             v.Pos = Vector3.Lerp(v.Pos, new Vector3(u.X, 0, u.Z), 1f - Mathf.Exp(-dt * 14f));
             float want = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg;
             v.Yaw = Mathf.LerpAngle(v.Yaw, want, 1f - Mathf.Exp(-dt * 10f));
+            int swing = Swing(v.Phase);
             v.Phase += dt * (u.Moving ? (big ? 7f : 12f) : u.Working ? 7f : 0f);
+            if (u.Working && !u.IsMilitary && Swing(v.Phase) != swing) root.WorkSound(u);
+            SetVeil(v, u.VeilTime > 0);
 
             float bob = 0, lean = 0, roll = 0;
             if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
@@ -227,6 +255,13 @@ namespace Lakpura
             if (u.BoostTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(255, 190, 60, 220), 14);
             if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);
             var head = v.Pos + Vector3.up * (big ? 2.2f : 1.2f);
+            if (u.VeilTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(120, 235, 140, 220), 14);
+            if (u.Sentry && Sim.Mission != null && !Sim.Mission.Alarmed)
+            {
+                // How far this guard sees, and how close to calling out
+                floor.Ring(new Vector3(v.Pos.x, 0.03f, v.Pos.z), Defs.SentrySight, 0.07f, new Color32(255, 110, 80, 130), 48);
+                if (u.SpotTime > 0) bars.Bar(head + up * 0.3f, right, up, 0.9f, 0.15f, u.SpotTime / Defs.SentryDelay, new Color32(255, 90, 50, 255));
+            }
             if (selected || Flashing(u.Id)) bars.Bar(head, right, up, big ? 0.9f : 0.55f, 0.09f, u.Hp / u.MaxHp, HealthColor(u.Hp / u.MaxHp));
             if (u.Carrying && u.Order != Order.Idle)
             {
@@ -238,8 +273,21 @@ namespace Lakpura
             }
         }
 
+        /// <summary>Counts the strokes of the working animation.</summary>
+        static int Swing(float phase) { return Mathf.FloorToInt((phase - Mathf.PI * 0.5f) / (Mathf.PI * 2f)); }
+
+        /// <summary>Veiled people turn into green shadows of themselves.</summary>
+        static void SetVeil(Visual v, bool on)
+        {
+            if (v.Veiled == on) return;
+            v.Veiled = on;
+            if (v.Renderers == null) { v.Renderers = v.T.GetComponentsInChildren<Renderer>(); v.Own = v.Renderers[0].sharedMaterial; }
+            foreach (var r in v.Renderers) r.sharedMaterial = on ? Veil : v.Own;
+        }
+
         void DrawArrow(Projectile p)
         {
+            if (Sim.Fog && !Sim.InSight((int)p.X, (int)p.Z)) return;
             float t = Mathf.Clamp01(p.Travelled / Mathf.Max(0.1f, p.Total));
             var target = Sim.Get(p.TargetId);
             if (target == null) return;

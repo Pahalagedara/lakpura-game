@@ -17,6 +17,13 @@ namespace Lakpura.Sim
         public ActionDef[] setup = new ActionDef[0];
         public StepDef[] steps = new StepDef[0];
         public LoseDef[] lose = new LoseDef[0];
+        public bool night;
+        /// <summary>Done once, when a sentry raises the alarm.</summary>
+        public ActionDef[] alarm = new ActionDef[0];
+        /// <summary>Names of heroes who return at the palace some time after they fall.</summary>
+        public string[] respawn = new string[0];
+        /// <summary>Still pictures with text, shown after winning.</summary>
+        public LineDef[] ending = new LineDef[0];
         public DialogueDef[] dialogues = new DialogueDef[0];
 
         public DialogueDef Dialogue(string id) { foreach (var d in dialogues) if (d.id == id) return d; return null; }
@@ -24,14 +31,16 @@ namespace Lakpura.Sim
     }
 
     /// <summary>
-    /// One stroke of the map recipe, drawn in order. Kind: Water, Sand, Dry, Wood, Food or Gold.
-    /// Shape: Rect (x, y, w, h), Blob (around x, y, with count tiles) or Coast (sea up to x, then w tiles of sand).
+    /// One stroke of the map recipe, drawn in order. Kind: Water, Sand, Dry, Wood, Food or Gold,
+    /// Path (dry ground where nothing grows later) or Clear (nothing grows there later, but looks the same).
+    /// Shape: Rect (x, y, w, h), Blob (around x, y, with count tiles) Line (from x, y to x2, y2, w tiles wide)
+    /// or Coast (sea up to x, then w tiles of sand).
     /// </summary>
     [Serializable]
     public class MapFeature
     {
         public string kind, shape = "Blob";
-        public int x, y, w, h, count;
+        public int x, y, x2, y2, w, h, count;
         public float amount = 100;
     }
 
@@ -42,6 +51,8 @@ namespace Lakpura.Sim
         /// <summary>Id of the step that follows. Empty means the next one in the list.</summary>
         public string next;
         public ActionDef[] enter = new ActionDef[0];
+        /// <summary>Each is done once, 'at' seconds after the step began.</summary>
+        public ActionDef[] later = new ActionDef[0];
         /// <summary>All of them must be met.</summary>
         public TriggerDef[] when = new TriggerDef[0];
         public ActionDef[] done = new ActionDef[0];
@@ -76,6 +87,15 @@ namespace Lakpura.Sim
         public string countFlag;
         /// <summary>Remove: always leave at least this many.</summary>
         public int keep;
+        /// <summary>In a step's 'later' list: when, in seconds.</summary>
+        public float at;
+        /// <summary>Spawn: the units stand guard and can raise the alarm.</summary>
+        public bool sentry;
+        /// <summary>Spawn: health, if it isn't the usual amount.</summary>
+        public float hp;
+        /// <summary>Spawn: the units set off at once for toX, toY, fighting on the way.</summary>
+        public bool send;
+        public float toX, toY;
         public float x, y, r;
         public int food, wood, gold;
         public string[] list = new string[0];
@@ -83,7 +103,7 @@ namespace Lakpura.Sim
 
     [Serializable] public class ChoiceDef { public string text, flag, next; public int value = 1; }
 
-    /// <summary>Type: UnitDefeated (with unit) or NoVillagers.</summary>
+    /// <summary>Type: UnitDefeated (with unit), NoVillagers or NoPalace.</summary>
     [Serializable] public class LoseDef { public string type, unit, text; }
 
     [Serializable] public class DialogueDef { public string id; public LineDef[] lines = new LineDef[0]; }

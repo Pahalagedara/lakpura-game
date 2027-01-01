@@ -4,13 +4,17 @@ namespace Lakpura.Sim
 {
     public enum Ground : byte { Grass, Dry, Water, Sand }
 
-    /// <summary>Tile grid. Occupied tiles can't be built on; blocked tiles can't be walked on.</summary>
+    /// <summary>Round map on a tile grid. Occupied tiles can't be built on; blocked tiles can't be walked on.</summary>
     public class GameMap
     {
         public readonly int Size;
         public readonly Ground[] Tiles;
         public readonly int[] Occupant; // entity id, 0 when free
         public readonly bool[] Blocked;
+        public readonly bool[] Explored;
+        /// <summary>Radius of the playable circle. It stops short of the grid, so the outermost tiles are always cloud.</summary>
+        public readonly float Radius;
+        readonly bool[] inside;
 
         public GameMap(int size)
         {
@@ -18,15 +22,25 @@ namespace Lakpura.Sim
             Tiles = new Ground[size * size];
             Occupant = new int[size * size];
             Blocked = new bool[size * size];
+            Explored = new bool[size * size];
+            inside = new bool[size * size];
+            Radius = size * 0.5f - 1.5f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x + 0.5f - size * 0.5f, dy = y + 0.5f - size * 0.5f;
+                    inside[y * size + x] = dx * dx + dy * dy <= Radius * Radius;
+                }
         }
 
         public bool InBounds(int x, int y) { return x >= 0 && y >= 0 && x < Size && y < Size; }
+        public bool Inside(int x, int y) { return InBounds(x, y) && inside[y * Size + x]; }
         public int Index(int x, int y) { return y * Size + x; }
-        public bool Walkable(int x, int y) { return InBounds(x, y) && !Blocked[y * Size + x]; }
+        public bool Walkable(int x, int y) { return Inside(x, y) && !Blocked[y * Size + x]; }
         public bool WalkableAt(float x, float z) { return Walkable((int)Math.Floor(x), (int)Math.Floor(z)); }
         public bool Buildable(int x, int y)
         {
-            return InBounds(x, y) && Occupant[y * Size + x] == 0 && Tiles[y * Size + x] != Ground.Water;
+            return Inside(x, y) && Occupant[y * Size + x] == 0 && Tiles[y * Size + x] != Ground.Water;
         }
 
         public void SetWater(int x, int y)

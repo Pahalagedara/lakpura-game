@@ -210,12 +210,13 @@ namespace Lakpura.Sim
             if (others.Count > 0) CmdMove(owner, others, target.X, target.Z, false);
         }
 
-        public bool CanPlace(BuildingType type, int tx, int ty)
+        /// <summary>Give the owner to also rule out ground that is still under cloud for them.</summary>
+        public bool CanPlace(BuildingType type, int tx, int ty, int owner = -1)
         {
             int s = Defs.Of(type).Size;
             for (int y = ty; y < ty + s; y++)
                 for (int x = tx; x < tx + s; x++)
-                    if (!Map.Buildable(x, y)) return false;
+                    if (!Map.Buildable(x, y) || (owner == 0 && !Seen(x, y))) return false;
             return true;
         }
 
@@ -227,7 +228,7 @@ namespace Lakpura.Sim
             if (!CanBuildType(owner, type)) return "You can't build that yet";
             if (p.Age < d.Age) return "Needs the " + Defs.AgeNames[d.Age];
             if (!p.CanAfford(d.Cost)) return "Not enough resources";
-            if (!CanPlace(type, tx, ty)) return "Can't build there";
+            if (!CanPlace(type, tx, ty, owner)) return "Can't build there";
             p.Pay(d.Cost);
             var b = SpawnBuilding(owner, type, tx, ty, false);
             foreach (var u in builders)
@@ -281,9 +282,17 @@ namespace Lakpura.Sim
         {
             if (hero == null || hero.Dead || hero.Owner != owner || hero.Def.Ability == null) return "No ability";
             if (hero.AbilityTimer > 0) return "Ready in " + (int)Math.Ceiling(hero.AbilityTimer) + " seconds";
-            hero.AbilityTimer = hero.Def.AbilityCooldown;
-            foreach (var u in Units)
+            if (hero.Type == UnitType.Kuveni)
+            {
+                if (!NearTrees(hero.X, hero.Z)) return hero.Def.Name + " must be near trees";
+                var near = Units.FindAll(u => !u.Dead && u != hero && u.Owner == owner && u.IsMilitary && Dist(u, hero) <= Defs.VeilRange);
+                near.Sort((a, b) => Dist(a, hero).CompareTo(Dist(b, hero)));
+                hero.VeilTime = Defs.VeilTime;
+                for (int i = 0; i < near.Count && i < Defs.VeilUnits; i++) near[i].VeilTime = Defs.VeilTime;
+            }
+            else foreach (var u in Units)
                 if (!u.Dead && u.Owner == owner && u.IsMilitary && Dist(u, hero) <= Defs.LionsCallRange) u.BoostTime = Defs.LionsCallTime;
+            hero.AbilityTimer = hero.Def.AbilityCooldown;
             Emit(EventKind.Ability, hero);
             return null;
         }
@@ -312,6 +321,7 @@ namespace Lakpura.Sim
             foreach (var p in Projectiles) UpdateProjectile(p, dt);
 
             RemoveDead();
+            UpdateVision(dt);
             UpdatePopulation();
             if (Mission != null) Mission.Step(dt); else CheckWinner();
         }
@@ -404,7 +414,7 @@ namespace Lakpura.Sim
                     float best = d.Range;
                     foreach (var u in Units)
                     {
-                        if (u.Dead || !Hostile(b.Owner, u.Owner)) continue;
+                        if (u.Dead || !Hostile(b.Owner, u.Owner) || HiddenFrom(b.Owner, u)) continue;
                         float dist = EdgeDist(u.X, u.Z, b);
                         if (dist < best) { best = dist; target = u; }
                     }
@@ -435,6 +445,7 @@ namespace Lakpura.Sim
 
         void Shoot(Entity from, Entity target, float damage)
         {
+            Emit(EventKind.Shoot, from);
             Projectiles.Add(new Projectile
             {
                 Id = nextId++, Owner = from.Owner, SourceId = from.Id, TargetId = target.Id,
@@ -449,17 +460,17 @@ namespace Lakpura.Sim
             if (target == null) { p.Dead = true; return; }
             float step = 11f * dt, d = Dist(p.X, p.Z, target.X, target.Z);
             p.Travelled += step;
-            if (d <= step) { p.Dead = true; Damage(target, p.Damage, p.Owner, Get(p.SourceId)); return; }
+            if (d <= step) { p.Dead = true; Damage(target, p.Damage, p.Owner, Get(p.SourceId), true); return; }
             p.Total = p.Travelled + d;
             p.X += (target.X - p.X) / d * step;
             p.Z += (target.Z - p.Z) / d * step;
         }
 
-        void Damage(Entity target, float amount, int attackerOwner, Entity source)
+        void Damage(Entity target, float amount, int attackerOwner, Entity source, bool ranged = false)
         {
             if (target.Dead) return;
             target.Hp -= amount;
-            Emit(EventKind.Hit, target);
+            Emit(EventKind.Hit, target, ranged);
             if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target); }
 
             var u = target as Unit;
@@ -472,6 +483,7 @@ namespace Lakpura.Sim
                     Players[u.Owner].Losses++;
                     ReleaseFarm(u);
                     Emit(EventKind.UnitDied, u);
+                    if (u.Owner == 0 && Mission != null && Mission.Returns(u.Type)) Emit(EventKind.HeroFell, u);
                 }
                 else Emit(EventKind.BuildingDestroyed, target);
             }
@@ -479,13 +491,15 @@ namespace Lakpura.Sim
                 SetOrder(u, Order.Attack, source.Id);
         }
 
-        Entity Acquire(Unit u, float range)
+        /// <summary>The best thing to attack nearby. Idle soldiers leave a quiet outpost alone, so that they don't spoil a surprise.</summary>
+        Entity Acquire(Unit u, float range, bool idle = false)
         {
             Entity best = null;
             float bestScore = range;
             foreach (var o in Units)
             {
-                if (o.Dead || !Hostile(u.Owner, o.Owner)) continue;
+                if (o.Dead || !Hostile(u.Owner, o.Owner) || HiddenFrom(u.Owner, o)) continue;
+                if (idle && o.Sentry && o.SpotTime <= 0 && Mission != null && !Mission.Alarmed) continue;
                 float d = Dist(u, o);
                 if (d > range) continue;
                 if (!o.IsMilitary) d += 2f; // soldiers first
@@ -494,7 +508,7 @@ namespace Lakpura.Sim
             if (best != null) return best;
             foreach (var b in Buildings)
             {
-                if (b.Dead || !Hostile(u.Owner, b.Owner)) continue;
+                if (b.Dead || !Hostile(u.Owner, b.Owner) || HiddenFrom(u.Owner, b) || (idle && b.Type == BuildingType.SignalFire)) continue;
                 float d = EdgeDist(u.X, u.Z, b);
                 if (b.Def.Damage <= 0) d += 1.5f;
                 if (d < bestScore) { bestScore = d; best = b; }
@@ -502,10 +516,10 @@ namespace Lakpura.Sim
             return best;
         }
 
-        void Emit(EventKind kind, Entity e)
+        internal void Emit(EventKind kind, Entity e, bool ranged = false)
         {
             if (Events.Count < 500)
-                Events.Add(new SimEvent { Kind = kind, Owner = e.Owner, EntityId = e.Id, X = e.X, Z = e.Z });
+                Events.Add(new SimEvent { Kind = kind, Owner = e.Owner, EntityId = e.Id, X = e.X, Z = e.Z, Type = e is Unit ? ((Unit)e).Type : 0, Ranged = ranged });
         }
     }
 }

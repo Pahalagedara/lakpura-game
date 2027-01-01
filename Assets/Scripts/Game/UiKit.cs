@@ -14,7 +14,7 @@ namespace Lakpura
         public static readonly Color Accent = new Color(0.80f, 0.56f, 0.18f, 1f), Ink = new Color(0.97f, 0.93f, 0.84f, 1f), Muted = new Color(0.80f, 0.74f, 0.63f, 1f);
         public static readonly Color Good = new Color(0.30f, 0.52f, 0.22f, 1f), Bad = new Color(0.60f, 0.22f, 0.17f, 1f);
 
-        static Sprite rounded;
+        static Sprite rounded, disc;
 
         static Sprite Rounded
         {
@@ -92,6 +92,31 @@ namespace Lakpura
             return img;
         }
 
+        /// <summary>Filled circle. It doesn't take touches.</summary>
+        public static Image Disc(Transform parent, string name, Color color)
+        {
+            if (disc == null)
+            {
+                const int n = 256;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+                var px = new Color32[n * n];
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = x + 0.5f - n * 0.5f, dy = y + 0.5f - n * 0.5f;
+                        px[y * n + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(n * 0.5f - Mathf.Sqrt(dx * dx + dy * dy))));
+                    }
+                tex.SetPixels32(px);
+                tex.Apply();
+                disc = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+            }
+            var img = Group(parent, name).gameObject.AddComponent<Image>();
+            img.sprite = disc;
+            img.color = color;
+            img.raycastTarget = false;
+            return img;
+        }
+
         public static TextMeshProUGUI Label(Transform parent, string text, int size, TextAnchor align, Color color, bool bold = false)
         {
             var t = Group(parent, "Label").gameObject.AddComponent<TextMeshProUGUI>();
@@ -128,13 +153,16 @@ namespace Lakpura
             return r;
         }
 
+        /// <summary>Called on every button press, for the tap sound.</summary>
+        public static Action Clicked;
+
         public static Button MakeButton(Transform parent, string text, int size, Color color, Action click)
         {
             var img = Box(parent, text, color);
             var b = img.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
             b.navigation = new Navigation { mode = Navigation.Mode.None };
-            b.onClick.AddListener(() => click());
+            b.onClick.AddListener(() => { if (Clicked != null) Clicked(); click(); });
             if (text.Length > 0) Fill(Label(img.transform, text, size, TextAnchor.MiddleCenter, Ink, true), 4);
             return b;
         }

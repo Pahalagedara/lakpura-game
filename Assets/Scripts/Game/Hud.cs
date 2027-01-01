@@ -31,6 +31,8 @@ namespace Lakpura
         readonly Minimap minimap;
         public readonly StoryUi Story;
         Button continueButton;
+        Button[] chapterButtons;
+        Text soundLabel;
         readonly CanvasGroup infoGroup, actionsGroup;
         readonly List<ActionButton> buttons = new List<ActionButton>();
         float toastTime, refreshTimer;
@@ -72,14 +74,17 @@ namespace Lakpura
             UiKit.Fill(idleText);
 
             // Minimap
-            var mapBack = UiKit.Box(game, "Minimap back", UiKit.Panel);
-            var mr = UiKit.Place(mapBack, 0, 0, 0, 0, 156, 156);
+            var mapBack = UiKit.Disc(game, "Minimap back", new Color(0.13f, 0.10f, 0.08f, 1f));
+            var mr = UiKit.Place(mapBack, 0, 0, 0, 0, 212, 212);
             mr.pivot = new Vector2(0.5f, 0.5f);
-            mr.anchoredPosition = new Vector2(122, 122);
+            mr.anchoredPosition = new Vector2(118, 118);
             mr.localRotation = Quaternion.Euler(0, 0, 45);
-            var pic = UiKit.Picture(mapBack.transform, null);
+            var hole = UiKit.Disc(mapBack.transform, "Minimap hole", Color.white);
+            UiKit.Fill(hole, 6);
+            hole.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var pic = UiKit.Picture(hole.transform, null);
             pic.raycastTarget = true;
-            UiKit.Fill(pic, 6);
+            UiKit.Fill(pic);
             minimap = pic.gameObject.AddComponent<Minimap>();
             minimap.Init(root);
 
@@ -116,7 +121,8 @@ namespace Lakpura
 
             Story = new StoryUi(root, safe, game);
             menu = BuildMenu();
-            pause = BuildDialog("Paused", out _, out _, ("Resume", UiKit.Good, () => root.SetPaused(false)), ("Restart", UiKit.Button, root.Restart), ("Quit to menu", UiKit.Button, root.ShowMenu));
+            pause = BuildDialog("Paused", out _, out _, ("Resume", UiKit.Good, () => root.SetPaused(false)), ("Restart", UiKit.Button, root.Restart), (root.Sfx.ModeName, UiKit.Button, NextSound), ("Quit to menu", UiKit.Button, root.ShowMenu));
+            foreach (var t in pause.GetComponentsInChildren<Text>(true)) if (t.text == root.Sfx.ModeName) soundLabel = t;
             end = BuildDialog("", out endTitle, out endStats, ("Play again", UiKit.Good, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             FitSafeArea();
         }
@@ -146,11 +152,13 @@ namespace Lakpura
             UiKit.Place(UiKit.Label(panel.transform, "Story", 24, TextAnchor.MiddleCenter, UiKit.Muted, true), 0.5f, 1, -185, -104, 340, 34);
             continueButton = UiKit.MakeButton(panel.transform, "Continue", 26, UiKit.Good, root.ContinueMission);
             UiKit.Place(continueButton, 0.5f, 1, -185, -150 - Lakpura.Story.Chapters.Length * 84, 340, 72);
+            chapterButtons = new Button[Lakpura.Story.Chapters.Length];
             for (int i = 0; i < Lakpura.Story.Chapters.Length; i++)
             {
                 string id = Lakpura.Story.Chapters[i];
                 string name = (i + 1) + ". " + Texts.Get(Lakpura.Story.Mission(id).title);
-                UiKit.Place(UiKit.MakeButton(panel.transform, name, 24, UiKit.Button, () => root.StartMission(id)), 0.5f, 1, -185, -150 - i * 84, 340, 72);
+                chapterButtons[i] = UiKit.MakeButton(panel.transform, name, 24, UiKit.Button, () => root.StartMission(id));
+                UiKit.Place(chapterButtons[i], 0.5f, 1, -185, -150 - i * 84, 340, 72);
             }
 
             UiKit.Place(UiKit.Label(panel.transform, "Single battle", 24, TextAnchor.MiddleCenter, UiKit.Muted, true), 0.5f, 1, 185, -104, 340, 34);
@@ -186,7 +194,21 @@ namespace Lakpura
             end.SetActive(screen == end);
         }
 
-        public void ShowMenu() { Story.HideAll(); continueButton.gameObject.SetActive(Lakpura.Story.HasSave); Show(menu); game.gameObject.SetActive(false); toastTime = 0; }
+        public void ShowMenu()
+        {
+            Story.HideAll();
+            continueButton.gameObject.SetActive(Lakpura.Story.HasSave);
+            for (int i = 0; i < chapterButtons.Length; i++)
+            {
+                bool open = Application.isEditor || Lakpura.Story.Unlocked(i); // all open in the editor, for testing
+                chapterButtons[i].interactable = open;
+                chapterButtons[i].GetComponentInChildren<Text>().alpha = open ? 1f : 0.4f;
+            }
+            Show(menu);
+            game.gameObject.SetActive(false);
+            toastTime = 0;
+        }
+
         public void ShowGame() { Story.HideAll(); Show(null); game.gameObject.SetActive(true); Refresh(); }
         public void ShowPause(bool on) { Show(on ? pause : null); }
 
@@ -214,6 +236,8 @@ namespace Lakpura
 
         /// <summary>Call when the selection or what it can do has changed.</summary>
         public void Refresh() { dirty = true; }
+
+        void NextSound() { root.Sfx.NextMode(); soundLabel.text = root.Sfx.ModeName; }
 
         void ToggleBox() { root.Controls.BoxNext = !root.Controls.BoxNext; }
 

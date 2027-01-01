@@ -1,0 +1,172 @@
+{
+  "id": "chapter2",
+  "title": "ch2.title",
+  "intro": "ch2.intro",
+  "tag": "tag.legend",
+  "date": "ch2.date",
+  "win": "ch2.win",
+  "seed": 544,
+  "night": true,
+  "food": 200,
+  "wood": 200,
+  "gold": 100,
+  "allow": ["Storehouse", "House", "Farm", "Barracks"],
+  "map": [
+    {"kind": "Clear", "x": 15, "y": 18, "count": 70},
+    {"kind": "Path", "shape": "Line", "x": 14, "y": 19, "x2": 20, "y2": 18, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 20, "y": 18, "x2": 26, "y2": 22, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 26, "y": 22, "x2": 22, "y2": 30, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 22, "y": 30, "x2": 18, "y2": 35, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 26, "y": 22, "x2": 36, "y2": 22, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 36, "y": 22, "x2": 48, "y2": 28, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 18, "y": 38, "x2": 23, "y2": 49, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 23, "y": 49, "x2": 37, "y2": 51, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 50, "y": 29, "x2": 51, "y2": 41, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 51, "y": 41, "x2": 40, "y2": 51, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 27, "y": 23, "x2": 33, "y2": 34, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 48, "y": 29, "x2": 37, "y2": 35, "w": 3},
+    {"kind": "Path", "shape": "Line", "x": 37, "y": 50, "x2": 35, "y2": 39, "w": 3},
+    {"kind": "Path", "x": 26, "y": 22, "count": 22},
+    {"kind": "Path", "x": 18, "y": 37, "count": 16},
+    {"kind": "Path", "x": 49, "y": 28, "count": 16},
+    {"kind": "Path", "x": 38, "y": 52, "count": 16},
+    {"kind": "Path", "x": 35, "y": 36, "count": 110},
+    {"kind": "Water", "x": 28, "y": 58, "count": 16},
+    {"kind": "Water", "x": 42, "y": 14, "count": 22},
+    {"kind": "Food", "x": 10, "y": 23, "count": 6, "amount": 150},
+    {"kind": "Food", "x": 21, "y": 11, "count": 5, "amount": 150},
+    {"kind": "Gold", "x": 19, "y": 8, "count": 5, "amount": 400},
+    {"kind": "Gold", "x": 44, "y": 45, "count": 4, "amount": 400},
+    {"kind": "Wood", "x": 9, "y": 27, "count": 30},
+    {"kind": "Wood", "x": 20, "y": 24, "count": 26},
+    {"kind": "Wood", "x": 31, "y": 16, "count": 40},
+    {"kind": "Wood", "x": 27, "y": 8, "count": 35},
+    {"kind": "Wood", "x": 13, "y": 34, "count": 24},
+    {"kind": "Wood", "x": 22, "y": 38, "count": 30},
+    {"kind": "Wood", "x": 29, "y": 28, "count": 30},
+    {"kind": "Wood", "x": 24, "y": 44, "count": 30},
+    {"kind": "Wood", "x": 18, "y": 45, "count": 26},
+    {"kind": "Wood", "x": 30, "y": 46, "count": 30},
+    {"kind": "Wood", "x": 33, "y": 55, "count": 28},
+    {"kind": "Wood", "x": 44, "y": 49, "count": 35},
+    {"kind": "Wood", "x": 43, "y": 41, "count": 24},
+    {"kind": "Wood", "x": 55, "y": 34, "count": 35},
+    {"kind": "Wood", "x": 45, "y": 31, "count": 26},
+    {"kind": "Wood", "x": 41, "y": 25, "count": 32},
+    {"kind": "Wood", "x": 52, "y": 22, "count": 35},
+    {"kind": "Wood", "x": 36, "y": 17, "count": 30}
+  ],
+  "setup": [
+    {"type": "Spawn", "building": "Palace", "owner": 0, "x": 10, "y": 16},
+    {"type": "Spawn", "building": "Storehouse", "owner": 0, "x": 15, "y": 12},
+    {"type": "Spawn", "building": "House", "owner": 0, "x": 11, "y": 21},
+    {"type": "Spawn", "building": "House", "owner": 0, "x": 14, "y": 23},
+    {"type": "Spawn", "building": "SignalFire", "owner": 1, "x": 18, "y": 37},
+    {"type": "Spawn", "building": "SignalFire", "owner": 1, "x": 49, "y": 28},
+    {"type": "Spawn", "building": "SignalFire", "owner": 1, "x": 38, "y": 52},
+    {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 30, "y": 38},
+    {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 29, "y": 33},
+    {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 37, "y": 39},
+    {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 38, "y": 34},
+    {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 34, "y": 41},
+    {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 33, "y": 30},
+    {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 41, "y": 37},
+    {"type": "Spawn", "unit": "Vijaya", "count": 1, "owner": 0, "x": 17, "y": 18.5, "name": "vijaya"},
+    {"type": "Spawn", "unit": "Kuveni", "count": 1, "owner": 0, "x": 18.5, "y": 19, "name": "kuveni"},
+    {"type": "Spawn", "unit": "Swordsman", "count": 8, "owner": 0, "x": 16, "y": 16},
+    {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 0, "x": 16, "y": 20.5},
+    {"type": "Spawn", "unit": "Villager", "count": 4, "owner": 0, "x": 14, "y": 14.5},
+    {"type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 1, "x": 18.5, "y": 36.3, "sentry": true},
+    {"type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 1, "x": 49.5, "y": 27.3, "sentry": true},
+    {"type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 1, "x": 38.5, "y": 51.3, "sentry": true},
+    {"type": "Spawn", "unit": "YakkhaWarrior", "count": 1, "owner": 1, "x": 35.5, "y": 37.5, "name": "leader", "hp": 220},
+    {"type": "Spawn", "unit": "YakkhaWarrior", "count": 8, "owner": 1, "x": 35.5, "y": 35}
+  ],
+  "alarm": [{"type": "ShowDialogue", "text": "alarm"}, {"type": "Spawn", "unit": "YakkhaWarrior", "count": 6, "owner": 1, "x": 36, "y": 37.5}],
+  "respawn": ["vijaya", "kuveni"],
+  "lose": [{"type": "NoPalace", "text": "lose.palace"}],
+  "steps": [
+    {
+      "id": "path",
+      "objective": "ch2.step1",
+      "enter": [{"type": "MoveCamera", "x": 17, "y": 18}, {"type": "ShowDialogue", "text": "path"}],
+      "when": [{"type": "EnterArea", "unit": "vijaya", "x": 26, "y": 22, "r": 3}, {"type": "EnterArea", "unit": "kuveni", "x": 26, "y": 22, "r": 3}]
+    },
+    {
+      "id": "fires",
+      "objective": "ch2.step2",
+      "enter": [{"type": "ShowDialogue", "text": "fires"}],
+      "when": [{"type": "BuildingDestroyed", "building": "SignalFire", "owner": 1, "count": 3}]
+    },
+    {"id": "guard", "objective": "ch2.step3", "enter": [{"type": "ShowDialogue", "text": "feast"}], "when": [{"type": "UnitDefeated", "unit": "leader"}]},
+    {
+      "id": "choice",
+      "objective": "ch2.step4",
+      "enter": [{"type": "MoveCamera", "x": 35, "y": 36}, {"type": "ShowDialogue", "text": "choice"}],
+      "when": [{"type": "Choice"}],
+      "choices": [{"text": "ch2.take", "flag": "sirisavatthu_terms", "value": 0, "next": "take"}, {"text": "ch2.terms", "flag": "sirisavatthu_terms", "value": 1, "next": "hold"}]
+    },
+    {
+      "id": "take",
+      "objective": "ch2.step5a",
+      "next": "end",
+      "enter": [{"type": "ChangeOwner", "from": 2, "owner": 1, "x": 35, "y": 36, "r": 14}, {"type": "ShowDialogue", "text": "take"}],
+      "when": [{"type": "BuildingDestroyed", "building": "YakkhaHut", "owner": 1, "count": 5}],
+      "done": [{"type": "GiveResources", "gold": 300}]
+    },
+    {
+      "id": "hold",
+      "objective": "ch2.step5b",
+      "enter": [{"type": "ChangeOwner", "from": 2, "owner": 0, "x": 35, "y": 36, "r": 14}, {"type": "Spawn", "unit": "YakkhaWarrior", "count": 4, "owner": 0, "x": 36, "y": 37.5}, {"type": "ShowDialogue", "text": "terms"}],
+      "later": [
+        {"type": "Spawn", "unit": "YakkhaWarrior", "count": 4, "owner": 1, "x": 55, "y": 38, "send": true, "toX": 35, "toY": 36, "at": 15},
+        {"type": "Spawn", "unit": "YakkhaWarrior", "count": 5, "owner": 1, "x": 24, "y": 52, "send": true, "toX": 35, "toY": 36, "at": 70},
+        {"type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 1, "x": 8, "y": 30, "send": true, "toX": 12, "toY": 19, "at": 110},
+        {"type": "Spawn", "unit": "YakkhaWarrior", "count": 5, "owner": 1, "x": 50, "y": 20, "send": true, "toX": 35, "toY": 36, "at": 130},
+        {"type": "Spawn", "unit": "YakkhaWarrior", "count": 6, "owner": 1, "x": 37, "y": 57, "send": true, "toX": 35, "toY": 36, "at": 185}
+      ],
+      "when": [{"type": "HoldTime", "seconds": 240, "x": 35, "y": 36, "r": 9}]
+    },
+    {"id": "end", "objective": "ch2.win", "enter": [{"type": "Win"}]}
+  ],
+  "dialogues": [
+    {
+      "id": "path",
+      "lines": [
+        {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.path1"},
+        {"speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch2.path2"},
+        {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.path3"}
+      ]
+    },
+    {
+      "id": "fires",
+      "lines": [{"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.fires1"}, {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.fires2"}]
+    },
+    {"id": "alarm", "lines": [{"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.alarm1"}]},
+    {
+      "id": "feast",
+      "lines": [{"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.feast1"}, {"speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch2.feast2"}]
+    },
+    {
+      "id": "choice",
+      "lines": [
+        {"speaker": "name.guard", "portrait": "YakkhaWarrior", "text": "ch2.choice1"},
+        {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.choice2"},
+        {"speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch2.choice3"}
+      ]
+    },
+    {"id": "take", "lines": [{"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.take1"}]},
+    {
+      "id": "terms",
+      "lines": [{"speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch2.terms1"}, {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.terms2"}]
+    }
+  ],
+  "ending": [
+    {"portrait": "VijayaShip", "text": "ch2.end1"},
+    {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.end2"},
+    {"portrait": "YakkhaHut", "text": "ch2.end3"},
+    {"speaker": "name.son", "portrait": "CoconutPalm", "text": "ch2.end4"},
+    {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.end5"},
+    {"portrait": "Boulder", "text": "ch2.end6"}
+  ]
+}

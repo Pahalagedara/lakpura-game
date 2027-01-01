@@ -33,6 +33,7 @@ namespace Lakpura
         float accumulator, lastTapTime;
         UnitType lastTapType;
         bool ended;
+        Light sun;
         int idleCursor, savedStep;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -48,15 +49,14 @@ namespace Lakpura
             foreach (var c in Camera.allCameras) c.gameObject.SetActive(false); // leftover scene cameras
             WorldView.LoadMaterials();
             // One sun without shadows for the pack's models; the ground shader has the same sun built in
-            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.None;
-            sun.color = new Color(1f, 0.95f, 0.85f);
-            sun.intensity = 1.1f;
             sun.transform.rotation = Quaternion.LookRotation(new Vector3(0.35f, -0.8f, 0.15f));
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.55f, 0.57f, 0.62f);
+            SetNight(false);
             Sfx = gameObject.AddComponent<Sfx>();
+            UiKit.Clicked = () => Sfx.Play(Sound.Tap);
             Cam = new CameraRig();
             Controls = new TouchControls(this);
             hud = new Hud(this);
@@ -69,12 +69,22 @@ namespace Lakpura
         {
             int seed = Random.Range(1, 1000000);
             var sim = Simulation.NewGame(seed, demo ? Difficulty.Normal : difficulty);
-            if (demo) sim.AIs.Add(new EnemyAI(sim, 0, Difficulty.Normal));
+            if (demo) sim.AIs.Add(new EnemyAI(sim, 0, Difficulty.Normal)); else sim.EnableFog();
             Use(sim, seed);
+        }
+
+        void SetNight(bool night)
+        {
+            sun.color = night ? new Color(0.62f, 0.72f, 1f) : new Color(1f, 0.95f, 0.85f);
+            sun.intensity = night ? 0.62f : 1.1f;
+            RenderSettings.ambientLight = night ? new Color(0.30f, 0.35f, 0.52f) : new Color(0.55f, 0.57f, 0.62f);
+            Shader.SetGlobalColor("_RtsTint", night ? new Color(0.46f, 0.54f, 0.78f) : Color.white);
         }
 
         void Use(Simulation sim, int seed)
         {
+            SetNight(sim.Mission != null && sim.Mission.Def.night);
+            Sfx.Calm();
             if (View != null) { View.ShowGhost(false, 0, 0, 0, false); View.Destroy(); }
             Sim = sim;
             View = new WorldView(this, seed);
@@ -174,7 +184,7 @@ namespace Lakpura
             FollowMission();
             HandleEvents();
             PruneSelection();
-            if (Placing) View.ShowGhost(true, PlacingType, GhostCentre.x, GhostCentre.z, Sim.CanPlace(PlacingType, ghostX, ghostY));
+            if (Placing) View.ShowGhost(true, PlacingType, GhostCentre.x, GhostCentre.z, Sim.CanPlace(PlacingType, ghostX, ghostY, 0));
             View.Update(dt, Paused || ended || waiting);
             hud.Update(dt);
 
@@ -184,10 +194,18 @@ namespace Lakpura
                 ended = true;
                 CancelPlacing();
                 Controls.Cancel();
-                if (Sim.Mission != null && Sim.Winner == 0) Story.Finish(Sim.Mission);
-                hud.ShowEnd(Sim.Winner == 0);
-                Sfx.Play(Sim.Winner == 0 ? Sound.Fanfare : Sound.Alarm);
+                bool won = Sim.Winner == 0;
+                Sfx.Calm();
+                if (Sim.Mission != null && won) Story.Finish(Sim.Mission);
+                if (Sim.Mission != null && won && Sim.Mission.Def.ending.Length > 0) hud.Story.ShowEnding(Sim.Mission.Def, () => ShowResult(true));
+                else ShowResult(won);
             }
+        }
+
+        void ShowResult(bool won)
+        {
+            hud.ShowEnd(won);
+            Sfx.Play(won ? Sound.Victory : Sound.Defeat);
         }
 
         void Back()
@@ -200,29 +218,44 @@ namespace Lakpura
         {
             foreach (var e in Sim.Events)
             {
-                if (e.Kind == EventKind.Hit) { View.Flash(e.EntityId); if (InGame && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Hit); }
+                if (e.Kind == EventKind.Hit) 
+                {
+                    View.Flash(e.EntityId);
+                    bool near = InGame && InSight(e.X, e.Z);
+                    if (near) Sfx.Fighting();
+                    if (near && OnScreen(e.X, e.Z)) Sfx.Play(e.Ranged ? Sound.ArrowHit : Sound.Hit);
+                }
+                if (e.Kind == EventKind.Shoot && InGame && InSight(e.X, e.Z) && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Shoot);
                 if (e.Kind == EventKind.Vanished) View.Forget(e.EntityId);
                 if (!InGame) continue;
                 if (e.Kind == EventKind.BuildingDestroyed && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Crash);
                 if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the Kingdom Age");
+                if (e.Kind == EventKind.Alarm) { hud.Toast("A guard has raised the alarm!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Owner != 0) continue;
                 switch (e.Kind)
                 {
                     case EventKind.UnderAttack: hud.Toast("You're under attack!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); break;
-                    case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.Fanfare); hud.Refresh(); break;
+                    case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.BuildingDone:
                         Sfx.Play(Sound.Done);
                         hud.Refresh();
                         break;
-                    case EventKind.Ability: hud.Toast("Lion's Call!"); Sfx.Play(Sound.Fanfare); break;
+                    case EventKind.Ability: hud.Toast(Defs.Of(e.Type).Ability + "!"); Sfx.Play(Sound.Ability); break;
+                    case EventKind.HeroFell: hud.Toast(Defs.Of(e.Type).Name + " has fallen, and will return at the palace in " + (int)Defs.HeroReturnTime + " seconds"); break;
+                    case EventKind.HeroBack: hud.Toast(Defs.Of(e.Type).Name + " has returned at the palace"); Sfx.Play(Sound.Ready); break;
                     case EventKind.UnitTrained: Sfx.Play(Sound.Ready); break;
                 }
             }
             Sim.Events.Clear();
         }
 
+        bool InSight(float x, float z) { return Sim.InSight(Mathf.FloorToInt(x), Mathf.FloorToInt(z)); }
+
+        public void WorkSound(Unit u) { if (InGame && u.Owner == 0 && OnScreen(u.X, u.Z)) Sfx.Work(u); }
+
         bool OnScreen(float x, float z)
         {
+            if (!Sim.SeenAt(x, z)) return false;
             var p = Cam.ToScreen(x, 0, z);
             return p.x > 0 && p.y > 0 && p.x < Screen.width && p.y < Screen.height;
         }
@@ -322,6 +355,7 @@ namespace Lakpura
             float bestD = reach;
             foreach (var u in Sim.Units)
             {
+                if (!Sim.InSight(u)) continue;
                 float d = (Cam.ToScreen(u.X, u.Type == UnitType.Elephant ? 0.9f : 0.45f, u.Z) - screen).magnitude;
                 if (u.Type == UnitType.Elephant) d *= 0.6f;
                 if (Selection.Count > 0 && u.Owner != 0) d *= 0.7f; // favour enemies when about to command
@@ -334,10 +368,11 @@ namespace Lakpura
             {
                 var p = Cam.GroundPoint(screen, i * 0.5f);
                 int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.z);
-                if (!Sim.Map.InBounds(x, y)) continue;
+                if (!Sim.Seen(x, y)) continue;
                 var e = Sim.Get(Sim.Map.Occupant[Sim.Map.Index(x, y)]);
                 if (e == null) continue;
                 var b = e as Building;
+                if (b != null && !Sim.Shown(b)) continue;
                 bool low = b != null && (b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir);
                 if (i > 0 && low) continue;
                 return e;
@@ -435,7 +470,7 @@ namespace Lakpura
             for (int r = 0; r < 8; r++)
                 for (int y = cy - r; y <= cy + r; y++)
                     for (int x = cx - r; x <= cx + r; x++)
-                        if (Mathf.Max(Mathf.Abs(x - cx), Mathf.Abs(y - cy)) == r && Sim.CanPlace(PlacingType, x, y)) { ghostX = x; ghostY = y; return; }
+                        if (Mathf.Max(Mathf.Abs(x - cx), Mathf.Abs(y - cy)) == r && Sim.CanPlace(PlacingType, x, y, 0)) { ghostX = x; ghostY = y; return; }
         }
 
         public void MoveGhost(Vector3 p)

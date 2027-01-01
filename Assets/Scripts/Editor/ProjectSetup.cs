@@ -67,6 +67,7 @@ namespace Lakpura.EditorTools
             if (!File.Exists(ScenePath)) Setup();
             Directory.CreateDirectory("Build");
             EditorUserBuildSettings.buildAppBundle = false;
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Build/Lakpura.apk", BuildTarget.Android, BuildOptions.None);
             Debug.Log("Android build: " + report.summary.result);
             if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorUtility.RevealInFinder("Build/Lakpura.apk");

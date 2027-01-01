@@ -3,7 +3,7 @@ namespace Lakpura.Sim
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
     public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni }
-    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship }
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire }
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -53,6 +53,8 @@ namespace Lakpura.Sim
         public const int MaxPopulation = 60;   // keeps phones running smoothly
         public const int CarryCapacity = 10;
         public const float SightRange = 8f;
+        // How far the clouds clear, in tiles. Units see at least as far as soldiers pick fights.
+        public const float UnitVision = 8f, HeroVision = 9f, BuildingVision = 5f, TowerVision = 10f;
         public const float ReservoirRange = 6f;
         public const float ReservoirBonus = 1.4f;
         public const float FarmRate = 0.55f;
@@ -60,6 +62,12 @@ namespace Lakpura.Sim
         public const int QueueLimit = 5;
         public const float ForestSpeed = 1.2f; // yakkha warriors near trees
         public const float LionsCallBonus = 1.25f, LionsCallTime = 10f, LionsCallRange = 7f;
+        public const float VeilTime = 12f, VeilRange = 6f;
+        public const int VeilUnits = 6; // besides the hero
+        public const float AmbushBonus = 3f; // first strike out of the veil
+        // A sentry who sees someone calls out after this many seconds, unless stopped first
+        public const float SentrySight = 5f, SentryDelay = 3f;
+        public const float HeroReturnTime = 45f;
         public static readonly Cost AdvanceCost = new Cost(400, 0, 150);
         public static readonly string[] AgeNames = { "Village Age", "Kingdom Age" };
 
@@ -84,7 +92,8 @@ namespace Lakpura.Sim
                 Damage = 14, Range = 1.0f, Cooldown = 1.2f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "Hero",
                 Ability = "Lion's Call", AbilityHelp = "Nearby soldiers hit 25% harder for 10 seconds", AbilityCooldown = 60 },
             new UnitDef { Name = "Kuveni", Plural = "Kuveni", Hp = 180, Speed = 2.5f, Hero = true,
-                Damage = 8, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Palace, Hint = "Hero" },
+                Damage = 8, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Forest Veil", AbilityHelp = "Near trees, hides her and 6 others for 12 s. The first strike from hiding hits 3 times as hard", AbilityCooldown = 75 },
         };
 
         // Indexed by BuildingType.
@@ -112,6 +121,7 @@ namespace Lakpura.Sim
                 Damage = 9, Range = 7.5f, Cooldown = 1.2f },
             new BuildingDef { Name = "Yakkha Hut", Help = "Home of the people who were here first.", Size = 2, BuildTime = 12, Hp = 300, Fixed = true },
             new BuildingDef { Name = "Vijaya's Ship", Help = "Drop-off point until you build a storehouse.", Size = 4, BuildTime = 60, Hp = 1000, Fixed = true },
+            new BuildingDef { Name = "Signal Fire", Help = "Warns the town. Attack it to put it out.", Size = 1, BuildTime = 5, Hp = 90, Fixed = true },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }

@@ -32,7 +32,7 @@ public class MissionTests
         for (int r = 0; r < 14; r++)
             for (int ty = (int)z - r; ty <= (int)z + r; ty++)
                 for (int tx = (int)x - r; tx <= (int)x + r; tx++)
-                    if (sim.CanPlace(type, tx, ty)) { Assert.IsNull(sim.CmdBuild(0, type, tx, ty, Villagers(sim))); return; }
+                    if (sim.CanPlace(type, tx, ty, 0)) { Assert.IsNull(sim.CmdBuild(0, type, tx, ty, Villagers(sim))); return; }
         Assert.Fail("no room for " + type);
     }
 
@@ -97,8 +97,8 @@ public class MissionTests
     {
         var a = Begin(); Talk(a);
         a.CmdMove(0, new List<Unit> { a.Mission.Find("vijaya") }, 25.5f, 17.5f, false);
-        Gather(a, Villagers(a), ResKind.Wood);
         Until(a, () => a.Mission.Current.id == "gather", 60, "gather");
+        Gather(a, Villagers(a), ResKind.Wood); // the first trees come out of the clouds on the way
         for (int i = 0; i < 400; i++) { Talk(a); a.Step(); }
 
         string json = JsonUtility.ToJson(a.Save());
@@ -129,6 +129,160 @@ public class MissionTests
         Assert.IsNull(sim.CmdAbility(0, v));
         Assert.IsNotNull(sim.CmdAbility(0, v), "still cooling down");
         Assert.AreEqual(3, sim.Units.FindAll(u => u.Type == UnitType.Swordsman && u.BoostTime > 0).Count);
+    }
+
+    [Test]
+    public void Clouds_ClearWhereThePlayerGoesAndStayClear()
+    {
+        var sim = Begin(); Talk(sim);
+        var v = new List<Unit> { sim.Mission.Find("vijaya") };
+        Assert.IsTrue(sim.Seen(v[0]));
+        Assert.IsFalse(sim.Seen(33, 30), "the pond starts under cloud");
+        Assert.IsFalse(sim.CanPlace(BuildingType.House, 30, 30, 0), "no building under cloud");
+        sim.CmdMove(0, v, 31, 30, false);
+        for (int i = 0; i < 20 * 20; i++) { Talk(sim); sim.Step(); }
+        Assert.IsTrue(sim.Seen(33, 30));
+        sim.CmdMove(0, v, 17, 17, false);
+        for (int i = 0; i < 20 * 20; i++) { Talk(sim); sim.Step(); }
+        Assert.IsTrue(sim.Seen(33, 30), "cleared ground stays clear");
+
+        var save = sim.Save();
+        Assert.IsTrue(Simulation.Load(save, Story.Mission("chapter1")).Seen(33, 30), "and is saved");
+        save.explored = null; // a save from before the clouds
+        var old = Simulation.Load(save, Story.Mission("chapter1"));
+        Assert.IsTrue(old.SeenAt(v[0].X, v[0].Z));
+        Assert.IsFalse(old.Seen(50, 50));
+    }
+
+    [Test]
+    public void Map_IsRoundAndEverythingIsOnIt()
+    {
+        var all = new List<Simulation> { Begin() };
+        for (int seed = 1; seed <= 8; seed++) all.Add(Simulation.NewGame(seed * 1000, Difficulty.Normal));
+        foreach (var sim in all)
+        {
+            var m = sim.Map;
+            Assert.IsFalse(m.Walkable(1, 1)); Assert.IsFalse(m.Walkable(62, 62)); Assert.IsFalse(m.Buildable(2, 60));
+            foreach (var b in sim.Buildings)
+                for (int y = b.TileY; y < b.TileY + b.Size; y++) for (int x = b.TileX; x < b.TileX + b.Size; x++) Assert.IsTrue(m.Inside(x, y), b.Type + " off the map");
+            foreach (var n in sim.Nodes) Assert.IsTrue(m.Inside(n.TileX, n.TileY));
+        }
+    }
+
+    static Simulation Begin2() { var s = MissionRunner.Start(Story.Mission("chapter2"), null); Talk(s); return s; }
+    static List<Unit> Army(Simulation sim) { return sim.Units.FindAll(u => !u.Dead && u.Owner == 0 && u.IsMilitary); }
+
+    [Test]
+    public void Chapter2_CanBeWonBothWays([Values(0, 1)] int pick)
+    {
+        var sim = Begin2();
+        var run = sim.Mission;
+        sim.CmdMove(0, Army(sim), 26, 22, false);
+        Until(sim, () => run.Current.id == "fires", 60, "hidden path");
+        foreach (var fire in sim.Buildings.FindAll(b => b.Type == BuildingType.SignalFire))
+        {
+            sim.CmdMove(0, Army(sim), fire.X, fire.Z, true);
+            Until(sim, () => fire.Dead, 120, "fire at " + fire.X + "," + fire.Z);
+        }
+        Until(sim, () => run.Current.id == "guard", 5, "fires out");
+        float next = 0;
+        Until(sim, () =>
+        {
+            if (sim.Time > next) { next = sim.Time + 8; sim.CmdMove(0, Army(sim), 35.5f, 36.5f, true); } // heroes who return walk back in
+            return run.Choosing;
+        }, 240, "guard of the town");
+        Debug.Log("Before the choice: alarm " + run.Alarmed + ", army left " + Army(sim).Count + " of 14, time " + (int)sim.Time);
+        run.Choose(pick);
+        next = 0;
+        Until(sim, () =>
+        {
+            if (sim.Time > next) { next = sim.Time + 8; var hut = pick == 0 ? sim.Buildings.Find(b => !b.Dead && b.Owner == 1) : null; if (hut != null) sim.CmdTarget(0, Army(sim), hut); else sim.CmdMove(0, Army(sim), 35.5f, 36.5f, true); }
+            return sim.Winner >= 0;
+        }, 500, "end");
+        Assert.AreEqual(0, sim.Winner);
+        Assert.AreEqual(pick, run.Flags["sirisavatthu_terms"]);
+        Debug.Log("Chapter 2 choice " + pick + " finished in " + (int)sim.Time + " game seconds, army left " + Army(sim).Count);
+    }
+
+    [Test]
+    public void Chapter2_VeiledGroupTakesAnOutpostWithoutTheAlarm([Values(0, 1, 2)] int outpost)
+    {
+        var sim = Begin2();
+        var kuveni = sim.Mission.Find("kuveni");
+        var group = sim.Units.FindAll(u => u.Type == UnitType.Swordsman).GetRange(0, 6);
+        group.Add(kuveni);
+        var fire = sim.Buildings.FindAll(b => b.Type == BuildingType.SignalFire)[outpost];
+        var guards = sim.Units.FindAll(u => u.Sentry && Simulation.Dist(u.X, u.Z, fire.X, fire.Z) < 4);
+        Assert.AreEqual(2, guards.Count);
+        // Cover among the trees, where the group sees both guards (8 to 9 tiles) but they don't see it (5)
+        float best = 99, cx = 0, cz = 0;
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++)
+            {
+                float a = Simulation.Dist(x + 0.5f, y + 0.5f, guards[0].X, guards[0].Z), b = Simulation.Dist(x + 0.5f, y + 0.5f, guards[1].X, guards[1].Z), d = Mathf.Max(a, b);
+                int open = 0;
+                for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (sim.Map.Walkable(x + i, y + j)) open++;
+                if (Mathf.Min(a, b) < 7 || d > best || open < 8 || !sim.NearTrees(x + 0.5f, y + 0.5f) || Simulation.Dist(x, y, 35.5f, 36) < 14) continue;
+                best = d; cx = x + 0.5f; cz = y + 0.5f;
+            }
+        Assert.Less(best, 8.5f, "there is cover near the outpost");
+        foreach (var u in group) { u.X = cx + (u.Id % 3 - 1) * 0.3f; u.Z = cz; } // the walk there isn't what is being tested
+        group.Remove(kuveni); group.Insert(0, kuveni);
+        sim.CmdMove(0, group, cx, cz, false);
+        for (int i = 0; i < 20 * 5; i++) { Talk(sim); sim.Step(); }
+        Assert.IsFalse(sim.Mission.Alarmed, "unseen from outside their sight");
+        Assert.IsNull(sim.CmdAbility(0, kuveni));
+        Assert.AreEqual(7, group.FindAll(u => u.VeilTime > 0).Count);
+        sim.CmdTarget(0, group.GetRange(1, 3), guards[0]);
+        sim.CmdTarget(0, group.GetRange(4, 3), guards[1]);
+        Until(sim, () => guards.TrueForAll(g => g.Dead), 30, "guards fall");
+        Assert.IsFalse(sim.Mission.Alarmed);
+    }
+
+    [Test]
+    public void Chapter2_BeingSeenRaisesTheAlarmOnce()
+    {
+        var sim = Begin2();
+        int Foes() { return sim.Units.FindAll(u => !u.Dead && u.Owner == 1).Count; }
+        int before = Foes();
+        var v = sim.SpawnUnit(0, UnitType.Villager, 18.5f, 32.5f);
+        v.Hp = v.MaxHp = 9000;
+        Until(sim, () => sim.Mission.Alarmed, 10, "alarm");
+        for (int i = 0; i < 100; i++) { Talk(sim); sim.Step(); }
+        Assert.AreEqual(before + 6, Foes());
+        string json = JsonUtility.ToJson(sim.Save());
+        var again = Simulation.Load(JsonUtility.FromJson<SaveData>(json), Story.Mission("chapter2"));
+        Assert.AreEqual(json, JsonUtility.ToJson(again.Save()));
+        Assert.IsTrue(again.Mission.Alarmed);
+    }
+
+    [Test]
+    public void FallenHero_ReturnsAtThePalace()
+    {
+        var sim = Begin2();
+        var old = sim.Mission.Find("kuveni");
+        old.Dead = true;
+        for (int i = 0; i < 20 * 44; i++) { Talk(sim); sim.Step(); }
+        Assert.IsNull(sim.Mission.Find("kuveni"));
+        for (int i = 0; i < 20 * 2; i++) { Talk(sim); sim.Step(); }
+        var k = sim.Mission.Find("kuveni");
+        Assert.IsNotNull(k); Assert.AreNotSame(old, k); Assert.AreEqual(UnitType.Kuveni, k.Type);
+        Assert.Less(sim.Winner, 0, "the mission goes on");
+    }
+
+    [Test]
+    public void Enemies_AreOnlySeenWhileSomeoneIsNear()
+    {
+        var sim = Begin(); Talk(sim);
+        var v = sim.Mission.Find("vijaya");
+        var foe = sim.SpawnUnit(1, UnitType.Villager, v.X + 5, v.Z + 3);
+        foe.Hp = foe.MaxHp = 9000;
+        sim.Step();
+        Assert.IsTrue(sim.InSight(foe));
+        foreach (var u in sim.Units) if (u.Owner == 0) { u.X = 40; u.Z = 25; }
+        for (int i = 0; i < 10; i++) { Talk(sim); sim.Step(); }
+        Assert.IsTrue(sim.Seen(foe), "the ground stays clear");
+        Assert.IsFalse(sim.InSight(foe), "but the unit is out of sight");
     }
 
     /// <summary>A made-up mission that uses the triggers and actions chapter 1 doesn't.</summary>
@@ -166,6 +320,7 @@ public class MissionTests
             foreach (var l in m.lose) keys.Add(l.text);
             foreach (var s in m.steps) { keys.Add(s.objective); foreach (var c in s.choices) keys.Add(c.text); }
             foreach (var d in m.dialogues) foreach (var l in d.lines) { keys.Add(l.speaker); keys.Add(l.text); }
+            foreach (var l in m.ending) { if (!string.IsNullOrEmpty(l.speaker)) keys.Add(l.speaker); keys.Add(l.text); }
             foreach (var k in keys) Assert.IsTrue(Texts.Has(k), id + " has no text for '" + k + "'");
         }
     }

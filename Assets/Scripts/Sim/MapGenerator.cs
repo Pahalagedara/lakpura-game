@@ -7,7 +7,7 @@ namespace Lakpura.Sim
     public static class MapGenerator
     {
         public const int MapSize = 64;
-        const int BaseTile = 11; // palace corner; the enemy gets the mirrored spot
+        const int BaseTile = 14; // palace corner; the enemy gets the mirrored spot
 
         public static void Generate(Simulation sim, int seed)
         {
