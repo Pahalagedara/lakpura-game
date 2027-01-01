@@ -298,6 +298,7 @@ namespace Lakpura
                 switch (e.Kind)
                 {
                     case EventKind.UnderAttack: hud.Toast(e.By != 0 ? "A " + Defs.Of(e.By).Name.ToLower() + " is attacking!" : "You're under attack!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); break;
+                    case EventKind.MedicineReady: hud.Toast("Strong medicine is ready! All your people have 15% more health"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.BuildingDone:
                         var done = Sim.Get(e.EntityId) as Building;
@@ -579,6 +580,7 @@ namespace Lakpura
         }
 
         public void Train(UnitType type) { Report(Sim.CmdTrain(0, SelectedBuildingEntity, type)); }
+        public void Medicine() { Report(Sim.CmdMedicine(0, SelectedBuildingEntity)); }
         public void Advance() { Report(Sim.CmdAdvance(0, SelectedBuildingEntity)); }
         public void TakeDown()
         {

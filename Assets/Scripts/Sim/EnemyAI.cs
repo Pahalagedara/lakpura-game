@@ -42,7 +42,7 @@ namespace Lakpura.Sim
 
         void Think()
         {
-            Building palace = null, barracks = null, stable = null;
+            Building hospital = null, palace = null, barracks = null, stable = null;
             int farms = 0, houses = 0, unfinished = 0, barracksCount = 0, stores = 0, reservoirs = 0, towers = 0, stables = 0, hospitals = 0;
             foreach (var b in sim.Buildings)
             {
@@ -56,7 +56,7 @@ namespace Lakpura.Sim
                     case BuildingType.Storehouse: stores++; break;
                     case BuildingType.Reservoir: reservoirs++; break;
                     case BuildingType.Watchtower: towers++; break;
-                    case BuildingType.Hospital: hospitals++; break;
+                    case BuildingType.Hospital: hospitals++; if (b.Done) hospital = b; break;
                     case BuildingType.Barracks: barracksCount++; if (b.Done && (barracks == null || b.Queue.Count < barracks.Queue.Count)) barracks = b; break;
                     case BuildingType.ElephantStable: stables++; if (b.Done) stable = b; break;
                 }
@@ -93,6 +93,8 @@ namespace Lakpura.Sim
                 if (player.Age > 0 && towers > 0 && hospitals == 0 && player.Get(ResKind.Wood) >= 200) TryBuild(BuildingType.Hospital, palace.X, palace.Z, villagers, 4);
                 if (stables > 0 && barracksCount < 2 && player.Get(ResKind.Wood) >= 250) TryBuild(BuildingType.Barracks, palace.X, palace.Z, villagers, 6);
             }
+
+            if (hospital != null && !player.Medicine && player.Get(ResKind.Food) >= 300 && player.Get(ResKind.Gold) >= 200) sim.CmdMedicine(me, hospital);
 
             // Advance once the economy can carry it, holding back a little while saving
             if (player.Age == 0 && barracks != null && villagers.Count >= Math.Min(14, maxVillagers) && army.Count >= 4)

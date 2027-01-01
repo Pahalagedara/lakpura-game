@@ -351,7 +351,7 @@ namespace Lakpura.Sim
                 case ActionType.Remove: Remove(a, count); return;
                 case ActionType.ChangeOwner:
                     foreach (var u in sim.Units)
-                        if (!u.Dead && (string.IsNullOrEmpty(a.name) ? u.Owner == a.from && Near(a, u) : Find(a.name) == u)) { u.Owner = a.owner; sim.Halt(u); }
+                        if (!u.Dead && (string.IsNullOrEmpty(a.name) ? u.Owner == a.from && Near(a, u) : Find(a.name) == u)) sim.Join(u, a.owner);
                     if (!string.IsNullOrEmpty(a.name)) return;
                     foreach (var b in sim.Buildings) if (!b.Dead && b.Owner == a.from && Near(a, b)) { b.Owner = a.owner; b.Queue.Clear(); }
                     return;

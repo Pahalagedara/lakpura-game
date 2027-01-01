@@ -105,12 +105,29 @@ namespace Lakpura.Sim
 
         // ---------------------------------------------------------------- Spawning
 
+        /// <summary>Strong Medicine: more full health. A hurt unit stays as hurt as it was.</summary>
+        static void Strengthen(Unit u)
+        {
+            float full = (float)Math.Floor(u.MaxHp * Defs.MedicineHealth + 0.51f); // whole numbers, halves go up
+            u.Hp *= full / u.MaxHp;
+            u.MaxHp = full;
+        }
+
+        /// <summary>A unit changes sides, and gets what its new people have learned.</summary>
+        public void Join(Unit u, int owner)
+        {
+            if (Players[owner].Medicine && !Players[u.Owner].Medicine) Strengthen(u);
+            u.Owner = owner;
+            Halt(u);
+        }
+
         public Unit SpawnUnit(int owner, UnitType type, float x, float z)
         {
             int tx, ty;
             if (!Map.WalkableAt(x, z) && Map.NearestWalkable(x, z, out tx, out ty)) { x = tx + 0.5f; z = ty + 0.5f; }
             var d = Defs.Of(type);
             var u = new Unit { Id = nextId++, Owner = owner, Type = type, X = x, Z = z, Hp = d.Hp, MaxHp = d.Hp };
+            if (owner >= 0 && Players[owner].Medicine) Strengthen(u);
             u.AcquireTimer = (u.Id % 10) * 0.05f; // spread the searches over several ticks
             if (d.Animal) { u.PostX = x; u.PostZ = z; } // its home
             Units.Add(u);
@@ -275,6 +292,7 @@ namespace Lakpura.Sim
             if (b == null || b.Dead || b.Owner != owner || b.Def.Fixed) return "You can't take that down";
             if (!CanBuildType(owner, b.Type)) return "You couldn't build it again here";
             if (b.Advancing) return "Wait until the new age has begun";
+            if (b.Brewing) return "Wait until the medicine is ready";
             if (b.Type == BuildingType.Palace && b.Done && !Buildings.Exists(o => o != b && !o.Dead && o.Owner == owner && o.Type == BuildingType.Palace && o.Done)) return "You need a palace";
             return null;
         }
@@ -316,6 +334,26 @@ namespace Lakpura.Sim
             b.Queue.RemoveAt(last);
             if (b.Queue.Count == 0) b.TrainProgress = 0;
             UpdatePopulation();
+        }
+
+        /// <summary>Null if the owner could start Strong Medicine here, apart from the price, or the reason why not.</summary>
+        public string WhyNoMedicine(int owner, Building b)
+        {
+            if (b == null || b.Dead || b.Owner != owner || b.Type != BuildingType.Hospital || !b.Done) return "Needs a hospital";
+            if (Players[owner].Medicine) return "Your people already have it";
+            if (Buildings.Exists(o => !o.Dead && o.Owner == owner && o.Brewing)) return "It's already being made";
+            return null;
+        }
+
+        public string CmdMedicine(int owner, Building b)
+        {
+            string why = WhyNoMedicine(owner, b);
+            if (why != null) return why;
+            if (!Players[owner].CanAfford(Defs.MedicineCost)) return "Not enough resources";
+            Players[owner].Pay(Defs.MedicineCost);
+            b.Brewing = true;
+            b.BrewProgress = 0;
+            return null;
         }
 
         public string CmdAdvance(int owner, Building palace)
@@ -470,6 +508,18 @@ namespace Lakpura.Sim
                     b.Queue.RemoveAt(0);
                     b.TrainProgress = 0;
                     Produce(b, type);
+                }
+            }
+
+            if (b.Brewing)
+            {
+                b.BrewProgress += dt;
+                if (b.BrewProgress >= Defs.MedicineTime)
+                {
+                    b.Brewing = false;
+                    Players[b.Owner].Medicine = true;
+                    foreach (var u in Units) if (!u.Dead && u.Owner == b.Owner) Strengthen(u);
+                    Emit(EventKind.MedicineReady, b);
                 }
             }
 

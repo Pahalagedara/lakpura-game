@@ -29,6 +29,8 @@ namespace Lakpura.Sim
         public float TrainProgress; // seconds spent on Queue[0]
         public bool Advancing;
         public float AdvanceProgress;
+        public bool Brewing;         // this hospital is working on Strong Medicine
+        public float BrewProgress;
         public bool HasRally;
         public float RallyX, RallyZ;
         public int RallyTargetId;
@@ -107,6 +109,7 @@ namespace Lakpura.Sim
         public int Index;
         public float[] Stock = { 200, 200, 100 };
         public int Age;
+        public bool Medicine; // has Strong Medicine
         public int PopCap, PopUsed;
         public int Kills, Losses;
         public float Gathered;
@@ -118,7 +121,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady }
 
     public struct SimEvent
     {

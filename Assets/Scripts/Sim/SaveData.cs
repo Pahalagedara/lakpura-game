@@ -10,7 +10,7 @@ namespace Lakpura.Sim
         public const int CurrentVersion = 1;
 
         [Serializable] public class Pair { public string key; public int value; }
-        [Serializable] public class PlayerData { public float[] stock, gathered; public int age, kills, losses; public float total; }
+        [Serializable] public class PlayerData { public float[] stock, gathered; public int age, kills, losses; public float total; public bool medicine; }
         [Serializable] public class NodeData { public int id, kind, x, y, carcass; public float amount, max, faceX, faceZ; }
         [Serializable]
         public class UnitData
@@ -24,8 +24,8 @@ namespace Lakpura.Sim
         public class BuildingData
         {
             public int id, owner, type, x, y, farmer, rallyTarget;
-            public float hp, progress, train, advance, rallyX, rallyZ;
-            public bool advancing, rally, spotted;
+            public float hp, progress, train, advance, rallyX, rallyZ, brew;
+            public bool brewing, advancing, rally, spotted;
             public int[] queue;
             public string title;
         }
@@ -67,7 +67,7 @@ namespace Lakpura.Sim
                 tiles = Array.ConvertAll(Map.Tiles, t => (int)t), explored = PackExplored(),
                 players = Array.ConvertAll(Players, p => new SaveData.PlayerData
                 {
-                    stock = (float[])p.Stock.Clone(), gathered = (float[])p.GatheredOf.Clone(), age = p.Age, kills = p.Kills, losses = p.Losses, total = p.Gathered
+                    stock = (float[])p.Stock.Clone(), gathered = (float[])p.GatheredOf.Clone(), age = p.Age, kills = p.Kills, losses = p.Losses, total = p.Gathered, medicine = p.Medicine
                 }),
                 nodes = Nodes.FindAll(n => !n.Dead).ConvertAll(n => new SaveData.NodeData
                 {
@@ -86,7 +86,7 @@ namespace Lakpura.Sim
                 {
                     id = b.Id, owner = b.Owner, type = (int)b.Type, x = b.TileX, y = b.TileY, farmer = b.FarmerId, rallyTarget = b.RallyTargetId,
                     hp = b.Hp, progress = b.Progress, train = b.TrainProgress, advance = b.AdvanceProgress, rallyX = b.RallyX, rallyZ = b.RallyZ,
-                    advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, queue = b.Queue.ConvertAll(t => (int)t).ToArray(), title = b.Title
+                    brewing = b.Brewing, brew = b.BrewProgress, advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, queue = b.Queue.ConvertAll(t => (int)t).ToArray(), title = b.Title
                 }).ToArray()
             };
             var allowed = new List<int>();
@@ -112,7 +112,7 @@ namespace Lakpura.Sim
                 var d = s.players[i];
                 Array.Copy(d.stock, p.Stock, 3);
                 Array.Copy(d.gathered, p.GatheredOf, 3);
-                p.Age = d.age; p.Kills = d.kills; p.Losses = d.losses; p.Gathered = d.total;
+                p.Age = d.age; p.Kills = d.kills; p.Losses = d.losses; p.Gathered = d.total; p.Medicine = d.medicine;
             }
             foreach (var n in s.nodes)
             {
@@ -127,7 +127,7 @@ namespace Lakpura.Sim
             {
                 sim.nextId = d.id;
                 var b = sim.SpawnBuilding(d.owner, (BuildingType)d.type, d.x, d.y, true);
-                b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance;
+                b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance; b.Brewing = d.brewing; b.BrewProgress = d.brew;
                 b.Title = d.title ?? "";
                 b.HasRally = d.rally; b.RallyX = d.rallyX; b.RallyZ = d.rallyZ; b.RallyTargetId = d.rallyTarget; b.FarmerId = d.farmer; b.Spotted = d.spotted;
                 foreach (int q in d.queue) b.Queue.Add((UnitType)q);

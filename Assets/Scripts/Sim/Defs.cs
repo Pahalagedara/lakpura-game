@@ -79,6 +79,7 @@ namespace Lakpura.Sim
         public const float ReservoirRange = 6f;
         public const float HospitalRange = 5.5f;  // from its middle
         public const float HospitalHeals = 0.05f; // part of full health per second
+        public const float MedicineTime = 30f, MedicineHealth = 1.15f; // Strong Medicine: full health of all people
         public const float HealDelay = 4f;        // seconds without being hit before care begins
         /// <summary>Real ancient wewas, given in this order. A mission can bring names of its own time.</summary>
         public static readonly string[] WewaNames = { "Abhaya Wewa", "Tissa Wewa", "Nuwara Wewa", "Minneriya Wewa", "Kala Wewa",
@@ -106,6 +107,7 @@ namespace Lakpura.Sim
         public const float AloneRange = 2.5f;               // company this near keeps a leopard away
         public const float GiveUpHealth = 0.35f, AnimalHeal = 1f;
         public const float CalmAfterChase = 8f, CalmAfterKill = 30f, CalmAfterDefeat = 90f;
+        public static readonly Cost MedicineCost = new Cost(200, 0, 100); // the hospital's Strong Medicine
         public static readonly Cost AdvanceCost = new Cost(400, 0, 150);
         public static readonly string[] AgeNames = { "Village Age", "Kingdom Age" };
 

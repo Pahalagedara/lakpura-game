@@ -95,6 +95,67 @@ public class HospitalTests
         foreach (var u in group) Assert.AreEqual(u.MaxHp, u.Hp, u.Type + " at " + u.X + "," + u.Z);
     }
 
+    static void Learn()
+    {
+        sim.Players[0].Refund(new Cost(1000, 1000, 1000));
+        Assert.IsNull(sim.CmdMedicine(0, hospital));
+        Run(Defs.MedicineTime + 0.2f);
+        Assert.IsTrue(sim.Players[0].Medicine);
+    }
+
+    [Test]
+    public void StrongMedicine_RaisesFullHealth_OfEveryoneNowAndLater()
+    {
+        var v = Hurt(UnitType.Villager, 12f); v.Hp = 15;
+        var e = Hurt(UnitType.Elephant, 12f); e.Hp = e.MaxHp;
+        var foe = sim.Units.Find(u => u.Owner == 1); float foeHp = foe.MaxHp;
+        Learn();
+        Assert.AreEqual(35, v.MaxHp); Assert.AreEqual(17.5f, v.Hp, 0.01f, "still half hurt");
+        Assert.AreEqual(219, e.MaxHp); Assert.AreEqual(219, e.Hp, 0.01f);
+        Assert.AreEqual(69, sim.SpawnUnit(0, UnitType.Spearman, 20, 20).MaxHp, "trained later");
+        Assert.AreEqual(foeHp, foe.MaxHp);
+        Assert.AreEqual(Defs.Of(BuildingType.Hospital).Hp, hospital.MaxHp, "buildings don't take medicine");
+        var guest = sim.SpawnUnit(Simulation.Neutral, UnitType.Spearman, 21, 21);
+        sim.Join(guest, 0);
+        Assert.AreEqual(69, guest.MaxHp, "people who join");
+        sim.Join(guest, 0);
+        Assert.AreEqual(69, guest.MaxHp, "only once");
+        Assert.IsNotNull(sim.CmdMedicine(0, hospital));
+    }
+
+    [Test]
+    public void StrongMedicine_IsPaidOnce_AndNeedsAHospital()
+    {
+        System.Array.Clear(sim.Players[0].Stock, 0, 3);
+        Assert.IsNotNull(sim.CmdMedicine(0, hospital), "no money");
+        sim.Players[0].Refund(new Cost(450, 0, 250));
+        Assert.IsNotNull(sim.CmdMedicine(0, sim.Buildings.Find(b => b.Type == BuildingType.Palace && b.Owner == 0)));
+        Assert.IsNotNull(sim.CmdMedicine(1, hospital));
+        Assert.IsNull(sim.CmdMedicine(0, hospital));
+        Assert.AreEqual(250, sim.Players[0].Get(ResKind.Food)); Assert.AreEqual(150, sim.Players[0].Get(ResKind.Gold));
+        Assert.IsNotNull(sim.CmdMedicine(0, hospital), "already started");
+        Assert.IsNotNull(sim.CmdTakeDown(0, hospital), "not while it is being made");
+        Assert.AreEqual(250, sim.Players[0].Get(ResKind.Food));
+    }
+
+    [Test]
+    public void StrongMedicine_IsSaved([Values(10f, 31f)] float after)
+    {
+        sim = MissionRunner.Start(Story.Mission("chapter2"), null);
+        while (sim.Mission.Waiting) { sim.Mission.CloseScene(); sim.Mission.CloseDialogue(); }
+        hospital = Put(0);
+        sim.Players[0].Refund(Defs.MedicineCost);
+        Assert.IsNull(sim.CmdMedicine(0, hospital));
+        Run(after);
+        string json = UnityEngine.JsonUtility.ToJson(sim.Save());
+        var again = Simulation.Load(UnityEngine.JsonUtility.FromJson<SaveData>(json), Story.Mission("chapter2"));
+        Assert.AreEqual(json, UnityEngine.JsonUtility.ToJson(again.Save()));
+        Assert.AreEqual(after > Defs.MedicineTime, again.Players[0].Medicine);
+        sim = again;
+        Run(25);
+        Assert.AreEqual(299, sim.Mission.Find("vijaya").MaxHp, "260 and 15% more, only once");
+    }
+
     [Test]
     public void CanBeBuilt_InBattlesAndChapters2And3()
     {
