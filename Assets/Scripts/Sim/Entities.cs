@@ -59,6 +59,8 @@ namespace Lakpura.Sim
         public float BoostTime;    // seconds of Lion's Call left
         public float VeilTime;     // seconds of Forest Veil left
         public bool Sentry;        // raises the alarm in a mission
+        public bool Healing;       // a hospital is taking care of it
+        internal float HurtTime;   // seconds until care can begin
         public float SpotTime;     // seconds this sentry has had someone in view
         public bool Guarding;      // fighting on its own accord, and will return to PostX, PostZ
         public float PostX, PostZ;

@@ -3,7 +3,7 @@ namespace Lakpura.Sim
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
     public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant }
-    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall }
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -77,6 +77,9 @@ namespace Lakpura.Sim
         // How far the clouds clear, in tiles. Units see at least as far as soldiers pick fights.
         public const float UnitVision = 8f, HeroVision = 9f, BuildingVision = 5f, TowerVision = 10f;
         public const float ReservoirRange = 6f;
+        public const float HospitalRange = 5.5f;  // from its middle
+        public const float HospitalHeals = 0.05f; // part of full health per second
+        public const float HealDelay = 4f;        // seconds without being hit before care begins
         /// <summary>Real ancient wewas, given in this order. A mission can bring names of its own time.</summary>
         public static readonly string[] WewaNames = { "Abhaya Wewa", "Tissa Wewa", "Nuwara Wewa", "Minneriya Wewa", "Kala Wewa",
             "Giritale Wewa", "Nachchaduwa Wewa", "Kaudulla Wewa", "Padaviya Wewa" };
@@ -169,6 +172,8 @@ namespace Lakpura.Sim
             new BuildingDef { Name = "Vijaya's Ship", Help = "Drop-off point until you build a storehouse.", Size = 4, BuildTime = 60, Hp = 1000, Fixed = true },
             new BuildingDef { Name = "Signal Fire", Help = "Warns the town. Attack it to put it out.", Size = 1, BuildTime = 5, Hp = 90, Fixed = true },
             new BuildingDef { Name = "Wall", Help = "Find the gate, or break through.", Size = 1, BuildTime = 8, Hp = 500, Fixed = true },
+            new BuildingDef { Name = "Hospital", Help = "Heals hurt people nearby, but not during a fight.",
+                Cost = new Cost(0, 100, 30), Size = 3, BuildTime = 20, Hp = 400 },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }

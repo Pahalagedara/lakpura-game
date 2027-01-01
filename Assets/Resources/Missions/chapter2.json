@@ -11,7 +11,7 @@
   "food": 200,
   "wood": 200,
   "gold": 100,
-  "allow": ["Storehouse", "House", "Farm", "Barracks"],
+  "allow": ["Storehouse", "House", "Farm", "Barracks", "Hospital"],
   "map": [
     {"kind": "Clear", "x": 15, "y": 18, "count": 70},
     {"kind": "Path", "shape": "Line", "x": 14, "y": 19, "x2": 20, "y2": 18, "w": 3},

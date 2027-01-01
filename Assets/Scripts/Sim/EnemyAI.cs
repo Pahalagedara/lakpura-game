@@ -43,7 +43,7 @@ namespace Lakpura.Sim
         void Think()
         {
             Building palace = null, barracks = null, stable = null;
-            int farms = 0, houses = 0, unfinished = 0, barracksCount = 0, stores = 0, reservoirs = 0, towers = 0, stables = 0;
+            int farms = 0, houses = 0, unfinished = 0, barracksCount = 0, stores = 0, reservoirs = 0, towers = 0, stables = 0, hospitals = 0;
             foreach (var b in sim.Buildings)
             {
                 if (b.Dead || b.Owner != me) continue;
@@ -56,6 +56,7 @@ namespace Lakpura.Sim
                     case BuildingType.Storehouse: stores++; break;
                     case BuildingType.Reservoir: reservoirs++; break;
                     case BuildingType.Watchtower: towers++; break;
+                    case BuildingType.Hospital: hospitals++; break;
                     case BuildingType.Barracks: barracksCount++; if (b.Done && (barracks == null || b.Queue.Count < barracks.Queue.Count)) barracks = b; break;
                     case BuildingType.ElephantStable: stables++; if (b.Done) stable = b; break;
                 }
@@ -89,6 +90,7 @@ namespace Lakpura.Sim
                 if (farms >= 4 && reservoirs == 0 && player.Get(ResKind.Wood) >= 120) TryBuild(BuildingType.Reservoir, palace.X, palace.Z, villagers, 3);
                 if (player.Age > 0 && stables == 0 && !TryBuild(BuildingType.ElephantStable, palace.X, palace.Z, villagers, 6)) return;
                 if (player.Age > 0 && stables > 0 && towers < 2 && player.Get(ResKind.Wood) >= 150) TryBuild(BuildingType.Watchtower, palace.X, palace.Z, villagers, 5);
+                if (player.Age > 0 && towers > 0 && hospitals == 0 && player.Get(ResKind.Wood) >= 200) TryBuild(BuildingType.Hospital, palace.X, palace.Z, villagers, 4);
                 if (stables > 0 && barracksCount < 2 && player.Get(ResKind.Wood) >= 250) TryBuild(BuildingType.Barracks, palace.X, palace.Z, villagers, 6);
             }
 

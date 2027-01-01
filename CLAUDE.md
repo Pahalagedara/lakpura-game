@@ -99,6 +99,7 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Buildings | Market_Blue | 928 | 2.85 x 1.23 x 2.85 |
 | Buildings | Gate_Blue | 100 | 3.25 x 2.30 x 1.30 |
 | Buildings | Blacksmith_Blue | 100 | 1.93 x 1.65 x 1.98 |
+| Buildings | Hospital_Blue | 440 | 2.86 x 2.03 x 2.86 |
 | Props | Banner_Blue | 87 | 0.55 x 1.81 x 0.27 |
 | Units | Monk | 174 | 0.46 x 0.94 x 0.49 |
 | Buildings | PaddyField | 432 | 1.94 x 0.37 x 1.94 |

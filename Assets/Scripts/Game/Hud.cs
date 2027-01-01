@@ -115,7 +115,7 @@ namespace Lakpura
 
             // Actions
             actions = UiKit.Box(game, "Actions", UiKit.Panel);
-            for (int i = 0; i < 8; i++) buttons.Add(MakeAction(actions.transform));
+            for (int i = 0; i < 12; i++) buttons.Add(MakeAction(actions.transform));
             infoGroup = info.gameObject.AddComponent<CanvasGroup>();
             actionsGroup = actions.gameObject.AddComponent<CanvasGroup>();
 
@@ -388,6 +388,7 @@ namespace Lakpura
                     progress = b.TrainProgress / d.TrainTime;
                 }
                 else if (b.Def.Trains.Length > 0) s += "\nTap the map to set where units go";
+                else if (b.Type == BuildingType.Hospital && root.Sim.Patients(b) > 0) s += "\nTaking care of " + root.Sim.Patients(b) + (root.Sim.Patients(b) == 1 ? " person" : " people");
                 else if (b.Type == BuildingType.Farm && root.Sim.FarmBonus(b) > 1f) s += "\nWatered by a wewa: +40% food";
                 else s += "\n" + b.Def.Help;
                 Set(details, s);
@@ -478,7 +479,7 @@ namespace Lakpura
             {
                 // Most used first
                 BuildingType[] order = { BuildingType.House, BuildingType.Farm, BuildingType.Storehouse, BuildingType.Barracks,
-                    BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Palace };
+                    BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Palace };
                 foreach (var type in order)
                 {
                     if (!root.Sim.CanBuildType(0, type)) continue;

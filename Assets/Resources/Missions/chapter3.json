@@ -10,7 +10,7 @@
   "food": 100,
   "wood": 300,
   "gold": 100,
-  "allow": ["Palace", "House", "Storehouse", "Farm", "Reservoir", "Barracks", "ElephantStable", "Watchtower"],
+  "allow": ["Palace", "House", "Storehouse", "Farm", "Reservoir", "Hospital", "Barracks", "ElephantStable", "Watchtower"],
   "wewas": ["Gamini Wewa", "Jaya Wewa"],
   "map": [
     {"kind": "Clear", "x": 18, "y": 16, "count": 90},

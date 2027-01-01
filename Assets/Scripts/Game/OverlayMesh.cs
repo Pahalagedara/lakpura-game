@@ -73,6 +73,18 @@ namespace Lakpura
             Quad(l, l + w, l + w + up * height, l + up * height, col);
         }
 
+        /// <summary>A plus sign that faces the camera: someone is being healed.</summary>
+        public void Cross(Vector3 pos, Vector3 right, Vector3 up, float size, Color32 col)
+        {
+            for (int i = 0; i < 2; i++) // a dark edge first
+            {
+                float l = i == 0 ? size + 0.03f : size, w = i == 0 ? size * 0.35f + 0.03f : size * 0.35f;
+                var c = i == 0 ? new Color32(20, 16, 12, 210) : col;
+                Quad(pos - right * l - up * w, pos + right * l - up * w, pos + right * l + up * w, pos - right * l + up * w, c);
+                Quad(pos - right * w - up * l, pos + right * w - up * l, pos + right * w + up * l, pos - right * w + up * l, c);
+            }
+        }
+
         public void End()
         {
             mesh.Clear();

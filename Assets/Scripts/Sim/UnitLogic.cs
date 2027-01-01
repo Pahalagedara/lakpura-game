@@ -14,6 +14,8 @@ namespace Lakpura.Sim
             if (u.BoostTime > 0) u.BoostTime -= dt;
             if (u.VeilTime > 0) u.VeilTime -= dt;
             if (u.Sentry && Mission != null) KeepWatch(u, dt);
+            if (u.HurtTime > 0) u.HurtTime -= dt;
+            u.Healing = false;
             u.Moving = false;
             u.Working = false;
 

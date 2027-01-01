@@ -257,6 +257,7 @@ namespace Lakpura
             bool selected = root.SelectedBuilding == b.Id;
             if (selected)
             {
+                if (b.Type == BuildingType.Hospital && b.Owner == 0) floor.Ring(new Vector3(b.X, 0.03f, b.Z), Defs.HospitalRange, 0.07f, new Color32(120, 235, 140, 150), 48);
                 floor.Frame(b.X, b.Z, b.Size + 0.1f, 0.08f, 0.04f, SelectColor(b.Owner));
                 if (b.HasRally && b.Owner == 0) floor.Ring(new Vector3(b.RallyX, 0.05f, b.RallyZ), 0.25f, 0.1f, new Color32(255, 220, 90, 230));
             }
@@ -341,7 +342,8 @@ namespace Lakpura
                 floor.Ring(new Vector3(v.Pos.x, 0.03f, v.Pos.z), Defs.SentrySight, 0.07f, new Color32(255, 110, 80, 130), 48);
                 if (u.SpotTime > 0) bars.Bar(head + up * 0.3f, right, up, 0.9f, 0.15f, u.SpotTime / Defs.SentryDelay, new Color32(255, 90, 50, 255));
             }
-            if (selected || Flashing(u.Id)) bars.Bar(head, right, up, big ? 0.9f : 0.55f, 0.09f, u.Hp / u.MaxHp, HealthColor(u.Hp / u.MaxHp));
+            if (u.Healing && u.Owner == 0) bars.Cross(head + up * (0.22f + 0.05f * Mathf.Sin(Time.time * 4f + u.Id)), right, up, 0.13f, new Color32(110, 235, 130, 255));
+            if (selected || u.Healing || Flashing(u.Id)) bars.Bar(head, right, up, big ? 0.9f : 0.55f, 0.09f, u.Hp / u.MaxHp, HealthColor(u.Hp / u.MaxHp));
             if (loaded && (v.Puppet == null || !u.Moving))
             {
                 // Little load marker behind the villager

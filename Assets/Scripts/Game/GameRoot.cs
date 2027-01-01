@@ -492,6 +492,7 @@ namespace Lakpura
                 bool drop = false;
                 foreach (var u in Selection) drop |= !u.IsMilitary && u.Carrying;
                 bool useful = HasVillagers && (!building.Done || building.Hp < building.MaxHp || building.Type == BuildingType.Farm || (building.IsDropOff && drop));
+                if (building.Type == BuildingType.Hospital && building.Done) useful |= Selection.Exists(u => u.Hp < u.MaxHp); // off to be healed
                 if (!useful) { SelectBuilding(building); return; }
             }
 

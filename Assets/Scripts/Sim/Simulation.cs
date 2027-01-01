@@ -435,9 +435,29 @@ namespace Lakpura.Sim
             if (!a) Winner = 1; else if (!b) Winner = 0;
         }
 
+        /// <summary>Takes care of the owner's hurt people nearby. Two hospitals don't heal anyone faster.</summary>
+        void Heal(Building b, float dt)
+        {
+            foreach (var u in Units)
+            {
+                if (u.Dead || u.Healing || u.HurtTime > 0 || u.Owner != b.Owner || u.Hp >= u.MaxHp || Dist(u, b) > Defs.HospitalRange) continue;
+                u.Hp = Math.Min(u.MaxHp, u.Hp + u.MaxHp * Defs.HospitalHeals * dt);
+                u.Healing = true;
+            }
+        }
+
+        /// <summary>How many people a hospital is taking care of.</summary>
+        public int Patients(Building b)
+        {
+            int n = 0;
+            foreach (var u in Units) if (!u.Dead && u.Healing && u.Owner == b.Owner && Dist(u, b) <= Defs.HospitalRange) n++;
+            return n;
+        }
+
         void UpdateBuilding(Building b, float dt)
         {
             if (!b.Done) return;
+            if (b.Type == BuildingType.Hospital) Heal(b, dt);
             var d = b.Def;
 
             if (b.Queue.Count > 0)
@@ -534,6 +554,7 @@ namespace Lakpura.Sim
             if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target, false, IsAnimal(source) ? ((Unit)source).Type : 0); }
 
             var u = target as Unit;
+            if (u != null) u.HurtTime = Defs.HealDelay;
             if (u != null && u.Def.Animal && u.Def.GivesUp && u.Hp <= u.MaxHp * Defs.GiveUpHealth && (u.Hp > 0 || u.Def.Unkillable)) { GiveUp(u, source); return; }
             if (target.Hp <= 0)
             {
