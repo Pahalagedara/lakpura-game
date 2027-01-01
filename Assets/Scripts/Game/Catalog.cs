@@ -1,0 +1,95 @@
+using System.Collections.Generic;
+using Lakpura.Sim;
+using TMPro;
+using UnityEngine;
+
+namespace Lakpura
+{
+    /// <summary>
+    /// Finds the pack's prefabs and icons by name while the game runs. The asset is filled by the
+    /// menu item Lakpura > Set Up Assets; run that again after adding models.
+    /// </summary>
+    public class Catalog : ScriptableObject
+    {
+        public GameObject[] prefabs;
+        public Texture2D[] icons;
+        public TMP_FontAsset font;
+
+        static Catalog loaded;
+        Dictionary<string, GameObject> prefabByName;
+        Dictionary<string, Texture2D> iconByName;
+
+        public static Catalog Get
+        {
+            get
+            {
+                if (loaded != null) return loaded;
+                loaded = Resources.Load<Catalog>("LakpuraCatalog");
+                if (loaded == null) throw new System.InvalidOperationException("Run the menu item Lakpura > Set Up Assets first");
+                loaded.prefabByName = new Dictionary<string, GameObject>();
+                loaded.iconByName = new Dictionary<string, Texture2D>();
+                foreach (var p in loaded.prefabs) loaded.prefabByName[p.name] = p;
+                foreach (var t in loaded.icons) loaded.iconByName[t.name] = t;
+                return loaded;
+            }
+        }
+
+        public Transform Spawn(string name, Transform parent)
+        {
+            GameObject prefab;
+            if (!prefabByName.TryGetValue(name, out prefab)) throw new System.ArgumentException("No model called " + name);
+            var t = Instantiate(prefab, parent, false).transform;
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            return t;
+        }
+
+        public Texture2D Icon(string name)
+        {
+            Texture2D t;
+            return !string.IsNullOrEmpty(name) && iconByName.TryGetValue(name, out t) ? t : null;
+        }
+
+        // ---------------------------------------------------------------- Names in the pack
+
+        static string Team(int owner) { return owner == 1 ? "_Red" : "_Blue"; }
+
+        public static string UnitModel(UnitType t, int owner)
+        {
+            switch (t)
+            {
+                case UnitType.Elephant: return "WarElephant" + Team(owner);
+                case UnitType.Vijaya: return "Hero_Vijaya";
+                case UnitType.Kuveni: return "Hero_Kuveni";
+                case UnitType.YakkhaWarrior: return "YakkhaWarrior";
+                default: return t + Team(owner);
+            }
+        }
+
+        public static string BuildingModel(BuildingType t, int owner)
+        {
+            switch (t)
+            {
+                case BuildingType.Farm: return "PaddyField";
+                case BuildingType.Reservoir: return "Wewa" + Team(owner);
+                case BuildingType.YakkhaHut: return "YakkhaHut";
+                case BuildingType.Ship: return "VijayaShip";
+                default: return t + Team(owner);
+            }
+        }
+
+        public static string NodeModel(ResKind k, int variant)
+        {
+            if (k == ResKind.Food) return "BerryBush";
+            if (k == ResKind.Gold) return "GoldMine";
+            return variant % 3 == 0 ? "CoconutPalm" : variant % 3 == 1 ? "TreeLarge" : "TreeSmall";
+        }
+
+        public static Texture2D UnitIcon(UnitType t) { return Get.Icon(UnitModel(t, 0)); }
+        public static Texture2D BuildingIcon(BuildingType t) { return Get.Icon(BuildingModel(t, 0)); }
+        public static Texture2D NodeIcon(ResKind k) { return Get.Icon(NodeModel(k, 1)); }
+    }
+}

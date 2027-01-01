@@ -1,0 +1,151 @@
+namespace Lakpura.Sim
+{
+    public enum ResKind { Food, Wood, Gold }
+    // Saves and missions store these, so only ever add to the end
+    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni }
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship }
+    public enum Difficulty { Easy, Normal, Hard }
+
+    public struct Cost
+    {
+        public int Food, Wood, Gold;
+        public Cost(int food, int wood, int gold) { Food = food; Wood = wood; Gold = gold; }
+
+        public override string ToString()
+        {
+            string s = "";
+            if (Food > 0) s += Food + "F ";
+            if (Wood > 0) s += Wood + "W ";
+            if (Gold > 0) s += Gold + "G ";
+            return s.TrimEnd();
+        }
+    }
+
+    public class UnitDef
+    {
+        public string Name, Plural;
+        public Cost Cost;
+        public float TrainTime, Hp, Speed, Damage, Range, Cooldown, Radius;
+        public BuildingType TrainedAt;
+        public int Age;
+        public bool Hero;
+        public string Hint; // one line for the selection panel
+        public string Ability, AbilityHelp;
+        public float AbilityCooldown;
+        public bool Ranged { get { return Range > 2f; } }
+    }
+
+    public class BuildingDef
+    {
+        public string Name, Help;
+        public Cost Cost;
+        public int Size, Age, Pop;
+        public float BuildTime, Hp;
+        public float Damage, Range, Cooldown; // Damage > 0 means the building shoots
+        public bool Fixed; // placed by a map or mission, never built by a player
+        public UnitType[] Trains = new UnitType[0];
+    }
+
+    /// <summary>All balance numbers live here. Change these to tune the game.</summary>
+    public static class Defs
+    {
+        public const float Tick = 0.05f;       // simulation step: 20 per second
+        public const int MaxPopulation = 60;   // keeps phones running smoothly
+        public const int CarryCapacity = 10;
+        public const float SightRange = 8f;
+        public const float ReservoirRange = 6f;
+        public const float ReservoirBonus = 1.4f;
+        public const float FarmRate = 0.55f;
+        public const float AdvanceTime = 40f;
+        public const int QueueLimit = 5;
+        public const float ForestSpeed = 1.2f; // yakkha warriors near trees
+        public const float LionsCallBonus = 1.25f, LionsCallTime = 10f, LionsCallRange = 7f;
+        public static readonly Cost AdvanceCost = new Cost(400, 0, 150);
+        public static readonly string[] AgeNames = { "Village Age", "Kingdom Age" };
+
+        // Indexed by UnitType.
+        public static readonly UnitDef[] Units =
+        {
+            new UnitDef { Name = "Villager", Plural = "Villagers", Cost = new Cost(50, 0, 0), TrainTime = 10, Hp = 30, Speed = 2.3f,
+                Damage = 3, Range = 0.9f, Cooldown = 1.5f, Radius = 0.25f, TrainedAt = BuildingType.Palace },
+            new UnitDef { Name = "Spearman", Plural = "Spearmen", Cost = new Cost(40, 20, 0), TrainTime = 11, Hp = 60, Speed = 2.3f,
+                Damage = 7, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Barracks, Hint = "Strong against horsemen and elephants" },
+            new UnitDef { Name = "Archer", Plural = "Archers", Cost = new Cost(0, 30, 35), TrainTime = 13, Hp = 38, Speed = 2.4f,
+                Damage = 6, Range = 5.5f, Cooldown = 1.6f, Radius = 0.25f, TrainedAt = BuildingType.Barracks, Hint = "Strong against spearmen" },
+            new UnitDef { Name = "War Elephant", Plural = "War elephants", Cost = new Cost(90, 0, 70), TrainTime = 22, Hp = 190, Speed = 1.9f,
+                Damage = 14, Range = 1.3f, Cooldown = 1.7f, Radius = 0.55f, TrainedAt = BuildingType.ElephantStable, Hint = "Strong against archers and buildings" },
+            new UnitDef { Name = "Swordsman", Plural = "Swordsmen", Cost = new Cost(50, 0, 25), TrainTime = 13, Hp = 75, Speed = 2.2f,
+                Damage = 9, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Barracks, Age = 1, Hint = "Strong against spearmen" },
+            new UnitDef { Name = "Horseman", Plural = "Horsemen", Cost = new Cost(70, 0, 40), TrainTime = 16, Hp = 95, Speed = 3.6f,
+                Damage = 9, Range = 1.2f, Cooldown = 1.4f, Radius = 0.42f, TrainedAt = BuildingType.Barracks, Age = 1, Hint = "Fast. Strong against archers" },
+            new UnitDef { Name = "Yakkha Warrior", Plural = "Yakkha warriors", Cost = new Cost(45, 25, 0), TrainTime = 13, Hp = 70, Speed = 2.5f,
+                Damage = 9, Range = 1.0f, Cooldown = 1.3f, Radius = 0.3f, TrainedAt = BuildingType.Barracks, Hint = "Quick near trees. Strong against spearmen" },
+            new UnitDef { Name = "Vijaya", Plural = "Vijaya", Hp = 260, Speed = 2.5f, Hero = true,
+                Damage = 14, Range = 1.0f, Cooldown = 1.2f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Lion's Call", AbilityHelp = "Nearby soldiers hit 25% harder for 10 seconds", AbilityCooldown = 60 },
+            new UnitDef { Name = "Kuveni", Plural = "Kuveni", Hp = 180, Speed = 2.5f, Hero = true,
+                Damage = 8, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Palace, Hint = "Hero" },
+        };
+
+        // Indexed by BuildingType.
+        public static readonly BuildingDef[] Buildings =
+        {
+            new BuildingDef { Name = "Palace", Help = "Trains villagers. Lose it and you lose the game.",
+                Cost = new Cost(0, 400, 200), Size = 3, Pop = 10, BuildTime = 90, Hp = 1400,
+                Damage = 6, Range = 6.5f, Cooldown = 1.5f, Trains = new[] { UnitType.Villager } },
+            new BuildingDef { Name = "House", Help = "+5 population.",
+                Cost = new Cost(0, 40, 0), Size = 2, Pop = 5, BuildTime = 12, Hp = 300 },
+            new BuildingDef { Name = "Storehouse", Help = "Drop-off point for food, wood and gold.",
+                Cost = new Cost(0, 70, 0), Size = 2, BuildTime = 14, Hp = 350 },
+            new BuildingDef { Name = "Paddy Field", Help = "Endless food for one villager.",
+                Cost = new Cost(0, 50, 0), Size = 2, BuildTime = 8, Hp = 150 },
+            new BuildingDef { Name = "Wewa", Help = "Reservoir. Nearby paddy fields give 40% more food.",
+                Cost = new Cost(0, 80, 20), Size = 3, BuildTime = 20, Hp = 400 },
+            new BuildingDef { Name = "Barracks", Help = "Trains foot soldiers and horsemen.",
+                Cost = new Cost(0, 130, 0), Size = 3, BuildTime = 22, Hp = 700,
+                Trains = new[] { UnitType.Spearman, UnitType.Archer, UnitType.Swordsman, UnitType.Horseman } },
+            new BuildingDef { Name = "Elephant Stable", Help = "Trains war elephants.", Age = 1,
+                Cost = new Cost(0, 160, 40), Size = 3, BuildTime = 28, Hp = 800,
+                Trains = new[] { UnitType.Elephant } },
+            new BuildingDef { Name = "Watchtower", Help = "Shoots enemies in range.", Age = 1,
+                Cost = new Cost(0, 80, 60), Size = 1, BuildTime = 22, Hp = 450,
+                Damage = 9, Range = 7.5f, Cooldown = 1.2f },
+            new BuildingDef { Name = "Yakkha Hut", Help = "Home of the people who were here first.", Size = 2, BuildTime = 12, Hp = 300, Fixed = true },
+            new BuildingDef { Name = "Vijaya's Ship", Help = "Drop-off point until you build a storehouse.", Size = 4, BuildTime = 60, Hp = 1000, Fixed = true },
+        };
+
+        public static UnitDef Of(UnitType t) { return Units[(int)t]; }
+        public static BuildingDef Of(BuildingType t) { return Buildings[(int)t]; }
+
+        public static float GatherRate(ResKind k)
+        {
+            return k == ResKind.Food ? 0.75f : k == ResKind.Wood ? 0.65f : 0.55f;
+        }
+
+        /// <summary>Counters: spearman beats horseman and elephant, both of those beat archer, archer and swordsman beat spearman.</summary>
+        public static float Multiplier(UnitType attacker, Entity target)
+        {
+            if (target is Building)
+            {
+                switch (attacker)
+                {
+                    case UnitType.Archer: return 0.25f;
+                    case UnitType.Elephant: return 2.2f;
+                    default: return 0.8f;
+                }
+            }
+            var u = target as Unit;
+            if (u == null) return 1f;
+            switch (attacker)
+            {
+                case UnitType.Spearman: return u.Type == UnitType.Elephant ? 2.1f : u.Type == UnitType.Horseman ? 1.8f : 1f;
+                case UnitType.Archer: return u.Type == UnitType.Spearman || u.Type == UnitType.YakkhaWarrior ? 1.5f : u.Type == UnitType.Elephant ? 0.7f : 1f;
+                case UnitType.Elephant: return u.Type == UnitType.Archer ? 1.4f : 1f;
+                case UnitType.Horseman: return u.Type == UnitType.Archer ? 1.5f : 1f;
+                case UnitType.Swordsman:
+                case UnitType.YakkhaWarrior: return u.Type == UnitType.Spearman ? 1.4f : 1f;
+                default: return 1f;
+            }
+        }
+    }
+}

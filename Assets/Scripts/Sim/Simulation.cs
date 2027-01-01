@@ -1,0 +1,511 @@
+using System;
+using System.Collections.Generic;
+
+namespace Lakpura.Sim
+{
+    /// <summary>
+    /// The whole game, with no Unity code in it. The player's taps and the enemy AI both act only
+    /// through the Cmd* methods, which check ownership and cost.
+    /// </summary>
+    public partial class Simulation
+    {
+        public readonly GameMap Map;
+        public readonly Player[] Players = { new Player { Index = 0 }, new Player { Index = 1 }, new Player { Index = Neutral } };
+        public const int Neutral = 2;
+        public readonly List<Unit> Units = new List<Unit>();
+        public readonly List<Building> Buildings = new List<Building>();
+        public readonly List<ResourceNode> Nodes = new List<ResourceNode>();
+        public readonly List<Projectile> Projectiles = new List<Projectile>();
+        /// <summary>Things that happened since the view last cleared this list.</summary>
+        public readonly List<SimEvent> Events = new List<SimEvent>();
+        public readonly List<EnemyAI> AIs = new List<EnemyAI>();
+        public float Time;
+        public int Winner = -1;
+        /// <summary>Set in campaign missions. It then decides who wins, instead of the palaces.</summary>
+        public MissionRunner Mission;
+        /// <summary>What the player may build, or null for everything.</summary>
+        public HashSet<BuildingType> Allowed;
+
+        readonly Dictionary<int, Entity> byId = new Dictionary<int, Entity>();
+        readonly Pathfinder pathfinder;
+        int nextId = 1;
+        float alertTimer;
+
+        internal Simulation()
+        {
+            Map = new GameMap(MapGenerator.MapSize);
+            pathfinder = new Pathfinder(Map);
+        }
+
+        public static Simulation NewGame(int seed, Difficulty difficulty)
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                var sim = new Simulation();
+                MapGenerator.PlaceStart(sim);
+                MapGenerator.Generate(sim, seed + attempt * 7919);
+                // Lakes and forests must not cut the two bases off from each other
+                var a = sim.Buildings[0]; var b = sim.Buildings[1];
+                bool connected = sim.pathfinder.Find(a.X, a.Z + 3, b.TileX, b.TileY, 3, 3, 1, new List<Vec2>());
+                if (!connected && attempt < 50) continue;
+                sim.AIs.Add(new EnemyAI(sim, 1, difficulty));
+                sim.UpdatePopulation();
+                return sim;
+            }
+        }
+
+        /// <summary>Neutral people fight nobody and nobody fights them.</summary>
+        public static bool Hostile(int a, int b) { return a >= 0 && b >= 0 && a != b && a != Neutral && b != Neutral; }
+
+        public bool CanBuildType(int owner, BuildingType t) { return !Defs.Of(t).Fixed && (owner != 0 || Allowed == null || Allowed.Contains(t)); }
+
+        // ---------------------------------------------------------------- Lookup
+
+        public Entity Get(int id) { Entity e; return byId.TryGetValue(id, out e) && !e.Dead ? e : null; }
+
+        public static float Dist(Entity a, Entity b) { return Dist(a.X, a.Z, b.X, b.Z); }
+        public static float Dist(float ax, float az, float bx, float bz)
+        {
+            float dx = ax - bx, dz = az - bz;
+            return (float)Math.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>Distance from a point to the edge of an entity's footprint.</summary>
+        public static float EdgeDist(float x, float z, Entity e)
+        {
+            var b = e as Building;
+            if (b != null) return RectDist(x, z, b.TileX, b.TileY, b.Size);
+            var n = e as ResourceNode;
+            if (n != null) return RectDist(x, z, n.TileX, n.TileY, 1);
+            return Math.Max(0f, Dist(x, z, e.X, e.Z) - ((Unit)e).Def.Radius);
+        }
+
+        static float RectDist(float x, float z, int tx, int ty, int size)
+        {
+            float dx = Math.Max(0f, Math.Max(tx - x, x - (tx + size)));
+            float dz = Math.Max(0f, Math.Max(ty - z, z - (ty + size)));
+            return (float)Math.Sqrt(dx * dx + dz * dz);
+        }
+
+        public bool HasFinished(int owner, BuildingType type)
+        {
+            foreach (var b in Buildings) if (!b.Dead && b.Owner == owner && b.Type == type && b.Done) return true;
+            return false;
+        }
+
+        // ---------------------------------------------------------------- Spawning
+
+        public Unit SpawnUnit(int owner, UnitType type, float x, float z)
+        {
+            int tx, ty;
+            if (!Map.WalkableAt(x, z) && Map.NearestWalkable(x, z, out tx, out ty)) { x = tx + 0.5f; z = ty + 0.5f; }
+            var d = Defs.Of(type);
+            var u = new Unit { Id = nextId++, Owner = owner, Type = type, X = x, Z = z, Hp = d.Hp, MaxHp = d.Hp };
+            u.AcquireTimer = (u.Id % 10) * 0.05f; // spread the searches over several ticks
+            Units.Add(u);
+            byId[u.Id] = u;
+            return u;
+        }
+
+        public Building SpawnBuilding(int owner, BuildingType type, int tx, int ty, bool finished)
+        {
+            var d = Defs.Of(type);
+            var b = new Building
+            {
+                Id = nextId++, Owner = owner, Type = type, TileX = tx, TileY = ty,
+                X = tx + d.Size * 0.5f, Z = ty + d.Size * 0.5f, MaxHp = d.Hp,
+                Hp = finished ? d.Hp : d.Hp * 0.1f, Progress = finished ? 1f : 0f
+            };
+            Map.Occupy(tx, ty, d.Size, b.Id, type != BuildingType.Farm);
+            Buildings.Add(b);
+            byId[b.Id] = b;
+            return b;
+        }
+
+        public ResourceNode SpawnNode(ResKind kind, int tx, int ty, float amount)
+        {
+            var n = new ResourceNode
+            {
+                Id = nextId++, Kind = kind, TileX = tx, TileY = ty, X = tx + 0.5f, Z = ty + 0.5f,
+                Amount = amount, MaxAmount = amount, Hp = 1, MaxHp = 1
+            };
+            Map.Occupy(tx, ty, 1, n.Id, true);
+            Nodes.Add(n);
+            byId[n.Id] = n;
+            return n;
+        }
+
+        // ---------------------------------------------------------------- Commands
+
+        static void SetOrder(Unit u, Order order, int target)
+        {
+            u.Order = order;
+            u.TargetId = target;
+            ClearPath(u);
+            u.PathFails = 0;
+            u.Working = false;
+        }
+
+        /// <summary>Sends units to a point, each to its own tile. With attack set they fight whatever they meet.</summary>
+        public void CmdMove(int owner, List<Unit> units, float x, float z, bool attack)
+        {
+            int cx = (int)Math.Floor(x), cy = (int)Math.Floor(z);
+            if (!Map.Walkable(cx, cy) && !Map.NearestWalkable(x, z, out cx, out cy)) return;
+            int ring = 0, step = 0;
+            foreach (var u in units)
+            {
+                if (u.Dead || u.Owner != owner) continue;
+                int tx = cx, ty = cy;
+                while (ring < 12)
+                {
+                    bool ok = RingTile(cx, cy, ring, step, out tx, out ty);
+                    step++;
+                    if (!ok) { ring++; step = 0; continue; }
+                    if (Map.Walkable(tx, ty)) break;
+                }
+                if (ring >= 12) { tx = cx; ty = cy; }
+                SetOrder(u, attack && u.IsMilitary ? Order.AttackMove : Order.Move, 0);
+                u.DestX = tx + 0.5f; u.DestZ = ty + 0.5f;
+            }
+        }
+
+        static bool RingTile(int cx, int cy, int ring, int step, out int x, out int y)
+        {
+            x = cx; y = cy;
+            if (ring == 0) return step == 0;
+            int side = ring * 2;
+            if (step >= side * 4) return false;
+            int k = step % side;
+            switch (step / side)
+            {
+                case 0: x = cx - ring + k; y = cy - ring; break;
+                case 1: x = cx + ring; y = cy - ring + k; break;
+                case 2: x = cx + ring - k; y = cy + ring; break;
+                default: x = cx - ring; y = cy + ring - k; break;
+            }
+            return true;
+        }
+
+        /// <summary>What tapping a target means: gather it, build it, repair it or attack it.</summary>
+        public void CmdTarget(int owner, List<Unit> units, Entity target)
+        {
+            if (target == null || target.Dead) return;
+            var others = new List<Unit>();
+            foreach (var u in units)
+            {
+                if (u.Dead || u.Owner != owner) continue;
+                var b = target as Building;
+                var n = target as ResourceNode;
+                if (Hostile(owner, target.Owner)) SetOrder(u, Order.Attack, target.Id);
+                else if (n != null && !u.IsMilitary) { SetOrder(u, Order.Gather, n.Id); u.GatherKind = n.Kind; }
+                else if (b != null && b.Owner == owner && !u.IsMilitary)
+                {
+                    if (!b.Done || b.Hp < b.MaxHp) SetOrder(u, Order.Build, b.Id);
+                    else if (b.Type == BuildingType.Farm) { SetOrder(u, Order.Gather, b.Id); u.GatherKind = ResKind.Food; }
+                    else if (b.IsDropOff && u.Carrying) { SetOrder(u, Order.Return, 0); }
+                    else others.Add(u);
+                }
+                else others.Add(u);
+            }
+            if (others.Count > 0) CmdMove(owner, others, target.X, target.Z, false);
+        }
+
+        public bool CanPlace(BuildingType type, int tx, int ty)
+        {
+            int s = Defs.Of(type).Size;
+            for (int y = ty; y < ty + s; y++)
+                for (int x = tx; x < tx + s; x++)
+                    if (!Map.Buildable(x, y)) return false;
+            return true;
+        }
+
+        /// <summary>Returns null on success, or the reason it failed.</summary>
+        public string CmdBuild(int owner, BuildingType type, int tx, int ty, List<Unit> builders)
+        {
+            var d = Defs.Of(type);
+            var p = Players[owner];
+            if (!CanBuildType(owner, type)) return "You can't build that yet";
+            if (p.Age < d.Age) return "Needs the " + Defs.AgeNames[d.Age];
+            if (!p.CanAfford(d.Cost)) return "Not enough resources";
+            if (!CanPlace(type, tx, ty)) return "Can't build there";
+            p.Pay(d.Cost);
+            var b = SpawnBuilding(owner, type, tx, ty, false);
+            foreach (var u in builders)
+                if (!u.Dead && u.Owner == owner && !u.IsMilitary) SetOrder(u, Order.Build, b.Id);
+            return null;
+        }
+
+        public string CmdTrain(int owner, Building b, UnitType type)
+        {
+            if (b == null || b.Dead || b.Owner != owner || !b.Done) return "Building isn't ready";
+            if (Array.IndexOf(b.Def.Trains, type) < 0) return "Can't train that here";
+            if (b.Queue.Count >= Defs.QueueLimit) return "Queue is full";
+            var p = Players[owner];
+            var d = Defs.Of(type);
+            if (p.Age < d.Age) return "Needs the " + Defs.AgeNames[d.Age];
+            if (p.PopUsed >= Defs.MaxPopulation) return "Population limit reached";
+            if (p.PopUsed >= p.PopCap) return "Build more houses";
+            if (!p.CanAfford(d.Cost)) return "Not enough resources";
+            p.Pay(d.Cost);
+            b.Queue.Add(type);
+            p.PopUsed++;
+            return null;
+        }
+
+        public void CmdCancelTrain(int owner, Building b)
+        {
+            if (b == null || b.Dead || b.Owner != owner || b.Queue.Count == 0) return;
+            int last = b.Queue.Count - 1;
+            Players[owner].Refund(Defs.Of(b.Queue[last]).Cost);
+            b.Queue.RemoveAt(last);
+            if (b.Queue.Count == 0) b.TrainProgress = 0;
+            UpdatePopulation();
+        }
+
+        public string CmdAdvance(int owner, Building palace)
+        {
+            var p = Players[owner];
+            if (palace == null || palace.Dead || palace.Owner != owner || palace.Type != BuildingType.Palace || !palace.Done) return "Needs a palace";
+            if (p.Age > 0) return "Already advanced";
+            foreach (var b in Buildings) if (!b.Dead && b.Owner == owner && b.Advancing) return "Already advancing";
+            if (!HasFinished(owner, BuildingType.Barracks)) return "Build a barracks first";
+            if (!p.CanAfford(Defs.AdvanceCost)) return "Not enough resources";
+            p.Pay(Defs.AdvanceCost);
+            palace.Advancing = true;
+            palace.AdvanceProgress = 0;
+            return null;
+        }
+
+        /// <summary>Uses a hero's ability. Returns null on success, or the reason it failed.</summary>
+        public string CmdAbility(int owner, Unit hero)
+        {
+            if (hero == null || hero.Dead || hero.Owner != owner || hero.Def.Ability == null) return "No ability";
+            if (hero.AbilityTimer > 0) return "Ready in " + (int)Math.Ceiling(hero.AbilityTimer) + " seconds";
+            hero.AbilityTimer = hero.Def.AbilityCooldown;
+            foreach (var u in Units)
+                if (!u.Dead && u.Owner == owner && u.IsMilitary && Dist(u, hero) <= Defs.LionsCallRange) u.BoostTime = Defs.LionsCallTime;
+            Emit(EventKind.Ability, hero);
+            return null;
+        }
+
+        public void CmdRally(int owner, Building b, float x, float z, Entity target)
+        {
+            if (b == null || b.Dead || b.Owner != owner || b.Def.Trains.Length == 0) return;
+            b.HasRally = true;
+            b.RallyX = x; b.RallyZ = z;
+            b.RallyTargetId = target is ResourceNode ? target.Id : 0;
+        }
+
+        // ---------------------------------------------------------------- Update
+
+        public void Step()
+        {
+            if (Winner >= 0) return;
+            const float dt = Defs.Tick;
+            Time += dt;
+            alertTimer -= dt;
+
+            foreach (var ai in AIs) ai.Step(dt);
+            for (int i = 0; i < Units.Count; i++) if (!Units[i].Dead) UpdateUnit(Units[i], dt);
+            Separate(dt);
+            for (int i = 0; i < Buildings.Count; i++) if (!Buildings[i].Dead) UpdateBuilding(Buildings[i], dt);
+            foreach (var p in Projectiles) UpdateProjectile(p, dt);
+
+            RemoveDead();
+            UpdatePopulation();
+            if (Mission != null) Mission.Step(dt); else CheckWinner();
+        }
+
+        void RemoveDead()
+        {
+            Projectiles.RemoveAll(p => p.Dead);
+            for (int i = Units.Count - 1; i >= 0; i--)
+                if (Units[i].Dead) { byId.Remove(Units[i].Id); Units.RemoveAt(i); }
+            for (int i = Buildings.Count - 1; i >= 0; i--)
+                if (Buildings[i].Dead)
+                {
+                    var b = Buildings[i];
+                    Map.Free(b.TileX, b.TileY, b.Size);
+                    byId.Remove(b.Id);
+                    Buildings.RemoveAt(i);
+                }
+            for (int i = Nodes.Count - 1; i >= 0; i--)
+                if (Nodes[i].Dead)
+                {
+                    Map.Free(Nodes[i].TileX, Nodes[i].TileY, 1);
+                    byId.Remove(Nodes[i].Id);
+                    Nodes.RemoveAt(i);
+                }
+        }
+
+        /// <summary>Takes a unit off the map without a death.</summary>
+        public void Vanish(Unit u)
+        {
+            if (u.Dead) return;
+            u.Dead = true;
+            ReleaseFarm(u);
+            Emit(EventKind.Vanished, u);
+        }
+
+        internal void UpdatePopulation()
+        {
+            foreach (var p in Players) { p.PopCap = 0; p.PopUsed = 0; }
+            foreach (var u in Units) Players[u.Owner].PopUsed++;
+            foreach (var b in Buildings)
+            {
+                if (b.Done) Players[b.Owner].PopCap += b.Def.Pop;
+                Players[b.Owner].PopUsed += b.Queue.Count;
+            }
+            foreach (var p in Players) p.PopCap = Math.Min(p.PopCap, Defs.MaxPopulation);
+        }
+
+        void CheckWinner()
+        {
+            bool a = HasFinished(0, BuildingType.Palace), b = HasFinished(1, BuildingType.Palace);
+            if (!a) Winner = 1; else if (!b) Winner = 0;
+        }
+
+        void UpdateBuilding(Building b, float dt)
+        {
+            if (!b.Done) return;
+            var d = b.Def;
+
+            if (b.Queue.Count > 0)
+            {
+                b.TrainProgress += dt;
+                var ud = Defs.Of(b.Queue[0]);
+                if (b.TrainProgress >= ud.TrainTime)
+                {
+                    var type = b.Queue[0];
+                    b.Queue.RemoveAt(0);
+                    b.TrainProgress = 0;
+                    Produce(b, type);
+                }
+            }
+
+            if (b.Advancing)
+            {
+                b.AdvanceProgress += dt;
+                if (b.AdvanceProgress >= Defs.AdvanceTime)
+                {
+                    b.Advancing = false;
+                    Players[b.Owner].Age = 1;
+                    Emit(EventKind.AgeUp, b);
+                }
+            }
+
+            if (d.Damage > 0)
+            {
+                b.Cooldown -= dt;
+                if (b.Cooldown <= 0)
+                {
+                    b.Cooldown = 0.3f;
+                    Unit target = null;
+                    float best = d.Range;
+                    foreach (var u in Units)
+                    {
+                        if (u.Dead || !Hostile(b.Owner, u.Owner)) continue;
+                        float dist = EdgeDist(u.X, u.Z, b);
+                        if (dist < best) { best = dist; target = u; }
+                    }
+                    if (target != null) { Shoot(b, target, d.Damage); b.Cooldown = d.Cooldown; }
+                }
+            }
+        }
+
+        void Produce(Building b, UnitType type)
+        {
+            // Leave by the side nearest the rally point
+            float dx = (b.HasRally ? b.RallyX : Map.Size * 0.5f) - b.X, dz = (b.HasRally ? b.RallyZ : Map.Size * 0.5f) - b.Z;
+            float m = Math.Max(Math.Abs(dx), Math.Abs(dz));
+            if (m < 0.01f) { dx = 0; dz = -1; m = 1; }
+            float r = b.Size * 0.5f + 0.5f;
+            var u = SpawnUnit(b.Owner, type, b.X + dx / m * r, b.Z + dz / m * r);
+            if (b.HasRally)
+            {
+                var one = new List<Unit> { u };
+                var node = Get(b.RallyTargetId) as ResourceNode;
+                if (node != null && !u.IsMilitary) CmdTarget(b.Owner, one, node);
+                else CmdMove(b.Owner, one, b.RallyX, b.RallyZ, true);
+            }
+            Emit(EventKind.UnitTrained, u);
+        }
+
+        // ---------------------------------------------------------------- Combat
+
+        void Shoot(Entity from, Entity target, float damage)
+        {
+            Projectiles.Add(new Projectile
+            {
+                Id = nextId++, Owner = from.Owner, SourceId = from.Id, TargetId = target.Id,
+                X = from.X, Z = from.Z, StartX = from.X, StartZ = from.Z, Damage = damage,
+                Total = Math.Max(0.1f, Dist(from, target))
+            });
+        }
+
+        void UpdateProjectile(Projectile p, float dt)
+        {
+            var target = Get(p.TargetId);
+            if (target == null) { p.Dead = true; return; }
+            float step = 11f * dt, d = Dist(p.X, p.Z, target.X, target.Z);
+            p.Travelled += step;
+            if (d <= step) { p.Dead = true; Damage(target, p.Damage, p.Owner, Get(p.SourceId)); return; }
+            p.Total = p.Travelled + d;
+            p.X += (target.X - p.X) / d * step;
+            p.Z += (target.Z - p.Z) / d * step;
+        }
+
+        void Damage(Entity target, float amount, int attackerOwner, Entity source)
+        {
+            if (target.Dead) return;
+            target.Hp -= amount;
+            Emit(EventKind.Hit, target);
+            if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target); }
+
+            var u = target as Unit;
+            if (target.Hp <= 0)
+            {
+                target.Dead = true;
+                if (u != null)
+                {
+                    Players[attackerOwner].Kills++;
+                    Players[u.Owner].Losses++;
+                    ReleaseFarm(u);
+                    Emit(EventKind.UnitDied, u);
+                }
+                else Emit(EventKind.BuildingDestroyed, target);
+            }
+            else if (u != null && u.IsMilitary && u.Order == Order.Idle && source != null && !source.Dead)
+                SetOrder(u, Order.Attack, source.Id);
+        }
+
+        Entity Acquire(Unit u, float range)
+        {
+            Entity best = null;
+            float bestScore = range;
+            foreach (var o in Units)
+            {
+                if (o.Dead || !Hostile(u.Owner, o.Owner)) continue;
+                float d = Dist(u, o);
+                if (d > range) continue;
+                if (!o.IsMilitary) d += 2f; // soldiers first
+                if (d < bestScore) { bestScore = d; best = o; }
+            }
+            if (best != null) return best;
+            foreach (var b in Buildings)
+            {
+                if (b.Dead || !Hostile(u.Owner, b.Owner)) continue;
+                float d = EdgeDist(u.X, u.Z, b);
+                if (b.Def.Damage <= 0) d += 1.5f;
+                if (d < bestScore) { bestScore = d; best = b; }
+            }
+            return best;
+        }
+
+        void Emit(EventKind kind, Entity e)
+        {
+            if (Events.Count < 500)
+                Events.Add(new SimEvent { Kind = kind, Owner = e.Owner, EntityId = e.Id, X = e.X, Z = e.Z });
+        }
+    }
+}

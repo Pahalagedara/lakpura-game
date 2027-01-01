@@ -1,0 +1,122 @@
+# Lakpura
+
+Real-time strategy game for Android and iOS in Unity, in the style of classic base-building RTS games. Set in ancient Sri Lanka.
+
+- **Display name:** Lakpura
+- **Sinhala wordmark:** ලක්පුර
+- **Company name (Player Settings) and Unity organization:** shaggymangs
+- **Package id:** `com.shaggymangs.lakpura` (can't be changed after the first store release)
+- **Orientation:** landscape only
+
+Keep names, art, music and story original. Don't copy those of Age of Empires or other games.
+
+## Engine
+
+- **Unity 6000.7.1f1** (Unity 6.7). Check API names against this version, not older tutorials.
+- **Universal Render Pipeline (URP).** Don't use the Built-In pipeline or surface shaders. They are deprecated, and Unity 7 removes them.
+- **Input System package**, with `EnhancedTouch` for tap, drag and pinch. Don't use `UnityEngine.Input`; it is deprecated.
+- **UI:** uGUI with TextMeshPro. Make a TMP font asset from `Fonts/AbhayaLibre-*.ttf` that includes the Sinhala range (U+0D80 to U+0DFF), and check that joined letters and vowel signs display correctly.
+- **Android:** IL2CPP, ARM64.
+- Use the `NamedBuildTarget` versions of `PlayerSettings` methods.
+- If you copy code from the starter game, port its input code (`TouchControls.cs`, and the Escape key in `GameRoot.cs`) to the Input System. Its `Sim` folder is plain C# and needs no changes.
+
+## First steps
+
+1. Wait for Unity to import `Assets/Lakpura`, then check the console for errors.
+2. Run the menu item **Lakpura > Create Prefabs From Models**. It makes one shared material and a prefab per model in `Assets/Lakpura/Prefabs`.
+3. Open one prefab of each kind and check its colours, size and that it stands on the ground.
+
+If the project switches render pipeline later, delete `Assets/Lakpura/Materials/LakpuraPalette.mat` and fix the prefabs' material.
+
+## Game
+
+- **Goal:** destroy the enemy palace.
+- **Resources:** food (berry bush, paddy field), wood (trees), gold (gold mine), stone (stone pile).
+- **Ages:** Village, then Kingdom (elephant stable, watchtower, walls, blacksmith), then Golden (dagoba).
+- **Counters:** spearman beats horseman and war elephant; war elephant and horseman beat archer; archer beats spearman; swordsman beats spearman.
+- **Wewa:** a reservoir that raises the output of nearby paddy fields. This is the game's signature mechanic.
+- **Monk:** heals nearby units.
+
+## Story
+
+The campaign starts with Prince Vijaya's landing and follows the island's chronicles. Read `CAMPAIGN.md` before writing any mission, dialogue or hero. Its ground rules apply to the whole game.
+
+## Build order
+
+Finish and play-test each step before the next.
+
+1. Map, camera (drag to pan, pinch to zoom) and unit selection (tap, double tap, box)
+2. Pathfinding and movement for groups
+3. Gathering, drop-off and building placement
+4. Training, population and ages
+5. Combat, health bars and win or lose
+6. Enemy AI with Easy, Normal and Hard
+7. HUD, minimap, menus and sound
+8. Fog of war and saving
+9. Android build, tested on a real phone
+10. Story campaign, chapters 1 to 3, from `CAMPAIGN.md`
+
+Keep game rules in plain C# classes, separate from MonoBehaviours, and all balance numbers in ScriptableObjects or one definitions file.
+
+## Phone limits
+
+- 60 fps target, 30 minimum on a mid-range phone; at most 60 units per side
+- One shared palette material on all models; no real-time shadows from units
+- Touch targets at least 9 mm wide; respect `Screen.safeArea`
+
+## Asset rules
+
+- 1 Unity unit = 1 map tile. Models stand on y = 0 and are centred on x and z. Units face +Z.
+- `_Blue` is the player, `_Red` the enemy. Models without a suffix are neutral.
+- Models are single static meshes with no skeleton. Animate them by moving the transform (bob, lean, tilt), or replace them with rigged characters.
+- All model colours come from `Textures/LakpuraPalette.png` (16 x 16 cells). To add a colour, use a free magenta cell.
+- `Panel`, `Button_*`, `Slot*`, `Bar*` and `ResourceBar` are 9-slice sprites. Use Image Type **Sliced**. Keep `BarFill_*` Sliced and change its width.
+- `Icons/Symbols` are near-white, so they can be tinted. `Icons/Models` are pictures of each model for build and train buttons.
+- `SelectionRing` and `MoveMarker` are white. Tint them per team.
+- Sounds ending in `_1`, `_2`, `_3` are variations. Pick one at random.
+- `Audio/Music` files are made to loop.
+
+## Models
+
+Every `_Blue` model also exists as `_Red`. Size is width x height x depth in tiles.
+
+| Folder | Name | Triangles | Size |
+|---|---|---|---|
+| Units | Villager_Blue | 235 | 0.49 x 0.97 x 0.58 |
+| Units | Spearman_Blue | 166 | 0.65 x 1.48 x 0.48 |
+| Units | Archer_Blue | 207 | 0.45 x 0.99 x 0.55 |
+| Units | WarElephant_Blue | 484 | 1.00 x 2.11 x 1.82 |
+| Units | Swordsman_Blue | 258 | 0.71 x 1.02 x 0.61 |
+| Units | Horseman_Blue | 378 | 0.59 x 1.56 x 1.80 |
+| Buildings | Palace_Blue | 336 | 3.08 x 3.25 x 3.00 |
+| Buildings | House_Blue | 78 | 1.85 x 1.38 x 1.75 |
+| Buildings | Storehouse_Blue | 188 | 1.81 x 1.69 x 1.75 |
+| Buildings | Wewa_Blue | 172 | 2.95 x 0.53 x 2.95 |
+| Buildings | Barracks_Blue | 236 | 2.85 x 1.78 x 2.85 |
+| Buildings | ElephantStable_Blue | 208 | 3.06 x 2.24 x 2.88 |
+| Buildings | Watchtower_Blue | 90 | 1.15 x 2.62 x 1.15 |
+| Buildings | Market_Blue | 928 | 2.85 x 1.23 x 2.85 |
+| Buildings | Gate_Blue | 100 | 3.25 x 2.30 x 1.30 |
+| Buildings | Blacksmith_Blue | 100 | 1.93 x 1.65 x 1.98 |
+| Props | Banner_Blue | 87 | 0.55 x 1.81 x 0.27 |
+| Units | Monk | 174 | 0.46 x 0.94 x 0.49 |
+| Buildings | PaddyField | 432 | 1.94 x 0.37 x 1.94 |
+| Buildings | Dagoba | 570 | 4.10 x 4.00 x 4.10 |
+| Buildings | Wall | 50 | 1.00 x 1.02 x 0.64 |
+| Buildings | WallCorner | 70 | 0.94 x 1.37 x 0.94 |
+| Nature | CoconutPalm | 252 | 1.45 x 1.85 x 1.49 |
+| Nature | TreeLarge | 102 | 0.87 x 1.47 x 0.86 |
+| Nature | TreeSmall | 102 | 0.72 x 1.21 x 0.70 |
+| Nature | BerryBush | 294 | 0.75 x 0.64 x 0.77 |
+| Nature | GoldMine | 50 | 0.91 x 0.52 x 0.79 |
+| Nature | StonePile | 30 | 0.92 x 0.55 x 0.80 |
+| Nature | Boulder | 20 | 0.95 x 0.55 x 0.80 |
+| Nature | Lotus | 204 | 0.82 x 0.16 x 0.93 |
+| Props | Cart | 540 | 0.80 x 0.65 x 1.70 |
+| Props | Campfire | 257 | 0.64 x 0.46 x 0.66 |
+| Props | Arrow | 44 | 0.06 x 0.06 x 0.52 |
+| Units | Hero_Vijaya | 206 | 0.64 x 1.18 x 0.63 |
+| Units | Hero_Kuveni | 275 | 0.53 x 1.33 x 0.50 |
+| Units | YakkhaWarrior | 366 | 0.68 x 1.14 x 0.64 |
+| Buildings | YakkhaHut | 206 | 1.96 x 1.56 x 1.90 |
+| Props | VijayaShip | 284 | 2.34 x 3.20 x 4.03 |

@@ -1,0 +1,5 @@
+{
+    "name": "LakpuraPack.Editor",
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

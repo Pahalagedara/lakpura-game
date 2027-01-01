@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+
+namespace Lakpura.Sim
+{
+    /// <summary>A mission in progress, in plain fields so that any JSON writer can store it. Paths and arrows in flight are left out.</summary>
+    [Serializable]
+    public class SaveData
+    {
+        public const int CurrentVersion = 1;
+
+        [Serializable] public class Pair { public string key; public int value; }
+        [Serializable] public class PlayerData { public float[] stock, gathered; public int age, kills, losses; public float total; }
+        [Serializable] public class NodeData { public int id, kind, x, y; public float amount, max; }
+        [Serializable]
+        public class UnitData
+        {
+            public int id, owner, type, order, target, carryKind, gatherKind;
+            public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost;
+        }
+        [Serializable]
+        public class BuildingData
+        {
+            public int id, owner, type, x, y, farmer, rallyTarget;
+            public float hp, progress, train, advance, rallyX, rallyZ;
+            public bool advancing, rally;
+            public int[] queue;
+        }
+
+        public int version = CurrentVersion, nextId, step, standing;
+        public float time, held;
+        public string mission, objective;
+        public string[] dialogues = new string[0];
+        public Pair[] flags = new Pair[0], named = new Pair[0];
+        public int[] tiles, allowed;
+        public bool limited;
+        public PlayerData[] players;
+        public NodeData[] nodes;
+        public UnitData[] units;
+        public BuildingData[] buildings;
+
+        public static Pair[] Pack(Dictionary<string, int> d)
+        {
+            var list = new List<Pair>();
+            foreach (var kv in d) list.Add(new Pair { key = kv.Key, value = kv.Value });
+            return list.ToArray();
+        }
+
+        public static void Unpack(Pair[] pairs, Dictionary<string, int> d) { foreach (var p in pairs) d[p.key] = p.value; }
+    }
+
+    public partial class Simulation
+    {
+        public SaveData Save()
+        {
+            if (Mission == null) throw new InvalidOperationException("Only missions can be saved");
+            var s = new SaveData
+            {
+                nextId = nextId, time = Time, limited = Allowed != null,
+                tiles = Array.ConvertAll(Map.Tiles, t => (int)t),
+                players = Array.ConvertAll(Players, p => new SaveData.PlayerData
+                {
+                    stock = (float[])p.Stock.Clone(), gathered = (float[])p.GatheredOf.Clone(), age = p.Age, kills = p.Kills, losses = p.Losses, total = p.Gathered
+                }),
+                nodes = Nodes.FindAll(n => !n.Dead).ConvertAll(n => new SaveData.NodeData
+                {
+                    id = n.Id, kind = (int)n.Kind, x = n.TileX, y = n.TileY, amount = n.Amount, max = n.MaxAmount
+                }).ToArray(),
+                units = Units.FindAll(u => !u.Dead).ConvertAll(u => new SaveData.UnitData
+                {
+                    id = u.Id, owner = u.Owner, type = (int)u.Type, order = (int)u.Order, target = u.TargetId, carryKind = (int)u.CarryKind,
+                    gatherKind = (int)u.GatherKind, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
+                    carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime
+                }).ToArray(),
+                buildings = Buildings.FindAll(b => !b.Dead).ConvertAll(b => new SaveData.BuildingData
+                {
+                    id = b.Id, owner = b.Owner, type = (int)b.Type, x = b.TileX, y = b.TileY, farmer = b.FarmerId, rallyTarget = b.RallyTargetId,
+                    hp = b.Hp, progress = b.Progress, train = b.TrainProgress, advance = b.AdvanceProgress, rallyX = b.RallyX, rallyZ = b.RallyZ,
+                    advancing = b.Advancing, rally = b.HasRally, queue = b.Queue.ConvertAll(t => (int)t).ToArray()
+                }).ToArray()
+            };
+            var allowed = new List<int>();
+            if (Allowed != null) foreach (var t in Allowed) allowed.Add((int)t);
+            s.allowed = allowed.ToArray();
+            Mission.Save(s);
+            return s;
+        }
+
+        public static Simulation Load(SaveData s, MissionDef def)
+        {
+            if (s.version != SaveData.CurrentVersion) throw new ArgumentException("The save is from another version");
+            var sim = new Simulation { Time = s.time };
+            for (int i = 0; i < s.tiles.Length; i++)
+            {
+                sim.Map.Tiles[i] = (Ground)s.tiles[i];
+                sim.Map.Blocked[i] = sim.Map.Tiles[i] == Ground.Water;
+            }
+            for (int i = 0; i < s.players.Length; i++)
+            {
+                Player p = sim.Players[i];
+                var d = s.players[i];
+                Array.Copy(d.stock, p.Stock, 3);
+                Array.Copy(d.gathered, p.GatheredOf, 3);
+                p.Age = d.age; p.Kills = d.kills; p.Losses = d.losses; p.Gathered = d.total;
+            }
+            foreach (var n in s.nodes)
+            {
+                sim.nextId = n.id;
+                var node = sim.SpawnNode((ResKind)n.kind, n.x, n.y, n.amount);
+                node.MaxAmount = n.max;
+            }
+            foreach (var d in s.buildings)
+            {
+                sim.nextId = d.id;
+                var b = sim.SpawnBuilding(d.owner, (BuildingType)d.type, d.x, d.y, true);
+                b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance;
+                b.HasRally = d.rally; b.RallyX = d.rallyX; b.RallyZ = d.rallyZ; b.RallyTargetId = d.rallyTarget; b.FarmerId = d.farmer;
+                foreach (int q in d.queue) b.Queue.Add((UnitType)q);
+            }
+            foreach (var d in s.units)
+            {
+                sim.nextId = d.id;
+                var u = sim.SpawnUnit(d.owner, (UnitType)d.type, d.x, d.z);
+                u.Order = (Order)d.order; u.TargetId = d.target; u.CarryKind = (ResKind)d.carryKind; u.GatherKind = (ResKind)d.gatherKind;
+                u.Hp = d.hp; u.DestX = d.destX; u.DestZ = d.destZ; u.FaceX = d.faceX; u.FaceZ = d.faceZ;
+                u.CarryAmount = d.carry; u.AbilityTimer = d.ability; u.BoostTime = d.boost;
+            }
+            sim.nextId = s.nextId;
+            if (s.limited) { sim.Allowed = new HashSet<BuildingType>(); foreach (int t in s.allowed) sim.Allowed.Add((BuildingType)t); }
+            MissionRunner.Load(sim, def, s);
+            sim.UpdatePopulation();
+            return sim;
+        }
+
+        internal void Halt(Unit u) { ReleaseFarm(u); Stop(u); }
+    }
+}

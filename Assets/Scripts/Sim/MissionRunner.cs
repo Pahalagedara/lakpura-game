@@ -1,0 +1,284 @@
+using System;
+using System.Collections.Generic;
+
+namespace Lakpura.Sim
+{
+    /// <summary>One line of progress for the objective panel, such as food 40 of 100.</summary>
+    public struct Progress
+    {
+        public string Key; // ResKind or BuildingType name, or "Time"
+        public int Have, Need;
+    }
+
+    /// <summary>
+    /// Plays a mission: watches the current step's triggers and carries out its actions.
+    /// It can't show anything itself. The game reads Dialogue, Choosing and the camera request, and answers
+    /// with CloseDialogue and Choose.
+    /// </summary>
+    public class MissionRunner
+    {
+        public readonly MissionDef Def;
+        public readonly Dictionary<string, int> Flags = new Dictionary<string, int>();
+        public readonly Dictionary<string, int> Named = new Dictionary<string, int>();
+        public int StepIndex { get; private set; }
+        public string Objective { get; private set; }
+        /// <summary>Text key of the reason, once the mission is lost.</summary>
+        public string LoseText { get; private set; }
+        /// <summary>Goes up each time a step begins. The game saves when it changes.</summary>
+        public int StepsEntered { get; private set; }
+
+        public bool CameraWaiting;
+        public float CameraX, CameraZ;
+
+        readonly Simulation sim;
+        readonly List<string> dialogues = new List<string>();
+        float held;
+        int standing;       // buildings to destroy that stood when the step began
+        int chosen = -1;
+        string jump;
+
+        public StepDef Current { get { return Def.steps[StepIndex]; } }
+        public DialogueDef Dialogue { get { return dialogues.Count > 0 ? Def.Dialogue(dialogues[0]) : null; } }
+        public bool Choosing { get { return dialogues.Count == 0 && Current.choices.Length > 0 && chosen < 0; } }
+        /// <summary>The world stands still while someone is talking or the player has to choose.</summary>
+        public bool Waiting { get { return dialogues.Count > 0 || Choosing; } }
+
+        MissionRunner(Simulation sim, MissionDef def) { this.sim = sim; Def = def; }
+
+        /// <summary>Starts a mission from the beginning. Flags are the choices kept from earlier missions.</summary>
+        public static Simulation Start(MissionDef def, Dictionary<string, int> flags)
+        {
+            var sim = new Simulation();
+            var run = new MissionRunner(sim, def);
+            sim.Mission = run;
+            if (flags != null) foreach (var f in flags) run.Flags[f.Key] = f.Value;
+            var p = sim.Players[0];
+            p.Stock[0] = def.food; p.Stock[1] = def.wood; p.Stock[2] = def.gold;
+            p.Age = def.age;
+            if (def.allow.Length > 0) run.Allow(def.allow);
+            // Buildings go first so that trees and water leave room for them
+            foreach (var a in def.setup) if (!string.IsNullOrEmpty(a.building)) run.Do(a);
+            MissionMap.Build(sim, def);
+            foreach (var a in def.setup) if (string.IsNullOrEmpty(a.building)) run.Do(a);
+            sim.UpdatePopulation();
+            run.Enter(0);
+            return sim;
+        }
+
+        // ---------------------------------------------------------------- Running
+
+        internal void Step(float dt)
+        {
+            if (sim.Winner >= 0 || Waiting) return;
+            foreach (var l in Def.lose) if (IsLost(l)) { Lose(l.text); return; }
+
+            var step = Current;
+            bool all = true;
+            foreach (var t in step.when) all &= Met(t, dt);
+            if (!all) return;
+
+            foreach (var a in step.done) Do(a);
+            if (sim.Winner >= 0) return;
+            string next = jump ?? step.next;
+            int index = string.IsNullOrEmpty(next) ? StepIndex + 1 : Def.StepIndex(next);
+            if (index < 0 || index >= Def.steps.Length) throw new InvalidOperationException("No step after '" + step.id + "'");
+            Enter(index);
+        }
+
+        void Enter(int index)
+        {
+            StepIndex = index;
+            Objective = Current.objective;
+            held = 0;
+            chosen = -1;
+            jump = null;
+            foreach (var a in Current.enter) Do(a);
+            standing = 0;
+            foreach (var t in Current.when) if (t.type == "BuildingDestroyed") standing = Count(t.building, t.owner, false);
+            StepsEntered++;
+        }
+
+        public void CloseDialogue() { if (dialogues.Count > 0) dialogues.RemoveAt(0); }
+
+        public void Choose(int index)
+        {
+            if (!Choosing) return;
+            var c = Current.choices[index];
+            chosen = index;
+            jump = string.IsNullOrEmpty(c.next) ? null : c.next;
+            if (!string.IsNullOrEmpty(c.flag)) Flags[c.flag] = c.value;
+        }
+
+        void Lose(string text) { LoseText = text; sim.Winner = 1; }
+
+        bool IsLost(LoseDef l)
+        {
+            if (l.type == "UnitDefeated") return Defeated(l.unit);
+            if (l.type != "NoVillagers") throw new ArgumentException("Unknown way to lose: " + l.type);
+            foreach (var u in sim.Units) if (!u.Dead && u.Owner == 0 && u.Type == UnitType.Villager) return false;
+            return true;
+        }
+
+        public Unit Find(string name)
+        {
+            int id;
+            return !string.IsNullOrEmpty(name) && Named.TryGetValue(name, out id) ? sim.Get(id) as Unit : null;
+        }
+
+        bool Defeated(string name) { return Named.ContainsKey(name) && Find(name) == null; }
+
+        int Count(string type, int owner, bool finished)
+        {
+            var t = Names.Parse<BuildingType>(type);
+            int n = 0;
+            foreach (var b in sim.Buildings) if (!b.Dead && b.Owner == owner && b.Type == t && (b.Done || !finished)) n++;
+            return n;
+        }
+
+        // ---------------------------------------------------------------- Triggers
+
+        bool Met(TriggerDef t, float dt)
+        {
+            switch (Names.Parse<TriggerType>(t.type))
+            {
+                case TriggerType.EnterArea: return Inside(t);
+                case TriggerType.HaveResources:
+                    for (int k = 0; k < 3; k++) if (Have(t, k) < Need(t, k)) return false;
+                    return true;
+                case TriggerType.BuildingFinished: return Count(t.building, t.owner, true) >= t.count;
+                case TriggerType.UnitDefeated: return Defeated(t.unit);
+                case TriggerType.BuildingDestroyed: return standing - Count(t.building, t.owner, false) >= t.count;
+                case TriggerType.HoldTime:
+                    if (t.r <= 0 || Inside(t)) held += dt;
+                    return held >= t.seconds;
+                case TriggerType.DialogueEnded: return dialogues.Count == 0;
+                default: return chosen >= 0;
+            }
+        }
+
+        /// <summary>The named unit is in the area or, without a name, any of the player's units.</summary>
+        bool Inside(TriggerDef t)
+        {
+            if (!string.IsNullOrEmpty(t.unit))
+            {
+                var u = Find(t.unit);
+                return u != null && Simulation.Dist(u.X, u.Z, t.x, t.y) <= t.r;
+            }
+            foreach (var u in sim.Units) if (!u.Dead && u.Owner == t.owner && Simulation.Dist(u.X, u.Z, t.x, t.y) <= t.r) return true;
+            return false;
+        }
+
+        static int Need(TriggerDef t, int kind) { return kind == 0 ? t.food : kind == 1 ? t.wood : t.gold; }
+        int Have(TriggerDef t, int kind) { var p = sim.Players[0]; return (int)(t.gathered ? p.GatheredOf[kind] : p.Stock[kind]); }
+
+        /// <summary>Fills a list with how far the current step has come.</summary>
+        public void GetProgress(List<Progress> list)
+        {
+            list.Clear();
+            foreach (var t in Current.when)
+            {
+                if (t.type == "HaveResources")
+                    for (int k = 0; k < 3; k++) { if (Need(t, k) > 0) Add(list, ((ResKind)k).ToString(), Have(t, k), Need(t, k)); }
+                else if (t.type == "BuildingFinished") Add(list, t.building, Count(t.building, t.owner, true), t.count);
+                else if (t.type == "BuildingDestroyed") Add(list, t.building, standing - Count(t.building, t.owner, false), t.count);
+                else if (t.type == "HoldTime") Add(list, "Time", (int)held, (int)t.seconds);
+            }
+        }
+
+        static void Add(List<Progress> list, string key, int have, int need)
+        {
+            list.Add(new Progress { Key = key, Have = Math.Max(0, Math.Min(have, need)), Need = need });
+        }
+
+        // ---------------------------------------------------------------- Actions
+
+        void Do(ActionDef a)
+        {
+            int count = a.count;
+            if (!string.IsNullOrEmpty(a.countFlag) && !Flags.TryGetValue(a.countFlag, out count)) count = 0;
+
+            switch (Names.Parse<ActionType>(a.type))
+            {
+                case ActionType.Spawn:
+                    if (!string.IsNullOrEmpty(a.building))
+                    {
+                        var b = sim.SpawnBuilding(a.owner, Names.Parse<BuildingType>(a.building), (int)a.x, (int)a.y, true);
+                        if (!string.IsNullOrEmpty(a.name)) Named[a.name] = b.Id;
+                        return;
+                    }
+                    for (int i = 0; i < count; i++)
+                    {
+                        // A loose row, so that they don't start on top of each other
+                        float dx = count == 1 ? 0 : (i % 4 - 1.5f) * 0.8f, dz = count == 1 ? 0 : i / 4 * 0.9f;
+                        var u = sim.SpawnUnit(a.owner, Names.Parse<UnitType>(a.unit), a.x + dx, a.y + dz);
+                        u.FaceX = 0; u.FaceZ = -1;
+                        if (!string.IsNullOrEmpty(a.name)) Named[a.name] = u.Id;
+                    }
+                    return;
+
+                case ActionType.Remove: Remove(a, count); return;
+                case ActionType.ChangeOwner:
+                    foreach (var u in sim.Units)
+                        if (!u.Dead && (string.IsNullOrEmpty(a.name) ? u.Owner == a.from && Near(a, u) : Find(a.name) == u)) { u.Owner = a.owner; sim.Halt(u); }
+                    if (!string.IsNullOrEmpty(a.name)) return;
+                    foreach (var b in sim.Buildings) if (!b.Dead && b.Owner == a.from && Near(a, b)) { b.Owner = a.owner; b.Queue.Clear(); }
+                    return;
+                case ActionType.ShowDialogue:
+                    if (Def.Dialogue(a.text) == null) throw new ArgumentException("No dialogue called '" + a.text + "'");
+                    dialogues.Add(a.text);
+                    return;
+                case ActionType.SetFlag: Flags[a.flag] = a.value; return;
+                case ActionType.GiveResources: sim.Players[a.owner].Refund(new Cost(a.food, a.wood, a.gold)); return;
+                case ActionType.MoveCamera: CameraWaiting = true; CameraX = a.x; CameraZ = a.y; return;
+                case ActionType.SetObjective: Objective = a.text; return;
+                case ActionType.Allow: Allow(a.list); return;
+                case ActionType.Win: sim.Winner = 0; return;
+                case ActionType.Lose: Lose(a.text); return;
+            }
+        }
+
+        static bool Near(ActionDef a, Entity e) { return a.r <= 0 || Simulation.Dist(e.X, e.Z, a.x, a.y) <= a.r; }
+
+        void Allow(string[] names)
+        {
+            if (sim.Allowed == null) sim.Allowed = new HashSet<BuildingType>();
+            foreach (var n in names) sim.Allowed.Add(Names.Parse<BuildingType>(n));
+        }
+
+        /// <summary>Takes away a named unit, or the ones nearest to a point. The number taken is kept in the flag.</summary>
+        void Remove(ActionDef a, int count)
+        {
+            if (!string.IsNullOrEmpty(a.name)) { var one = Find(a.name); Named.Remove(a.name); if (one != null) sim.Vanish(one); return; }
+            var type = Names.Parse<UnitType>(a.unit);
+            var found = sim.Units.FindAll(u => !u.Dead && u.Owner == a.owner && u.Type == type);
+            found.Sort((p, q) => Simulation.Dist(p.X, p.Z, a.x, a.y).CompareTo(Simulation.Dist(q.X, q.Z, a.x, a.y)));
+            int take = Math.Max(0, Math.Min(count, found.Count - a.keep));
+            for (int i = 0; i < take; i++) sim.Vanish(found[i]);
+            if (!string.IsNullOrEmpty(a.flag)) Flags[a.flag] = take;
+        }
+
+        // ---------------------------------------------------------------- Saving
+
+        internal void Save(SaveData s)
+        {
+            s.mission = Def.id;
+            s.step = StepIndex;
+            s.objective = Objective;
+            s.held = held;
+            s.standing = standing;
+            s.dialogues = dialogues.ToArray();
+            s.flags = SaveData.Pack(Flags);
+            s.named = SaveData.Pack(Named);
+        }
+
+        internal static void Load(Simulation sim, MissionDef def, SaveData s)
+        {
+            if (def.id != s.mission || s.step < 0 || s.step >= def.steps.Length) throw new ArgumentException("The save belongs to another mission");
+            var run = new MissionRunner(sim, def) { StepIndex = s.step, Objective = s.objective, held = s.held, standing = s.standing };
+            run.dialogues.AddRange(s.dialogues);
+            SaveData.Unpack(s.flags, run.Flags);
+            SaveData.Unpack(s.named, run.Named);
+            sim.Mission = run;
+        }
+    }
+}

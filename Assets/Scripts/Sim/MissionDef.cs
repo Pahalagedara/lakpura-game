@@ -1,0 +1,91 @@
+using System;
+
+namespace Lakpura.Sim
+{
+    // The shape of a mission file (Resources/Missions/*.json). Kinds and types are written as names, such as
+    // "EnterArea" or "House", and all text is given as keys into the text table.
+
+    [Serializable]
+    public class MissionDef
+    {
+        public string id, title, intro, tag, date, win;
+        public int seed = 1;
+        public int food, wood, gold, age;
+        public MapFeature[] map = new MapFeature[0];
+        /// <summary>Buildings the player may place. Empty means all of them.</summary>
+        public string[] allow = new string[0];
+        public ActionDef[] setup = new ActionDef[0];
+        public StepDef[] steps = new StepDef[0];
+        public LoseDef[] lose = new LoseDef[0];
+        public DialogueDef[] dialogues = new DialogueDef[0];
+
+        public DialogueDef Dialogue(string id) { foreach (var d in dialogues) if (d.id == id) return d; return null; }
+        public int StepIndex(string id) { for (int i = 0; i < steps.Length; i++) if (steps[i].id == id) return i; return -1; }
+    }
+
+    /// <summary>
+    /// One stroke of the map recipe, drawn in order. Kind: Water, Sand, Dry, Wood, Food or Gold.
+    /// Shape: Rect (x, y, w, h), Blob (around x, y, with count tiles) or Coast (sea up to x, then w tiles of sand).
+    /// </summary>
+    [Serializable]
+    public class MapFeature
+    {
+        public string kind, shape = "Blob";
+        public int x, y, w, h, count;
+        public float amount = 100;
+    }
+
+    [Serializable]
+    public class StepDef
+    {
+        public string id, objective;
+        /// <summary>Id of the step that follows. Empty means the next one in the list.</summary>
+        public string next;
+        public ActionDef[] enter = new ActionDef[0];
+        /// <summary>All of them must be met.</summary>
+        public TriggerDef[] when = new TriggerDef[0];
+        public ActionDef[] done = new ActionDef[0];
+        public ChoiceDef[] choices = new ChoiceDef[0];
+    }
+
+    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice }
+
+    [Serializable]
+    public class TriggerDef
+    {
+        public string type;
+        public string unit;      // name given by Spawn
+        public string building;
+        public int owner, count = 1;
+        public float x, y, r;
+        public float seconds;
+        public int food, wood, gold;
+        /// <summary>Count what villagers have brought in since the mission began, not what is in stock.</summary>
+        public bool gathered;
+    }
+
+    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose }
+
+    [Serializable]
+    public class ActionDef
+    {
+        public string type;
+        public string unit, building, name, text, flag;
+        public int owner, from, value = 1, count = 1;
+        /// <summary>Use the number stored in this flag instead of count.</summary>
+        public string countFlag;
+        /// <summary>Remove: always leave at least this many.</summary>
+        public int keep;
+        public float x, y, r;
+        public int food, wood, gold;
+        public string[] list = new string[0];
+    }
+
+    [Serializable] public class ChoiceDef { public string text, flag, next; public int value = 1; }
+
+    /// <summary>Type: UnitDefeated (with unit) or NoVillagers.</summary>
+    [Serializable] public class LoseDef { public string type, unit, text; }
+
+    [Serializable] public class DialogueDef { public string id; public LineDef[] lines = new LineDef[0]; }
+    [Serializable] public class LineDef { public string speaker, text, portrait; }
+}

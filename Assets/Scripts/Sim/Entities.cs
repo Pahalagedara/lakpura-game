@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+
+namespace Lakpura.Sim
+{
+    public abstract class Entity
+    {
+        public int Id;
+        public int Owner = -1; // 0 = player, 1 = enemy, 2 = neutral people, -1 = nature
+        public float X, Z;     // centre, in tiles
+        public float Hp, MaxHp;
+        public bool Dead;
+    }
+
+    public class ResourceNode : Entity
+    {
+        public ResKind Kind;
+        public int TileX, TileY;
+        public float Amount, MaxAmount;
+    }
+
+    public class Building : Entity
+    {
+        public BuildingType Type;
+        public int TileX, TileY;
+        public float Progress; // 0..1, finished at 1
+        public readonly List<UnitType> Queue = new List<UnitType>();
+        public float TrainProgress; // seconds spent on Queue[0]
+        public bool Advancing;
+        public float AdvanceProgress;
+        public bool HasRally;
+        public float RallyX, RallyZ;
+        public int RallyTargetId;
+        public float Cooldown;
+        public int FarmerId; // villager working this paddy field
+
+        public BuildingDef Def { get { return Defs.Of(Type); } }
+        public int Size { get { return Def.Size; } }
+        public bool Done { get { return Progress >= 1f; } }
+        public bool IsDropOff { get { return Done && (Type == BuildingType.Palace || Type == BuildingType.Storehouse || Type == BuildingType.Ship); } }
+    }
+
+    public enum Order { Idle, Move, AttackMove, Attack, Gather, Return, Build }
+
+    public class Unit : Entity
+    {
+        public UnitType Type;
+        public Order Order;
+        public int TargetId;        // attack, gather or build target
+        public float DestX, DestZ;  // move and attack-move destination
+        public float FaceX, FaceZ = 1f;
+        public bool Moving, Working;
+        public float Cooldown;
+        public float AbilityTimer; // seconds until a hero can use the ability again
+        public float BoostTime;    // seconds of Lion's Call left
+
+        public bool Carrying { get { return CarryAmount >= 1f; } }
+        public ResKind CarryKind;
+        public float CarryAmount;
+        public ResKind GatherKind;
+
+        // Movement internals
+        internal readonly List<Vec2> Path = new List<Vec2>();
+        internal int PathIndex;
+        internal float RepathTimer, AcquireTimer;
+        internal int PathFails, GoalKey;
+
+        public UnitDef Def { get { return Defs.Of(Type); } }
+        public bool IsMilitary { get { return Type != UnitType.Villager; } }
+    }
+
+    public struct Vec2
+    {
+        public float X, Z;
+        public Vec2(float x, float z) { X = x; Z = z; }
+    }
+
+    public class Projectile
+    {
+        public int Id, Owner, TargetId, SourceId;
+        public float X, Z, StartX, StartZ, Damage;
+        public float Travelled, Total;
+        public bool Dead;
+    }
+
+    public class Player
+    {
+        public int Index;
+        public float[] Stock = { 200, 200, 100 };
+        public int Age;
+        public int PopCap, PopUsed;
+        public int Kills, Losses;
+        public float Gathered;
+        public readonly float[] GatheredOf = new float[3];
+
+        public int Get(ResKind k) { return (int)Stock[(int)k]; }
+        public bool CanAfford(Cost c) { return Stock[0] >= c.Food && Stock[1] >= c.Wood && Stock[2] >= c.Gold; }
+        public void Pay(Cost c) { Stock[0] -= c.Food; Stock[1] -= c.Wood; Stock[2] -= c.Gold; }
+        public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
+    }
+
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished }
+
+    public struct SimEvent
+    {
+        public EventKind Kind;
+        public int Owner;
+        public int EntityId;
+        public float X, Z;
+    }
+}

@@ -1,0 +1,484 @@
+using System.Collections.Generic;
+using Lakpura.Sim;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Lakpura
+{
+    /// <summary>Starts itself when any scene loads, runs the simulation and holds what the player has selected.</summary>
+    public class GameRoot : MonoBehaviour
+    {
+        public Simulation Sim { get; private set; }
+        public WorldView View { get; private set; }
+        public CameraRig Cam { get; private set; }
+        public TouchControls Controls { get; private set; }
+        public Sfx Sfx { get; private set; }
+        Hud hud;
+        static GameRoot running;
+
+        /// <summary>False while the menu is up; two AIs then play in the background.</summary>
+        public bool InGame { get; private set; }
+        public bool Paused { get; private set; }
+
+        public readonly List<Unit> Selection = new List<Unit>();
+        readonly HashSet<int> selectedIds = new HashSet<int>();
+        public int SelectedBuilding { get; private set; }
+        public bool AttackMove;
+
+        public bool Placing { get; private set; }
+        public BuildingType PlacingType { get; private set; }
+        int ghostX, ghostY;
+
+        Difficulty difficulty = Difficulty.Normal;
+        float accumulator, lastTapTime;
+        UnitType lastTapType;
+        bool ended;
+        int idleCursor, savedStep;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (running == null) running = new GameObject("Lakpura").AddComponent<GameRoot>();
+        }
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            foreach (var c in Camera.allCameras) c.gameObject.SetActive(false); // leftover scene cameras
+            WorldView.LoadMaterials();
+            // One sun without shadows for the pack's models; the ground shader has the same sun built in
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.None;
+            sun.color = new Color(1f, 0.95f, 0.85f);
+            sun.intensity = 1.1f;
+            sun.transform.rotation = Quaternion.LookRotation(new Vector3(0.35f, -0.8f, 0.15f));
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.57f, 0.62f);
+            Sfx = gameObject.AddComponent<Sfx>();
+            Cam = new CameraRig();
+            Controls = new TouchControls(this);
+            hud = new Hud(this);
+            ShowMenu();
+        }
+
+        // ---------------------------------------------------------------- Flow
+
+        void Load(bool demo)
+        {
+            int seed = Random.Range(1, 1000000);
+            var sim = Simulation.NewGame(seed, demo ? Difficulty.Normal : difficulty);
+            if (demo) sim.AIs.Add(new EnemyAI(sim, 0, Difficulty.Normal));
+            Use(sim, seed);
+        }
+
+        void Use(Simulation sim, int seed)
+        {
+            if (View != null) { View.ShowGhost(false, 0, 0, 0, false); View.Destroy(); }
+            Sim = sim;
+            View = new WorldView(this, seed);
+            accumulator = 0;
+            ended = false;
+            Paused = false;
+            Placing = false;
+            AttackMove = false;
+            Controls.Cancel();
+            ClearSelection();
+            foreach (var b in Sim.Buildings) if (b.Owner == 0) Cam.LookAt(b.X + 1, b.Z + 1);
+        }
+
+        public void ShowMenu()
+        {
+            InGame = false;
+            Load(true);
+            hud.ShowMenu();
+        }
+
+        public void StartGame(Difficulty d)
+        {
+            difficulty = d;
+            InGame = true;
+            Load(false);
+            hud.ShowGame();
+            hud.Toast("Tap a villager, then tap a tree, bush or gold to gather");
+        }
+
+        public void StartMission(string id)
+        {
+            var def = Story.Mission(id);
+            OpenMission(MissionRunner.Start(def, Story.Flags()), 0);
+            hud.Story.ShowIntro(def);
+        }
+
+        /// <summary>Carries on from the last save.</summary>
+        public void ContinueMission()
+        {
+            var sim = Story.Resume();
+            if (sim == null) { Story.DeleteSave(); ShowMenu(); Fail("That save can't be opened"); return; }
+            OpenMission(sim, sim.Mission.StepsEntered);
+            foreach (var u in sim.Units) if (u.Owner == 0 && u.Def.Hero) Cam.LookAt(u.X, u.Z);
+        }
+
+        void OpenMission(Simulation sim, int alreadySaved)
+        {
+            InGame = true;
+            Use(sim, sim.Mission.Def.seed);
+            savedStep = alreadySaved;
+            hud.ShowGame();
+        }
+
+        public void Restart() { if (Sim.Mission != null) StartMission(Sim.Mission.Def.id); else StartGame(difficulty); }
+
+        void FollowMission()
+        {
+            var m = Sim.Mission;
+            if (m == null || !InGame) return;
+            if (m.CameraWaiting) { m.CameraWaiting = false; Cam.LookAt(m.CameraX, m.CameraZ); }
+            if (m.StepsEntered == savedStep || Sim.Winner >= 0) return;
+            bool first = m.StepsEntered == 1;
+            savedStep = m.StepsEntered;
+            Story.Save(Sim);
+            hud.Refresh(); // the step may have unlocked buildings
+            if (!first) Sfx.Play(Sound.Done);
+            foreach (var t in m.Current.when) if (t.r > 0) hud.PingMinimap(t.x, t.y);
+        }
+
+        public void SetPaused(bool p)
+        {
+            if (!InGame || ended) return;
+            Paused = p;
+            if (p && Sim.Mission != null) Story.Save(Sim);
+            hud.ShowPause(p);
+        }
+
+        void OnApplicationPause(bool away) { if (away && InGame) SetPaused(true); }
+
+        void Update()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back(); // also Android's back button
+
+            bool waiting = hud.Story.IntroOpen || (Sim.Mission != null && Sim.Mission.Waiting);
+            if (!Paused && !ended && !waiting)
+            {
+                accumulator += dt;
+                int steps = 0;
+                while (accumulator >= Defs.Tick && steps++ < 4 && (Sim.Mission == null || !Sim.Mission.Waiting)) { Sim.Step(); accumulator -= Defs.Tick; }
+                if (accumulator > Defs.Tick) accumulator = 0; // slow phone: slow down rather than spiral
+            }
+            if (InGame && !Paused && !ended && !waiting) Controls.Update(dt);
+            else if (InGame) Controls.Cancel();
+            else if (!InGame) Cam.MoveBy(new Vector3(Mathf.Sin(Time.time * 0.05f), 0, Mathf.Cos(Time.time * 0.07f)) * dt);
+
+            FollowMission();
+            HandleEvents();
+            PruneSelection();
+            if (Placing) View.ShowGhost(true, PlacingType, GhostCentre.x, GhostCentre.z, Sim.CanPlace(PlacingType, ghostX, ghostY));
+            View.Update(dt, Paused || ended || waiting);
+            hud.Update(dt);
+
+            if (Sim.Winner >= 0 && !ended)
+            {
+                if (!InGame) { ShowMenu(); return; }
+                ended = true;
+                CancelPlacing();
+                Controls.Cancel();
+                if (Sim.Mission != null && Sim.Winner == 0) Story.Finish(Sim.Mission);
+                hud.ShowEnd(Sim.Winner == 0);
+                Sfx.Play(Sim.Winner == 0 ? Sound.Fanfare : Sound.Alarm);
+            }
+        }
+
+        void Back()
+        {
+            if (!InGame || ended) return;
+            if (Placing) CancelPlacing(); else SetPaused(!Paused);
+        }
+
+        void HandleEvents()
+        {
+            foreach (var e in Sim.Events)
+            {
+                if (e.Kind == EventKind.Hit) { View.Flash(e.EntityId); if (InGame && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Hit); }
+                if (e.Kind == EventKind.Vanished) View.Forget(e.EntityId);
+                if (!InGame) continue;
+                if (e.Kind == EventKind.BuildingDestroyed && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Crash);
+                if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the Kingdom Age");
+                if (e.Owner != 0) continue;
+                switch (e.Kind)
+                {
+                    case EventKind.UnderAttack: hud.Toast("You're under attack!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); break;
+                    case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.Fanfare); hud.Refresh(); break;
+                    case EventKind.BuildingDone:
+                        Sfx.Play(Sound.Done);
+                        hud.Refresh();
+                        break;
+                    case EventKind.Ability: hud.Toast("Lion's Call!"); Sfx.Play(Sound.Fanfare); break;
+                    case EventKind.UnitTrained: Sfx.Play(Sound.Ready); break;
+                }
+            }
+            Sim.Events.Clear();
+        }
+
+        bool OnScreen(float x, float z)
+        {
+            var p = Cam.ToScreen(x, 0, z);
+            return p.x > 0 && p.y > 0 && p.x < Screen.width && p.y < Screen.height;
+        }
+
+        // ---------------------------------------------------------------- Selection
+
+        public bool IsSelected(int id) { return selectedIds.Contains(id); }
+        public Building SelectedBuildingEntity { get { return Sim.Get(SelectedBuilding) as Building; } }
+
+        public bool HasVillagers { get { foreach (var u in Selection) if (!u.IsMilitary) return true; return false; } }
+        public bool HasSoldiers { get { foreach (var u in Selection) if (u.IsMilitary) return true; return false; } }
+
+        public void ClearSelection()
+        {
+            Selection.Clear();
+            selectedIds.Clear();
+            SelectedBuilding = 0;
+            AttackMove = false;
+            CancelPlacing();
+            hud.Refresh();
+        }
+
+        void Select(List<Unit> units)
+        {
+            ClearSelection();
+            foreach (var u in units) { Selection.Add(u); selectedIds.Add(u.Id); }
+            hud.Refresh();
+            if (units.Count > 0) Sfx.Play(Sound.Select);
+        }
+
+        void SelectBuilding(Building b)
+        {
+            ClearSelection();
+            SelectedBuilding = b.Id;
+            hud.Refresh();
+            Sfx.Play(Sound.Select);
+        }
+
+        void PruneSelection()
+        {
+            int removed = Selection.RemoveAll(u => u.Dead);
+            if (removed > 0)
+            {
+                selectedIds.Clear();
+                foreach (var u in Selection) selectedIds.Add(u.Id);
+                if (Placing && !HasVillagers) CancelPlacing();
+                hud.Refresh();
+            }
+            if (SelectedBuilding != 0 && Sim.Get(SelectedBuilding) == null) { SelectedBuilding = 0; hud.Refresh(); }
+        }
+
+        public void SelectBox(Vector2 a, Vector2 b)
+        {
+            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
+            var found = new List<Unit>();
+            bool soldiers = false;
+            foreach (var u in Sim.Units)
+            {
+                if (u.Owner != 0) continue;
+                var p = Cam.ToScreen(u.X, 0.4f, u.Z);
+                if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
+                found.Add(u);
+                soldiers |= u.IsMilitary;
+            }
+            if (soldiers) found.RemoveAll(u => !u.IsMilitary); // soldiers win over villagers caught in the box
+            if (found.Count > 0) Select(found);
+        }
+
+        public void SelectArmy()
+        {
+            var army = Sim.Units.FindAll(u => u.Owner == 0 && u.IsMilitary);
+            if (army.Count == 0) { hud.Toast("No soldiers yet. Build a barracks first"); return; }
+            Select(army);
+        }
+
+        public int IdleVillagers
+        {
+            get { int n = 0; foreach (var u in Sim.Units) if (u.Owner == 0 && !u.IsMilitary && u.Order == Order.Idle) n++; return n; }
+        }
+
+        public void SelectIdle()
+        {
+            var idle = Sim.Units.FindAll(u => u.Owner == 0 && !u.IsMilitary && u.Order == Order.Idle);
+            if (idle.Count == 0) return;
+            var pick = idle[idleCursor++ % idle.Count];
+            Select(new List<Unit> { pick });
+            Cam.LookAt(pick.X, pick.Z);
+        }
+
+        // ---------------------------------------------------------------- Taps
+
+        Entity Pick(Vector2 screen)
+        {
+            // Units by distance on screen, so small ones are still easy to hit with a thumb
+            float reach = Mathf.Max(28f, Screen.height * 0.05f);
+            Unit best = null;
+            float bestD = reach;
+            foreach (var u in Sim.Units)
+            {
+                float d = (Cam.ToScreen(u.X, u.Type == UnitType.Elephant ? 0.9f : 0.45f, u.Z) - screen).magnitude;
+                if (u.Type == UnitType.Elephant) d *= 0.6f;
+                if (Selection.Count > 0 && u.Owner != 0) d *= 0.7f; // favour enemies when about to command
+                if (d < bestD) { bestD = d; best = u; }
+            }
+            if (best != null) return best;
+
+            // Then whatever stands on the tile, checking from roof height down
+            for (int i = 2; i >= 0; i--)
+            {
+                var p = Cam.GroundPoint(screen, i * 0.5f);
+                int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.z);
+                if (!Sim.Map.InBounds(x, y)) continue;
+                var e = Sim.Get(Sim.Map.Occupant[Sim.Map.Index(x, y)]);
+                if (e == null) continue;
+                var b = e as Building;
+                bool low = b != null && (b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir);
+                if (i > 0 && low) continue;
+                return e;
+            }
+            return null;
+        }
+
+        public void Tap(Vector2 screen)
+        {
+            var ground = Cam.GroundPoint(screen);
+            if (Placing) { MoveGhost(ground); return; }
+
+            var hit = Pick(screen);
+            var unit = hit as Unit;
+            var building = hit as Building;
+
+            if (unit != null && unit.Owner == 0)
+            {
+                bool again = Time.unscaledTime - lastTapTime < 0.4f && lastTapType == unit.Type;
+                lastTapTime = Time.unscaledTime;
+                lastTapType = unit.Type;
+                if (again) Select(Sim.Units.FindAll(u => u.Owner == 0 && u.Type == unit.Type && OnScreen(u.X, u.Z)));
+                else Select(new List<Unit> { unit });
+                return;
+            }
+
+            if (Selection.Count > 0) { Command(hit, ground); return; }
+
+            var own = SelectedBuildingEntity;
+            if (own != null && own.Owner == 0 && own.Def.Trains.Length > 0 && building == null)
+            {
+                float x = hit != null ? hit.X : ground.x, z = hit != null ? hit.Z : ground.z;
+                Sim.CmdRally(0, own, x, z, hit);
+                View.Ping(x, z, new Color32(255, 220, 90, 255));
+                Sfx.Play(Sound.Order);
+                return;
+            }
+            if (building != null) SelectBuilding(building); else ClearSelection();
+        }
+
+        void Command(Entity hit, Vector3 ground)
+        {
+            var building = hit as Building;
+            if (building != null && building.Owner == 0)
+            {
+                // Villagers can use a building that needs work; otherwise tapping it selects it
+                bool drop = false;
+                foreach (var u in Selection) drop |= !u.IsMilitary && u.Carrying;
+                bool useful = HasVillagers && (!building.Done || building.Hp < building.MaxHp || building.Type == BuildingType.Farm || (building.IsDropOff && drop));
+                if (!useful) { SelectBuilding(building); return; }
+            }
+
+            bool enemy = hit != null && Simulation.Hostile(0, hit.Owner);
+            if (hit != null && (enemy || (building != null && building.Owner == 0) || (hit is ResourceNode && HasVillagers)))
+            {
+                Sim.CmdTarget(0, Selection, hit);
+                View.Ping(hit.X, hit.Z, enemy ? new Color32(255, 80, 60, 255) : new Color32(255, 220, 90, 255));
+            }
+            else
+            {
+                Sim.CmdMove(0, Selection, ground.x, ground.z, AttackMove);
+                View.Ping(ground.x, ground.z, AttackMove ? new Color32(255, 80, 60, 255) : new Color32(150, 255, 130, 255));
+            }
+            AttackMove = false;
+            hud.Refresh();
+            Sfx.Play(Sound.Order);
+        }
+
+        public void StopUnits()
+        {
+            foreach (var u in Selection) Sim.CmdMove(0, new List<Unit> { u }, u.X, u.Z, false);
+        }
+
+        // ---------------------------------------------------------------- Building
+
+        int PlaceSize { get { return Defs.Of(PlacingType).Size; } }
+        Vector3 GhostCentre { get { return new Vector3(ghostX + PlaceSize * 0.5f, 0, ghostY + PlaceSize * 0.5f); } }
+
+        public void BeginPlacing(BuildingType type)
+        {
+            var d = Defs.Of(type);
+            if (Sim.Players[0].Age < d.Age) { Fail("Needs the " + Defs.AgeNames[d.Age]); return; }
+            if (!Sim.Players[0].CanAfford(d.Cost)) { Fail("Not enough resources"); return; }
+            PlacingType = type;
+            Placing = true;
+            MoveGhost(Cam.Focus);
+            NudgeGhostToFreeSpot();
+            hud.Refresh();
+            hud.Toast("Tap or drag to move it, then press Build");
+        }
+
+        void NudgeGhostToFreeSpot()
+        {
+            int cx = ghostX, cy = ghostY;
+            for (int r = 0; r < 8; r++)
+                for (int y = cy - r; y <= cy + r; y++)
+                    for (int x = cx - r; x <= cx + r; x++)
+                        if (Mathf.Max(Mathf.Abs(x - cx), Mathf.Abs(y - cy)) == r && Sim.CanPlace(PlacingType, x, y)) { ghostX = x; ghostY = y; return; }
+        }
+
+        public void MoveGhost(Vector3 p)
+        {
+            int s = PlaceSize, max = Sim.Map.Size - s;
+            ghostX = Mathf.Clamp(Mathf.RoundToInt(p.x - s * 0.5f), 0, max);
+            ghostY = Mathf.Clamp(Mathf.RoundToInt(p.z - s * 0.5f), 0, max);
+        }
+
+        public bool OverGhost(Vector3 p)
+        {
+            float half = PlaceSize * 0.5f + 1f;
+            return Mathf.Abs(p.x - GhostCentre.x) < half && Mathf.Abs(p.z - GhostCentre.z) < half;
+        }
+
+        public void ConfirmPlacing()
+        {
+            if (!Placing) return;
+            string error = Sim.CmdBuild(0, PlacingType, ghostX, ghostY, Selection);
+            if (error != null) { Fail(error); return; }
+            CancelPlacing();
+            Sfx.Play(Sound.Order);
+        }
+
+        public void CancelPlacing()
+        {
+            if (!Placing) return;
+            Placing = false;
+            View.ShowGhost(false, 0, 0, 0, false);
+            hud.Refresh();
+        }
+
+        public void Train(UnitType type) { Report(Sim.CmdTrain(0, SelectedBuildingEntity, type)); }
+        public void Advance() { Report(Sim.CmdAdvance(0, SelectedBuildingEntity)); }
+        public void CancelTrain() { Sim.CmdCancelTrain(0, SelectedBuildingEntity); hud.Refresh(); }
+
+        public void UseAbility(Unit hero) { Report(Sim.CmdAbility(0, hero)); }
+
+        void Report(string error)
+        {
+            if (error != null) Fail(error); else { Sfx.Play(Sound.Order); hud.Refresh(); }
+        }
+
+        void Fail(string message) { hud.Toast(message); Sfx.Play(Sound.Error); }
+    }
+}

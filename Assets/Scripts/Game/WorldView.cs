@@ -1,0 +1,291 @@
+using System.Collections.Generic;
+using Lakpura.Sim;
+using UnityEngine;
+
+namespace Lakpura
+{
+    /// <summary>Draws the simulation. It only reads from it and never changes it.</summary>
+    public class WorldView
+    {
+        class Visual
+        {
+            public Transform T;
+            public Entity E;
+            public Vector3 Pos;
+            public float Yaw, Phase;
+            public bool Seen;
+            public float DeadFor = -1f;
+        }
+
+        public static Material Lit, Ground, Bars, Ghost;
+
+        readonly GameRoot root;
+        readonly Transform parent;
+        readonly Dictionary<int, Visual> visuals = new Dictionary<int, Visual>();
+        readonly List<int> gone = new List<int>();
+        readonly List<Visual> dying = new List<Visual>();
+        readonly OverlayMesh floor, bars;
+        readonly Dictionary<int, float> hitFlash = new Dictionary<int, float>();
+        Transform ghost;
+        BuildingType ghostType;
+        Vector3 pingPos;
+        Color32 pingColor;
+        float pingTime = -1f;
+
+        Simulation Sim { get { return root.Sim; } }
+
+        public WorldView(GameRoot root, int seed)
+        {
+            this.root = root;
+            LoadMaterials();
+            parent = new GameObject("World").transform;
+            Make("Terrain", Models.Terrain(root.Sim.Map, seed), Lit);
+            floor = new OverlayMesh("Floor marks", parent, Ground);
+            bars = new OverlayMesh("Bars", parent, Bars);
+        }
+
+        public static void LoadMaterials()
+        {
+            if (Lit != null) return;
+            Lit = new Material(Resources.Load<Shader>("Shaders/RtsLit")) { enableInstancing = true };
+            var overlay = Resources.Load<Shader>("Shaders/RtsOverlay");
+            Ground = new Material(overlay) { renderQueue = 2900 };
+            Ground.SetFloat("_ZTest", 4); // normal depth test
+            Bars = new Material(overlay) { renderQueue = 3100 };
+            Bars.SetFloat("_ZTest", 8);   // always on top
+            Ghost = new Material(overlay) { renderQueue = 3000 };
+            Ghost.SetFloat("_ZTest", 4);
+        }
+
+        public void Destroy() { Object.Destroy(parent.gameObject); }
+
+        Transform Make(string name, Mesh mesh, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go.transform;
+        }
+
+        public void Ping(float x, float z, Color32 color)
+        {
+            pingPos = new Vector3(x, 0.05f, z);
+            pingColor = color;
+            pingTime = 0.5f;
+        }
+
+        public void ShowGhost(bool show, BuildingType type, float x, float z, bool valid)
+        {
+            if (!show)
+            {
+                if (ghost != null) { Object.Destroy(ghost.gameObject); ghost = null; }
+                return;
+            }
+            if (ghost == null || ghostType != type)
+            {
+                if (ghost != null) Object.Destroy(ghost.gameObject);
+                ghost = Catalog.Get.Spawn(Catalog.BuildingModel(type, 0), parent);
+                foreach (var r in ghost.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Ghost;
+                ghost.rotation = Quaternion.Euler(0, BuildingYaw(type), 0);
+                ghostType = type;
+            }
+            ghost.position = new Vector3(x, 0.03f, z);
+            Ghost.SetColor("_Tint", valid ? new Color(0.7f, 1f, 0.7f, 0.75f) : new Color(1f, 0.35f, 0.3f, 0.7f));
+        }
+
+        /// <summary>Removes a unit's model at once, with no death animation.</summary>
+        public void Forget(int entityId)
+        {
+            Visual v;
+            if (!visuals.TryGetValue(entityId, out v)) return;
+            Object.Destroy(v.T.gameObject);
+            visuals.Remove(entityId);
+        }
+
+        public void Flash(int entityId) { hitFlash[entityId] = Time.time + 3f; }
+
+        // ---------------------------------------------------------------- Per frame
+
+        public void Update(float dt, bool paused)
+        {
+            foreach (var v in visuals.Values) v.Seen = false;
+            floor.Begin();
+            bars.Begin();
+            var right = root.Cam.Right;
+            var up = root.Cam.Up;
+
+            foreach (var n in Sim.Nodes) UpdateNode(n);
+            foreach (var b in Sim.Buildings) UpdateBuilding(b, right, up);
+            foreach (var u in Sim.Units) UpdateUnit(u, paused ? 0f : dt, right, up);
+            foreach (var p in Sim.Projectiles) DrawArrow(p);
+
+            gone.Clear();
+            foreach (var kv in visuals) if (!kv.Value.Seen) gone.Add(kv.Key);
+            foreach (int id in gone)
+            {
+                var v = visuals[id];
+                visuals.Remove(id);
+                hitFlash.Remove(id);
+                if (v.E is ResourceNode) Object.Destroy(v.T.gameObject);
+                else { v.DeadFor = 0; dying.Add(v); }
+            }
+            UpdateDying(dt);
+
+            DrawGoal();
+            if (pingTime > 0)
+            {
+                pingTime -= dt;
+                floor.Ring(pingPos, 0.25f + pingTime * 1.2f, 0.09f, pingColor);
+            }
+            floor.End();
+            bars.End();
+        }
+
+        /// <summary>A pulsing ring where the mission wants someone to go.</summary>
+        void DrawGoal()
+        {
+            if (!root.InGame || Sim.Mission == null || Sim.Winner >= 0) return;
+            foreach (var t in Sim.Mission.Current.when)
+                if (t.r > 0) floor.Ring(new Vector3(t.x, 0.05f, t.y), t.r - 0.25f + Mathf.Sin(Time.time * 4f) * 0.12f, 0.16f, new Color32(255, 220, 90, 230), 36);
+        }
+
+        Visual Get(Entity e, System.Func<Transform> make)
+        {
+            Visual v;
+            if (!visuals.TryGetValue(e.Id, out v))
+            {
+                v = new Visual { E = e, T = make(), Pos = new Vector3(e.X, 0, e.Z), Phase = e.Id * 0.7f };
+                v.T.position = v.Pos;
+                visuals[e.Id] = v;
+            }
+            v.Seen = true;
+            return v;
+        }
+
+        /// <summary>The ship lies with its bow on the beach. Everything else shows its front to the camera.</summary>
+        static float BuildingYaw(BuildingType t) { return t == BuildingType.Ship ? 90f : 180f; }
+
+        void UpdateNode(ResourceNode n)
+        {
+            if (visuals.TryGetValue(n.Id, out var known) && n.Amount >= n.MaxAmount) { known.Seen = true; return; }
+            var v = Get(n, () =>
+            {
+                var t = Catalog.Get.Spawn(Catalog.NodeModel(n.Kind, n.Id * 7 % 5), parent);
+                t.rotation = Quaternion.Euler(0, n.Kind == ResKind.Food ? 45f : n.Id * 47 % 360, 0);
+                return t;
+            });
+            // Shrinks as it's used up
+            float s = (0.92f + n.Id * 13 % 10 * 0.02f) * Mathf.Lerp(0.5f, 1f, n.Amount / n.MaxAmount);
+            v.T.localScale = new Vector3(s, s, s);
+        }
+
+        void UpdateBuilding(Building b, Vector3 right, Vector3 up)
+        {
+            var v = Get(b, () =>
+            {
+                var t = Catalog.Get.Spawn(Catalog.BuildingModel(b.Type, b.Owner), parent);
+                t.rotation = Quaternion.Euler(0, BuildingYaw(b.Type), 0);
+                return t;
+            });
+            v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);
+            bool selected = root.SelectedBuilding == b.Id;
+            if (selected)
+            {
+                floor.Frame(b.X, b.Z, b.Size + 0.1f, 0.08f, 0.04f, SelectColor(b.Owner));
+                if (b.HasRally && b.Owner == 0) floor.Ring(new Vector3(b.RallyX, 0.05f, b.RallyZ), 0.25f, 0.1f, new Color32(255, 220, 90, 230));
+            }
+            float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
+            var at = new Vector3(b.X, top, b.Z);
+            if (selected || !b.Done || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
+            if (!b.Done) bars.Bar(at - up * 0.24f, right, up, b.Size * 0.6f, 0.1f, b.Progress, new Color32(240, 200, 80, 255));
+        }
+
+        void UpdateUnit(Unit u, float dt, Vector3 right, Vector3 up)
+        {
+            var v = Get(u, () => Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent));
+            bool big = u.Type == UnitType.Elephant;
+
+            // The simulation runs at 20 steps a second; smooth between them
+            v.Pos = Vector3.Lerp(v.Pos, new Vector3(u.X, 0, u.Z), 1f - Mathf.Exp(-dt * 14f));
+            float want = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg;
+            v.Yaw = Mathf.LerpAngle(v.Yaw, want, 1f - Mathf.Exp(-dt * 10f));
+            v.Phase += dt * (u.Moving ? (big ? 7f : 12f) : u.Working ? 7f : 0f);
+
+            float bob = 0, lean = 0, roll = 0;
+            if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
+            else if (u.Working) lean = (0.5f + 0.5f * Mathf.Sin(v.Phase)) * (big ? 9f : 20f);
+            v.T.position = v.Pos + Vector3.up * bob;
+            v.T.rotation = Quaternion.Euler(lean, v.Yaw, roll);
+
+            float r = u.Def.Radius;
+            floor.Disc(new Vector3(v.Pos.x, 0.025f, v.Pos.z), r * 1.15f, new Color32(20, 30, 10, 80));
+            bool selected = root.IsSelected(u.Id);
+            if (u.BoostTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(255, 190, 60, 220), 14);
+            if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);
+            var head = v.Pos + Vector3.up * (big ? 2.2f : 1.2f);
+            if (selected || Flashing(u.Id)) bars.Bar(head, right, up, big ? 0.9f : 0.55f, 0.09f, u.Hp / u.MaxHp, HealthColor(u.Hp / u.MaxHp));
+            if (u.Carrying && u.Order != Order.Idle)
+            {
+                // Little load marker behind the villager
+                float a = v.Yaw * Mathf.Deg2Rad;
+                var back = v.Pos + new Vector3(-Mathf.Sin(a) * 0.2f, 0.62f + bob, -Mathf.Cos(a) * 0.2f);
+                float s = 0.06f + u.CarryAmount * 0.007f;
+                floor.Quad(back - right * s - up * s, back + right * s - up * s, back + right * s + up * s, back - right * s + up * s, ResColor(u.CarryKind));
+            }
+        }
+
+        void DrawArrow(Projectile p)
+        {
+            float t = Mathf.Clamp01(p.Travelled / Mathf.Max(0.1f, p.Total));
+            var target = Sim.Get(p.TargetId);
+            if (target == null) return;
+            var dir = new Vector3(target.X - p.X, 0, target.Z - p.Z).normalized;
+            float arc = Mathf.Min(1.4f, p.Total * 0.18f);
+            var pos = new Vector3(p.X, 0.7f + Mathf.Sin(t * Mathf.PI) * arc, p.Z);
+            dir.y = Mathf.Cos(t * Mathf.PI) * 0.5f;
+            var side = root.Cam.Up * 0.025f;
+            var tail = pos - dir * 0.45f;
+            floor.Quad(tail - side, pos - side, pos + side, tail + side, new Color32(60, 38, 20, 255));
+        }
+
+        void UpdateDying(float dt)
+        {
+            for (int i = dying.Count - 1; i >= 0; i--)
+            {
+                var v = dying[i];
+                v.DeadFor += dt;
+                bool unit = v.E is Unit;
+                if (v.DeadFor > (unit ? 1.6f : 1f)) { Object.Destroy(v.T.gameObject); dying.RemoveAt(i); continue; }
+                if (unit)
+                {
+                    float fall = Mathf.Clamp01(v.DeadFor * 3f), sink = Mathf.Max(0f, v.DeadFor - 0.9f);
+                    v.T.rotation = Quaternion.Euler(0, v.Yaw, 85f * fall);
+                    v.T.position = v.Pos + Vector3.up * (0.12f * fall - sink * 0.9f);
+                }
+                else
+                {
+                    v.T.localScale = new Vector3(1f, 1f - v.DeadFor, 1f);
+                    v.T.position = new Vector3(v.E.X + Mathf.Sin(v.DeadFor * 60f) * 0.06f, 0, v.E.Z);
+                }
+            }
+        }
+
+        bool Flashing(int id) { float t; return hitFlash.TryGetValue(id, out t) && Time.time < t; }
+
+        static Color32 SelectColor(int owner) { return owner == 0 ? new Color32(150, 255, 130, 235) : owner == Simulation.Neutral ? new Color32(255, 214, 130, 235) : new Color32(255, 100, 80, 235); }
+
+        static Color32 HealthColor(float f)
+        {
+            return f > 0.6f ? new Color32(110, 205, 80, 255) : f > 0.3f ? new Color32(240, 180, 50, 255) : new Color32(225, 65, 50, 255);
+        }
+
+        public static Color32 ResColor(ResKind k)
+        {
+            return k == ResKind.Food ? new Color32(214, 74, 70, 255) : k == ResKind.Wood ? new Color32(146, 98, 58, 255) : new Color32(246, 200, 66, 255);
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "name": "Lakpura.Game",
+    "rootNamespace": "Lakpura",
+    "references": ["Lakpura.Sim", "UnityEngine.UI", "Unity.InputSystem", "Unity.TextMeshPro"],
+    "autoReferenced": true
+}

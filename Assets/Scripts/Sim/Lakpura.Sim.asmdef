@@ -1,0 +1,7 @@
+{
+    "name": "Lakpura.Sim",
+    "rootNamespace": "Lakpura.Sim",
+    "references": [],
+    "noEngineReferences": true,
+    "autoReferenced": true
+}

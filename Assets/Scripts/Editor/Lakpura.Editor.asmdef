@@ -1,0 +1,7 @@
+{
+    "name": "Lakpura.Editor",
+    "rootNamespace": "Lakpura.EditorTools",
+    "references": ["LakpuraPack.Editor", "Lakpura.Game", "Lakpura.Sim", "Unity.TextMeshPro", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}
