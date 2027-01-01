@@ -1,0 +1,46 @@
+{
+  "length": 33, "dawnFrom": 6, "dawnTo": 27, "keepBuildings": true,
+  "clear": [
+    {"x": 12.5, "y": 33, "r": 11},
+    {"x": 18, "y": 27, "r": 9},
+    {"x": 10, "y": 39, "r": 8}
+  ],
+  "actors": [
+    {"id": "herdsman", "model": "Villager_Blue", "x": 13, "y": 28.6, "yaw": 0, "until": 28.5, "moves": [{"t": 0, "seconds": 5.4, "x": 12.5, "y": 34}, {"t": 20.6, "seconds": 0.01, "x": 12.5, "y": 34, "face": 90}, {"t": 22, "seconds": 0.01, "x": 12.5, "y": 34, "face": 165}]},
+    {"id": "cow0", "model": "Cow_Brown", "x": 13.0, "y": 27.0, "yaw": 0, "until": 28.5, "moves": [{"t": 0.1, "seconds": 5.3, "x": 12.5, "y": 32.4, "face": 0}]},
+    {"id": "cow1", "model": "Cow_White", "x": 14.4, "y": 26.3, "yaw": 0, "until": 28.5, "moves": [{"t": 0.22, "seconds": 5.3, "x": 13.9, "y": 31.7, "face": 12}]},
+    {"id": "cow2", "model": "Cow_White", "x": 12.2, "y": 25.6, "yaw": 0, "until": 28.5, "moves": [{"t": 0.34, "seconds": 5.3, "x": 11.7, "y": 31, "face": 350}]},
+    {"id": "cow3", "model": "Cow_White", "x": 13.6, "y": 24.8, "yaw": 0, "until": 28.5, "moves": [{"t": 0.46, "seconds": 5.3, "x": 13.1, "y": 30.2, "face": 5}]},
+    {"id": "cow4", "model": "Cow_Brown", "x": 12.6, "y": 23.7, "yaw": 0, "until": 28.5, "moves": [{"t": 0.58, "seconds": 5.3, "x": 12.1, "y": 29.1, "face": 0}]},
+    {"id": "patrol0", "model": "Spearman_Red", "x": 10.9, "y": 40.6, "yaw": 180, "until": 28.5, "moves": [{"t": 1.4, "seconds": 4.6, "x": 12.4, "y": 35.5, "face": 180}, {"t": 20.4, "seconds": 2.6, "x": 15.2, "y": 33.6}, {"t": 23.0, "seconds": 6, "x": 14.0, "y": 25.5}]},
+    {"id": "patrol1", "model": "Spearman_Red", "x": 10.4, "y": 41.5, "yaw": 180, "until": 28.5, "moves": [{"t": 1.5, "seconds": 4.6, "x": 11.7, "y": 36.4, "face": 180}, {"t": 20.9, "seconds": 2.6, "x": 14.92, "y": 33.6}, {"t": 23.5, "seconds": 6, "x": 13.72, "y": 25.5}]},
+    {"id": "patrol2", "model": "Spearman_Red", "x": 11.2, "y": 41.5, "yaw": 180, "until": 28.5, "moves": [{"t": 1.6, "seconds": 4.6, "x": 12.9, "y": 36.4, "face": 180}, {"t": 21.4, "seconds": 2.6, "x": 15.36, "y": 33.6}, {"t": 24.0, "seconds": 6, "x": 14.16, "y": 25.5}]},
+    {"id": "prince", "model": "Swordsman_Blue", "x": 10, "y": 38, "yaw": 180, "from": 28.5},
+    {"id": "spear0", "model": "Spearman_Blue", "x": 8.3, "y": 40, "yaw": 180, "from": 28.5},
+    {"id": "spear1", "model": "Spearman_Blue", "x": 9.1, "y": 40, "yaw": 180, "from": 28.5},
+    {"id": "spear2", "model": "Spearman_Blue", "x": 9.9, "y": 40, "yaw": 180, "from": 28.5},
+    {"id": "spear3", "model": "Spearman_Blue", "x": 10.7, "y": 40, "yaw": 180, "from": 28.5},
+    {"id": "man0", "model": "Villager_Blue", "x": 16.8, "y": 14.5, "yaw": 180},
+    {"id": "man1", "model": "Villager_Blue", "x": 17.6, "y": 14.5, "yaw": 180},
+    {"id": "man2", "model": "Villager_Blue", "x": 18.4, "y": 14.5, "yaw": 180},
+    {"id": "man3", "model": "Villager_Blue", "x": 19.2, "y": 14.5, "yaw": 180}
+  ],
+  "shots": [
+    {"t": 0, "seconds": 6.4, "a": {"x": 12.9, "y": 29, "h": 0.5, "distance": 9, "pitch": 17, "yaw": 214}, "b": {"x": 12.6, "y": 33.2, "h": 0.5, "distance": 8, "pitch": 15, "yaw": 222}},
+    {"t": 6.8, "seconds": 5, "a": {"x": 12.4, "y": 34.5, "h": 0.6, "distance": 7.2, "pitch": 13, "yaw": 272}, "b": {"x": 12.4, "y": 34.6, "h": 0.6, "distance": 6.2, "pitch": 12, "yaw": 276}},
+    {"t": 12.2, "seconds": 4, "a": {"x": 12.5, "y": 34, "h": 0.7, "distance": 3.3, "pitch": 8, "yaw": 219}, "b": {"x": 12.5, "y": 34, "h": 0.7, "distance": 3, "pitch": 7, "yaw": 216}},
+    {"t": 16.3, "seconds": 4, "a": {"x": 12.4, "y": 35.5, "h": 0.85, "distance": 4.4, "pitch": 7, "yaw": 337}, "b": {"x": 12.4, "y": 35.5, "h": 0.85, "distance": 4, "pitch": 7, "yaw": 335}},
+    {"t": 20.4, "seconds": 7.8, "a": {"x": 12.9, "y": 33.6, "h": 0.5, "distance": 7.5, "pitch": 16, "yaw": 200}, "b": {"x": 12.7, "y": 33.6, "h": 0.6, "distance": 5.6, "pitch": 12, "yaw": 190}},
+    {"t": 28.5, "seconds": 4.5, "a": {"x": 10.2, "y": 38.6, "h": 0.3, "distance": 11, "pitch": 36, "yaw": 45}, "b": {"x": 11, "y": 37, "h": 0, "distance": 21, "pitch": 48, "yaw": 45}}
+  ],
+  "captions": [
+    {"t": 4, "seconds": 2.6, "speaker": "name.captain", "text": "ch3.open1"},
+    {"t": 7.2, "seconds": 4.7, "speaker": "name.captain", "text": "ch3.open2"},
+    {"t": 12.6, "seconds": 3.5, "speaker": "name.herdsman", "text": "ch3.open3"},
+    {"t": 16.7, "seconds": 3.6, "speaker": "name.captain", "text": "ch3.open4"},
+    {"t": 23.6, "seconds": 4.4, "speaker": "name.pandukabhaya", "text": "ch3.open5"}
+  ],
+  "sounds": [
+
+  ]
+}

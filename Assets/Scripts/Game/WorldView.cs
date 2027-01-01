@@ -221,7 +221,7 @@ namespace Lakpura
                 t.rotation = Quaternion.Euler(0, alongZ && !alongX ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
-            bool hidden = scene != null && (b.Type == BuildingType.SignalFire || (b.Owner == 0 && !scene.Def.keepBuildings)); // scenes bring their own fires
+            bool hidden = scene != null && (scene.Def.elsewhere || b.Type == BuildingType.SignalFire || (b.Owner == 0 && !scene.Def.keepBuildings)); // scenes bring their own fires
             if (v.T.gameObject.activeSelf == hidden) v.T.gameObject.SetActive(!hidden);
             if (hidden) return;
             v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);

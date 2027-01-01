@@ -17,6 +17,8 @@ namespace Lakpura
         public bool fadeOut;
         /// <summary>The player's buildings stay in view; otherwise they are hidden like all the real people.</summary>
         public bool keepBuildings;
+        /// <summary>Hides every real building: the scene is set in another place.</summary>
+        public bool elsewhere;
         /// <summary>Round areas without clouds.</summary>
         public LampDef[] clear = new LampDef[0];
         public ActorDef[] actors = new ActorDef[0];

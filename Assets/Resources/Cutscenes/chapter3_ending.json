@@ -1,0 +1,52 @@
+{
+  "length": 36, "dawnFrom": 1.5, "dawnTo": 8, "fadeOut": true, "elsewhere": true,
+  "clear": [
+    {"x": 51.5, "y": 35, "r": 17}
+  ],
+  "actors": [
+    {"id": "palace", "model": "Palace_Blue", "x": 51.5, "y": 32.2, "yaw": 0},
+    {"id": "house0", "model": "House_Blue", "x": 46.6, "y": 33.4, "yaw": 20},
+    {"id": "house1", "model": "House_Blue", "x": 57, "y": 34.2, "yaw": 340},
+    {"id": "house2", "model": "House_Blue", "x": 44, "y": 37, "yaw": 60},
+    {"id": "store", "model": "Storehouse_Blue", "x": 60, "y": 37.5, "yaw": 300},
+    {"id": "banner0", "model": "Banner_Blue", "x": 48.9, "y": 35.3, "yaw": 0},
+    {"id": "banner1", "model": "Banner_Blue", "x": 54.1, "y": 35.3, "yaw": 0},
+    {"id": "seat0", "model": "Seat", "x": 50.3, "y": 36, "yaw": 0},
+    {"id": "seat1", "model": "Seat", "x": 51.5, "y": 36, "yaw": 0},
+    {"id": "seat2", "model": "Seat", "x": 52.7, "y": 36, "yaw": 0},
+    {"id": "king", "model": "Swordsman_Blue", "x": 51.5, "y": 36.08, "yaw": 0},
+    {"id": "chittaraja", "model": "YakkhaWarrior", "x": 50.9, "y": 44.2, "yaw": 180, "moves": [{"t": 5.6, "seconds": 6.2, "x": 50.9, "y": 38.8, "face": 180}, {"t": 25.9, "seconds": 1.7, "x": 50.3, "y": 36.55, "face": 0}, {"t": 28.0, "seconds": 0.5, "x": 50.3, "y": 36.08, "hop": 0.12, "face": 0}]},
+    {"id": "kalavela", "model": "YakkhaWarrior", "x": 52.1, "y": 44.2, "yaw": 180, "moves": [{"t": 5.8, "seconds": 6.2, "x": 52.1, "y": 38.8, "face": 180}, {"t": 26.1, "seconds": 1.7, "x": 52.7, "y": 36.55, "face": 0}, {"t": 28.2, "seconds": 0.5, "x": 52.7, "y": 36.08, "hop": 0.12, "face": 0}]},
+    {"id": "guard0", "model": "Spearman_Blue", "x": 49.2, "y": 37.6, "yaw": 90},
+    {"id": "guard1", "model": "Spearman_Blue", "x": 49.2, "y": 38.55, "yaw": 90},
+    {"id": "guard2", "model": "Spearman_Blue", "x": 49.2, "y": 39.5, "yaw": 90},
+    {"id": "guard3", "model": "Spearman_Blue", "x": 49.2, "y": 40.45, "yaw": 90},
+    {"id": "people0", "model": "Villager_Blue", "x": 53.8, "y": 38.5, "yaw": 270},
+    {"id": "people1", "model": "Villager_Blue", "x": 53.8, "y": 39.45, "yaw": 270},
+    {"id": "people2", "model": "Villager_Blue", "x": 53.8, "y": 40.4, "yaw": 270},
+    {"id": "abhaya", "model": "Swordsman_Red", "x": 53.8, "y": 37.5, "yaw": 270, "flag": "abhaya_spared", "least": 1},
+    {"id": "cow0", "model": "Cow_Brown", "x": 47, "y": 40.5, "yaw": 140},
+    {"id": "cow1", "model": "Cow_White", "x": 45.6, "y": 39.4, "yaw": 70},
+    {"id": "cow2", "model": "Cow_White", "x": 57.5, "y": 39, "yaw": 250},
+    {"id": "cow3", "model": "Cow_Brown", "x": 58.8, "y": 40.4, "yaw": 200}
+  ],
+  "shots": [
+    {"t": 0, "seconds": 7, "a": {"x": 50, "y": 37.5, "h": 0.3, "distance": 15, "pitch": 20, "yaw": 196}, "b": {"x": 51.5, "y": 36.3, "h": 0.5, "distance": 10.5, "pitch": 18, "yaw": 184}},
+    {"t": 7.3, "seconds": 5, "a": {"x": 51.5, "y": 37.6, "h": 0.6, "distance": 7.5, "pitch": 20, "yaw": 205}, "b": {"x": 51.5, "y": 37.4, "h": 0.6, "distance": 6.6, "pitch": 18, "yaw": 203}},
+    {"t": 12.6, "seconds": 4.4, "a": {"x": 51.5, "y": 36.1, "h": 0.75, "distance": 2.9, "pitch": 8, "yaw": 184}, "b": {"x": 51.5, "y": 36.1, "h": 0.75, "distance": 2.6, "pitch": 7, "yaw": 182}},
+    {"t": 17.1, "seconds": 4.2, "a": {"x": 51.05, "y": 38.8, "h": 0.75, "distance": 2.3, "pitch": 6, "yaw": 337}, "b": {"x": 51, "y": 38.8, "h": 0.75, "distance": 2.1, "pitch": 5, "yaw": 335}},
+    {"t": 21.5, "seconds": 4, "a": {"x": 51.5, "y": 36.1, "h": 0.75, "distance": 2.7, "pitch": 6, "yaw": 174}, "b": {"x": 51.5, "y": 36.1, "h": 0.75, "distance": 2.3, "pitch": 5, "yaw": 176}},
+    {"t": 25.7, "seconds": 10, "a": {"x": 51.5, "y": 36.4, "h": 0.6, "distance": 5.6, "pitch": 11, "yaw": 180}, "b": {"x": 51.5, "y": 36, "h": 0.3, "distance": 13, "pitch": 24, "yaw": 180}}
+  ],
+  "captions": [
+    {"t": 1.8, "seconds": 4.2, "speaker": "name.pandukabhaya", "text": "ch3.seat1"},
+    {"t": 7.8, "seconds": 4.3, "speaker": "name.spearman", "text": "ch3.seat2"},
+    {"t": 13, "seconds": 3.9, "speaker": "name.pandukabhaya", "text": "ch3.seat3"},
+    {"t": 17.4, "seconds": 3.7, "speaker": "name.chittaraja", "text": "ch3.seat4"},
+    {"t": 21.9, "seconds": 3.6, "speaker": "name.pandukabhaya", "text": "ch3.seat5"},
+    {"t": 29.2, "seconds": 4.8, "speaker": "name.kalavela", "text": "ch3.seat6"}
+  ],
+  "sounds": [
+    {"t": 28.7, "sound": "AgeUp"}
+  ]
+}

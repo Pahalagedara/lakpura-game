@@ -120,3 +120,5 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Units | YakkhaWarrior | 366 | 0.68 x 1.14 x 0.64 |
 | Buildings | YakkhaHut | 206 | 1.96 x 1.56 x 1.90 |
 | Props | VijayaShip | 284 | 2.34 x 3.20 x 4.03 |
+| Nature | Cow_White, Cow_Brown | 240 | 0.40 x 1.12 x 1.43 |
+| Props | Seat | 108 | 0.84 x 1.23 x 0.73 |

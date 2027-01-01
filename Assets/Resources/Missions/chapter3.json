@@ -5,6 +5,7 @@
   "tag": "tag.chronicle",
   "date": "ch3.date",
   "win": "ch3.win",
+  "opening": "chapter3_opening",
   "seed": 437,
   "food": 100,
   "wood": 300,
@@ -244,6 +245,7 @@
       "when": [{"type": "Choice"}],
       "choices": [{"text": "ch3.spare", "flag": "abhaya_spared", "value": 1}, {"text": "ch3.exile", "flag": "abhaya_spared", "value": 0}]
     },
+    {"id": "crown", "objective": "ch3.win", "enter": [{"type": "PlayScene", "text": "chapter3_ending"}]},
     {"id": "end", "objective": "ch3.win", "enter": [{"type": "Win"}]}
   ],
   "dialogues": [
