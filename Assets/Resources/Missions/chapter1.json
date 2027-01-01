@@ -26,7 +26,9 @@
     { "kind": "Wood", "x": 58, "y": 28, "count": 45 },
     { "kind": "Wood", "x": 47, "y": 50, "count": 40 },
     { "kind": "Wood", "x": 54, "y": 46, "count": 40 },
-    { "kind": "Wood", "x": 28, "y": 57, "count": 45 }
+    { "kind": "Wood", "x": 28, "y": 57, "count": 45 },
+    { "kind": "Wood", "x": 27, "y": 40, "count": 6 },
+    { "kind": "Wood", "x": 40, "y": 33, "count": 6 }
   ],
   "setup": [
     { "type": "Spawn", "building": "Ship", "owner": 0, "x": 7, "y": 15 },
@@ -60,7 +62,7 @@
       "id": "missing", "objective": "ch1.step4",
       "enter": [
         { "type": "Remove", "unit": "Villager", "owner": 0, "x": 32, "y": 32, "count": 3, "keep": 1, "flag": "ch1_missing" },
-        { "type": "Spawn", "unit": "Kuveni", "name": "kuveni", "owner": 2, "x": 31.5, "y": 33.5 },
+        { "type": "Spawn", "unit": "Kuveni", "name": "kuveni", "owner": 2, "x": 32.6, "y": 33.4 },
         { "type": "ShowDialogue", "text": "missing" }
       ],
       "when": [ { "type": "EnterArea", "unit": "vijaya", "x": 31, "y": 32, "r": 3 } ]
@@ -68,9 +70,9 @@
     {
       "id": "kuveni", "objective": "ch1.step5",
       "enter": [
-        { "type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 2, "x": 31.5, "y": 35 },
+        { "type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 2, "x": 30, "y": 37 },
         { "type": "MoveCamera", "x": 31, "y": 32 },
-        { "type": "ShowDialogue", "text": "kuveni" }
+        { "type": "PlayScene", "text": "chapter1_kuveni" }
       ],
       "when": [ { "type": "DialogueEnded" } ],
       "done": [ { "type": "Spawn", "unit": "Villager", "countFlag": "ch1_missing", "owner": 0, "x": 30, "y": 30 } ]
@@ -90,12 +92,6 @@
       { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.camp1" } ] },
     { "id": "missing", "lines": [
       { "speaker": "name.follower", "portrait": "Villager_Blue", "text": "ch1.missing1" },
-      { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.missing2" } ] },
-    { "id": "kuveni", "lines": [
-      { "speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch1.kuveni1" },
-      { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.kuveni2" },
-      { "speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch1.kuveni3" },
-      { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.kuveni4" },
-      { "speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch1.kuveni5" } ] }
+      { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.missing2" } ] }
   ]
 }

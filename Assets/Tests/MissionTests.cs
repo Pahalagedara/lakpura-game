@@ -8,7 +8,7 @@ public class MissionTests
 {
     static Simulation Begin() { return MissionRunner.Start(Story.Mission("chapter1"), null); }
 
-    static void Talk(Simulation sim) { while (sim.Mission.Dialogue != null) sim.Mission.CloseDialogue(); }
+    static void Talk(Simulation sim) { sim.Mission.CloseScene(); while (sim.Mission.Dialogue != null) sim.Mission.CloseDialogue(); }
 
     /// <summary>Steps until the condition holds, closing dialogue on the way.</summary>
     static void Until(Simulation sim, System.Func<bool> ok, float seconds, string what)
@@ -469,6 +469,66 @@ public class MissionTests
         }
     }
 
+    /// <summary>Every cut scene a mission plays.</summary>
+    static List<string> Scenes(MissionDef m)
+    {
+        var list = new List<string>();
+        if (!string.IsNullOrEmpty(m.opening)) list.Add(m.opening);
+        foreach (var s in m.steps) foreach (var part in new[] { s.enter, s.later, s.done }) foreach (var a in part) if (a.type == "PlayScene") list.Add(a.text);
+        return list;
+    }
+
+    [Test]
+    public void EveryCutScene_IsComplete()
+    {
+        int n = 0;
+        foreach (string id in Story.Chapters)
+            foreach (string scene in Scenes(Story.Mission(id)))
+            {
+                n++;
+                var def = Cutscene.Load(scene);
+                Assert.Greater(def.length, 0);
+                foreach (var a in def.actors)
+                {
+                    Assert.IsTrue(System.Array.Exists(Catalog.Get.prefabs, p => p.name == a.model), scene + ": no model " + a.model);
+                    for (int i = 1; i < a.moves.Length; i++) Assert.GreaterOrEqual(a.moves[i].t + 0.02f, a.moves[i - 1].t + a.moves[i - 1].seconds, scene + ": " + a.id + " starts a move too early");
+                }
+                for (int i = 1; i < def.shots.Length; i++) Assert.Greater(def.shots[i].t, def.shots[i - 1].t);
+                foreach (var s in def.sounds) Names.Parse<Sound>(s.sound);
+                for (int i = 0; i < def.captions.Length; i++) Assert.LessOrEqual(def.captions[i].t + def.captions[i].seconds, i + 1 < def.captions.Length ? def.captions[i + 1].t : def.length, scene + ": captions overlap");
+            }
+        Assert.GreaterOrEqual(n, 2);
+    }
+
+    [Test]
+    public void AScene_StopsTheWorldAndSurvivesSaving()
+    {
+        var sim = Begin(); Talk(sim);
+        var run = sim.Mission;
+        sim.SpawnBuilding(0, BuildingType.Storehouse, 26, 15, true);
+        sim.SpawnBuilding(0, BuildingType.House, 22, 20, true); sim.SpawnBuilding(0, BuildingType.House, 25, 20, true);
+        var hero = run.Find("vijaya");
+        hero.X = 25.5f; hero.Z = 17.5f;
+        Until(sim, () => run.Current.id == "gather", 5, "gather");
+        Gather(sim, Villagers(sim).GetRange(0, 2), ResKind.Food);
+        Gather(sim, Villagers(sim).GetRange(2, 3), ResKind.Wood);
+        Until(sim, () => run.Current.id == "missing", 300, "missing");
+        Talk(sim);
+        hero.X = 31; hero.Z = 32;
+        for (int i = 0; i < 100 && run.SceneId == null; i++) sim.Step();
+        Assert.AreEqual("chapter1_kuveni", run.SceneId);
+        for (int i = 0; i < 100; i++) sim.Step();
+        Assert.AreEqual("kuveni", run.Current.id, "the mission waits for the scene");
+        var again = Simulation.Load(JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(sim.Save())), Story.Mission("chapter1")).Mission;
+        Assert.AreEqual("chapter1_kuveni", again.SceneId);
+        again.CloseScene();
+        Assert.IsFalse(again.Waiting);
+        run.CloseScene();
+        sim.Step(); sim.Step();
+        Assert.AreEqual("palace", run.Current.id);
+        Assert.AreEqual(5, Villagers(sim).Count);
+    }
+
     [Test]
     public void EveryChapter_HasAllItsTexts()
     {
@@ -480,7 +540,7 @@ public class MissionTests
             foreach (var s in m.steps) { keys.Add(s.objective); foreach (var c in s.choices) keys.Add(c.text); foreach (var t in s.tasks) keys.Add(t.objective); }
             foreach (var d in m.dialogues) foreach (var l in d.lines) { keys.Add(l.speaker); keys.Add(l.text); }
             foreach (var l in m.ending) { if (!string.IsNullOrEmpty(l.speaker)) keys.Add(l.speaker); keys.Add(l.text); }
-            if (!string.IsNullOrEmpty(m.opening)) foreach (var c in Cutscene.Load(m.opening).captions) { if (!string.IsNullOrEmpty(c.speaker)) keys.Add(c.speaker); keys.Add(c.text); }
+            foreach (string scene in Scenes(m)) foreach (var c in Cutscene.Load(scene).captions) { if (!string.IsNullOrEmpty(c.speaker)) keys.Add(c.speaker); keys.Add(c.text); }
             foreach (var k in keys) Assert.IsTrue(Texts.Has(k), id + " has no text for '" + k + "'");
         }
     }
@@ -510,8 +570,6 @@ public class MissionTests
             Assert.AreEqual(sim.Units.FindAll(u => u.Owner == 0).Count + sim.Buildings.FindAll(b => b.Owner == 0).Count, onStage, "everybody is in the scene");
             var last = Cutscene.View(def, def.length);
             Assert.AreEqual(21f, last.distance); Assert.AreEqual(48f, last.pitch); Assert.AreEqual(45f, last.yaw);
-            foreach (var s in def.sounds) Names.Parse<Sound>(s.sound);
-            for (int i = 0; i < def.captions.Length; i++) Assert.LessOrEqual(def.captions[i].t + def.captions[i].seconds, i + 1 < def.captions.Length ? def.captions[i + 1].t : def.length);
         }
     }
 

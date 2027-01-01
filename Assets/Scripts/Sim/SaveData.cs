@@ -32,6 +32,7 @@ namespace Lakpura.Sim
         public int version = CurrentVersion, nextId, step, standing, stepTicks;
         public float time, held;
         public string mission, objective;
+        public string scene;
         public string[] dialogues = new string[0], tasks = new string[0];
         public int[] extraUnits = new int[0];
         public Pair[] flags = new Pair[0], named = new Pair[0], fallen = new Pair[0];

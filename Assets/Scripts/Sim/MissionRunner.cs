@@ -33,6 +33,9 @@ namespace Lakpura.Sim
         public bool CameraWaiting;
         public float CameraX, CameraZ;
 
+        /// <summary>A cut scene the game should play now (Resources/Cutscenes), or null. It answers with CloseScene.</summary>
+        public string SceneId { get; private set; }
+
         readonly Simulation sim;
         readonly List<string> dialogues = new List<string>();
         /// <summary>A sentry has raised the alarm.</summary>
@@ -48,9 +51,9 @@ namespace Lakpura.Sim
 
         public StepDef Current { get { return Def.steps[StepIndex]; } }
         public DialogueDef Dialogue { get { return dialogues.Count > 0 ? Def.Dialogue(dialogues[0]) : null; } }
-        public bool Choosing { get { return dialogues.Count == 0 && Current.choices.Length > 0 && chosen < 0; } }
+        public bool Choosing { get { return SceneId == null && dialogues.Count == 0 && Current.choices.Length > 0 && chosen < 0; } }
         /// <summary>The world stands still while someone is talking or the player has to choose.</summary>
-        public bool Waiting { get { return dialogues.Count > 0 || Choosing; } }
+        public bool Waiting { get { return SceneId != null || dialogues.Count > 0 || Choosing; } }
 
         MissionRunner(Simulation sim, MissionDef def) { this.sim = sim; Def = def; }
 
@@ -123,6 +126,8 @@ namespace Lakpura.Sim
             foreach (var t in Current.when) if (t.type == "BuildingDestroyed") standing = Count(t.building, t.owner, false);
             StepsEntered++;
         }
+
+        public void CloseScene() { SceneId = null; }
 
         public void CloseDialogue() { if (dialogues.Count > 0) dialogues.RemoveAt(0); }
 
@@ -330,6 +335,7 @@ namespace Lakpura.Sim
                     if (Def.Dialogue(a.text) == null) throw new ArgumentException("No dialogue called '" + a.text + "'");
                     dialogues.Add(a.text);
                     return;
+                case ActionType.PlayScene: SceneId = a.text; return;
                 case ActionType.SetFlag: Flags[a.flag] = a.value; return;
                 case ActionType.GiveResources: sim.Players[a.owner].Refund(new Cost(a.food, a.wood, a.gold)); return;
                 case ActionType.MoveCamera: CameraWaiting = true; CameraX = a.x; CameraZ = a.y; return;
@@ -381,6 +387,7 @@ namespace Lakpura.Sim
             tasksDone.CopyTo(s.tasks);
             s.fallen = SaveData.Pack(fallen);
             s.dialogues = dialogues.ToArray();
+            s.scene = SceneId;
             s.flags = SaveData.Pack(Flags);
             s.named = SaveData.Pack(Named);
         }
@@ -389,7 +396,8 @@ namespace Lakpura.Sim
         {
             if (def.id != s.mission || s.step < 0 || s.step >= def.steps.Length) throw new ArgumentException("The save belongs to another mission");
             var run = new MissionRunner(sim, def) { StepIndex = s.step, Objective = s.objective, held = s.held, standing = s.standing, stepTicks = s.stepTicks, Alarmed = s.alarmed };
-            run.dialogues.AddRange(s.dialogues);
+            foreach (string d in s.dialogues) if (def.Dialogue(d) != null) run.dialogues.Add(d); // an update may have removed one
+            if (!string.IsNullOrEmpty(s.scene)) run.SceneId = s.scene;
             SaveData.Unpack(s.flags, run.Flags);
             SaveData.Unpack(s.named, run.Named);
             SaveData.Unpack(s.fallen, run.fallen);

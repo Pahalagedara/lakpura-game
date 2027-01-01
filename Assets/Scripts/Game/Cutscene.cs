@@ -13,6 +13,8 @@ namespace Lakpura
         public float length;
         /// <summary>It begins in the light of dawn, which turns to day between these two times.</summary>
         public float dawnFrom, dawnTo;
+        /// <summary>Ends in black instead of gliding into the game's own view.</summary>
+        public bool fadeOut;
         /// <summary>Round areas without clouds.</summary>
         public LampDef[] clear = new LampDef[0];
         public ActorDef[] actors = new ActorDef[0];
@@ -31,6 +33,9 @@ namespace Lakpura
         /// <summary>Stands on this other actor until its own first move; x, y and h then count from there.</summary>
         public string on;
         public float from, until = 9999;
+        /// <summary>Only there if this flag of the mission is at least 'least'.</summary>
+        public string flag;
+        public int least = 1;
         /// <summary>Only a dark shape.</summary>
         public bool shadow;
         /// <summary>Rocks on the water and doesn't step.</summary>
@@ -72,6 +77,7 @@ namespace Lakpura
         readonly GameRoot root;
         readonly Transform parent;
         readonly Transform[] bodies;
+        readonly bool[] absent;
         Material dark;
 
         public float Time { get; private set; }
@@ -90,9 +96,13 @@ namespace Lakpura
             Def = def;
             parent = new GameObject("Cut scene").transform;
             bodies = new Transform[def.actors.Length];
+            absent = new bool[def.actors.Length];
             for (int i = 0; i < bodies.Length; i++)
             {
                 bodies[i] = Catalog.Get.Spawn(def.actors[i].model, parent);
+                int value = 0;
+                string flag = def.actors[i].flag;
+                if (!string.IsNullOrEmpty(flag)) { root.Sim.Mission.Flags.TryGetValue(flag, out value); absent[i] = value < def.actors[i].least; }
                 if (!def.actors[i].shadow) continue;
                 foreach (var r in bodies[i].GetComponentsInChildren<Renderer>())
                 {
@@ -123,7 +133,7 @@ namespace Lakpura
             for (int i = 0; i < bodies.Length; i++)
             {
                 var a = Def.actors[i];
-                bool on = t >= a.from && t < a.until;
+                bool on = !absent[i] && t >= a.from && t < a.until;
                 if (bodies[i].gameObject.activeSelf != on) bodies[i].gameObject.SetActive(on);
                 if (!on) continue;
                 Vector3 p; float yaw, moving;
@@ -214,6 +224,7 @@ namespace Lakpura
             get
             {
                 float k = Mathf.Clamp01(1f - Time / 1.5f);
+                if (Def.fadeOut) k = Mathf.Max(k, 1f - (Def.length - Time) / 0.8f);
                 foreach (var s in Def.shots) if (!s.join && s.t > 0) k = Mathf.Max(k, 1f - Mathf.Abs(Time - s.t) / Fade);
                 return k;
             }

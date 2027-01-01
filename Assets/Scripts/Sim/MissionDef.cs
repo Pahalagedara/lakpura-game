@@ -89,7 +89,7 @@ namespace Lakpura.Sim
         public bool gathered;
     }
 
-    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown }
+    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown, PlayScene }
 
     [Serializable]
     public class ActionDef

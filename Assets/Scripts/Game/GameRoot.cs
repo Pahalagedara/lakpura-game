@@ -86,6 +86,7 @@ namespace Lakpura
         /// <summary>1 is the first light of dawn, 0 full day.</summary>
         public void SetDawn(float k)
         {
+            if (Sim.Mission != null && Sim.Mission.Def.night) { Cam.Sky(new Color(0.21f, 0.26f, 0.39f)); return; }
             sun.color = Color.Lerp(new Color(1f, 0.95f, 0.85f), new Color(1f, 0.64f, 0.42f), k);
             sun.intensity = Mathf.Lerp(1.1f, 0.85f, k);
             RenderSettings.ambientLight = Color.Lerp(new Color(0.55f, 0.57f, 0.62f), new Color(0.44f, 0.41f, 0.56f), k);
@@ -97,6 +98,7 @@ namespace Lakpura
         void PlayScene(string id)
         {
             if (string.IsNullOrEmpty(id)) return;
+            CancelPlacing();
             Scene = new Cutscene(this, Cutscene.Load(id));
             View.Stage(Scene);
             hud.ShowScene(true);
@@ -106,13 +108,14 @@ namespace Lakpura
         public void EndScene()
         {
             if (Scene == null) return;
-            bool cut = !Scene.Over;
+            bool cut = !Scene.Over || Scene.Def.fadeOut;
             Scene.Destroy();
             Scene = null;
             View.Stage(null);
             Cam.Release();
             SetNight(Sim.Mission != null && Sim.Mission.Def.night);
             hud.ShowScene(false, cut);
+            if (Sim.Mission != null) Sim.Mission.CloseScene();
         }
 
         void Use(Simulation sim, int seed)
@@ -218,6 +221,7 @@ namespace Lakpura
             else if (!InGame) Cam.MoveBy(new Vector3(Mathf.Sin(Time.time * 0.05f), 0, Mathf.Cos(Time.time * 0.07f)) * dt);
 
             FollowMission();
+            if (Scene == null && InGame && !Paused && !ended && Sim.Mission != null) PlayScene(Sim.Mission.SceneId);
             if (Scene != null && !Paused && !hud.Story.IntroOpen)
             {
                 Scene.Update(dt);

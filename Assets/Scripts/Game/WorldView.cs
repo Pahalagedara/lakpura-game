@@ -92,7 +92,7 @@ namespace Lakpura
             pingTime = 0.5f;
         }
 
-        /// <summary>Shows a cut scene in the world instead of the player's own people and ship. Null ends it.</summary>
+        /// <summary>Shows a cut scene in the world instead of everyone who is really there, and the player's buildings. Null ends it.</summary>
         public void Stage(Cutscene s) { scene = s; clouds.Light(s); }
 
         public void ShowGhost(bool show, BuildingType type, float x, float z, bool valid)
@@ -257,7 +257,7 @@ namespace Lakpura
                 return t;
             });
             if (v.Yaw < -900f) v.Yaw = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg; // new: no turning on the spot
-            bool big = u.Type == UnitType.Elephant, seen = Sim.InSight(u) && (scene == null || u.Owner != 0);
+            bool big = u.Type == UnitType.Elephant, seen = Sim.InSight(u) && scene == null;
             if (v.T.gameObject.activeSelf != seen) v.T.gameObject.SetActive(seen);
             if (!seen) { v.Pos = new Vector3(u.X, 0, u.Z); return; }
 
