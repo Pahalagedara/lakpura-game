@@ -50,6 +50,10 @@ namespace Lakpura
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             foreach (var c in Camera.allCameras) c.gameObject.SetActive(false); // leftover scene cameras
             WorldView.LoadMaterials();
+#if UNITY_EDITOR
+            // The editor keeps the font in memory between plays; if its file changed meanwhile, letters come out broken
+            Catalog.Get.font.ClearFontAssetData();
+#endif
             // One sun without shadows for the pack's models; the ground shader has the same sun built in
             sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
