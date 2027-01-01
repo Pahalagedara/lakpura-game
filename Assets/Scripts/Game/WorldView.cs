@@ -147,7 +147,7 @@ namespace Lakpura
                 var v = visuals[id];
                 visuals.Remove(id);
                 hitFlash.Remove(id);
-                if (v.E is ResourceNode) Object.Destroy(v.T.gameObject);
+                if (v.E is ResourceNode || !v.E.Dead) Object.Destroy(v.T.gameObject);
                 else { v.DeadFor = 0; dying.Add(v); }
             }
             UpdateDying(dt);
@@ -212,7 +212,7 @@ namespace Lakpura
 
         void UpdateBuilding(Building b, Vector3 right, Vector3 up)
         {
-            if (!Sim.Shown(b)) return;
+            if (!Sim.Shown(b) && (scene == null || !scene.Clear(b.X, b.Z))) return;
             var v = Get(b, () =>
             {
                 bool alongZ = b.Type == BuildingType.Wall && (IsWall(b.TileX, b.TileY - 1) || IsWall(b.TileX, b.TileY + 1));
@@ -221,7 +221,7 @@ namespace Lakpura
                 t.rotation = Quaternion.Euler(0, alongZ && !alongX ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
-            bool hidden = scene != null && b.Owner == 0;
+            bool hidden = scene != null && (b.Type == BuildingType.SignalFire || (b.Owner == 0 && !scene.Def.keepBuildings)); // scenes bring their own fires
             if (v.T.gameObject.activeSelf == hidden) v.T.gameObject.SetActive(!hidden);
             if (hidden) return;
             v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);
@@ -233,8 +233,7 @@ namespace Lakpura
             }
             if (b.Type == BuildingType.SignalFire)
             {
-                float flame = 1f + 0.12f * Mathf.Sin(Time.time * 9f + b.Id) + 0.08f * Mathf.Sin(Time.time * 23f);
-                for (int i = 1; i <= 4; i++) floor.Disc(new Vector3(b.X, 0.015f + i * 0.002f, b.Z), (3.6f - i * 0.75f) * flame, new Color32(255, 150, 50, 34), 24);
+                FireGlow(floor, b.X, b.Z, b.Id, 1f);
             }
             bool selected = root.SelectedBuilding == b.Id;
             if (selected)
@@ -246,6 +245,13 @@ namespace Lakpura
             var at = new Vector3(b.X, top, b.Z);
             if (selected || !b.Done || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
             if (!b.Done) bars.Bar(at - up * 0.24f, right, up, b.Size * 0.6f, 0.1f, b.Progress, new Color32(240, 200, 80, 255));
+        }
+
+        /// <summary>The light of a fire on the ground.</summary>
+        public static void FireGlow(OverlayMesh floor, float x, float z, int id, float size)
+        {
+            float flame = size * (1f + 0.12f * Mathf.Sin(Time.time * 9f + id) + 0.08f * Mathf.Sin(Time.time * 23f));
+            for (int i = 0; i < 12; i++) floor.Disc(new Vector3(x, 0.012f + i * 0.001f, z), (3.3f - i * 0.25f) * flame, new Color32(255, 125, 35, 13), 28);
         }
 
         void UpdateUnit(Unit u, float dt, Vector3 right, Vector3 up)

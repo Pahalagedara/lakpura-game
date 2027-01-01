@@ -15,6 +15,8 @@ namespace Lakpura
         public float dawnFrom, dawnTo;
         /// <summary>Ends in black instead of gliding into the game's own view.</summary>
         public bool fadeOut;
+        /// <summary>The player's buildings stay in view; otherwise they are hidden like all the real people.</summary>
+        public bool keepBuildings;
         /// <summary>Round areas without clouds.</summary>
         public LampDef[] clear = new LampDef[0];
         public ActorDef[] actors = new ActorDef[0];
@@ -40,6 +42,11 @@ namespace Lakpura
         public bool shadow;
         /// <summary>Rocks on the water and doesn't step.</summary>
         public bool floats;
+        public float scale = 1;
+        /// <summary>A flickering fire light that reaches this far. 0: none.</summary>
+        public float light;
+        /// <summary>Dances around ringX, ringY at this many degrees a second.</summary>
+        public float ring, ringX, ringY;
         public MoveDef[] moves = new MoveDef[0];
     }
 
@@ -78,6 +85,7 @@ namespace Lakpura
         readonly Transform parent;
         readonly Transform[] bodies;
         readonly bool[] absent;
+        readonly Light[] lights;
         Material dark;
 
         public float Time { get; private set; }
@@ -97,9 +105,21 @@ namespace Lakpura
             parent = new GameObject("Cut scene").transform;
             bodies = new Transform[def.actors.Length];
             absent = new bool[def.actors.Length];
+            lights = new Light[def.actors.Length];
             for (int i = 0; i < bodies.Length; i++)
             {
                 bodies[i] = Catalog.Get.Spawn(def.actors[i].model, parent);
+                bodies[i].localScale *= def.actors[i].scale;
+                if (def.actors[i].light > 0)
+                {
+                    var l = lights[i] = new GameObject("Fire light").AddComponent<Light>();
+                    l.transform.SetParent(bodies[i], false);
+                    l.transform.localPosition = Vector3.up;
+                    l.type = LightType.Point;
+                    l.range = def.actors[i].light;
+                    l.color = new Color(1f, 0.60f, 0.28f);
+                    l.shadows = LightShadows.None;
+                }
                 int value = 0;
                 string flag = def.actors[i].flag;
                 if (!string.IsNullOrEmpty(flag)) { root.Sim.Mission.Flags.TryGetValue(flag, out value); absent[i] = value < def.actors[i].least; }
@@ -145,6 +165,13 @@ namespace Lakpura
                     Rock(t, Mathf.Max(moving, 0.35f), out rise, out roll, out lean);
                     p.y += rise;
                 }
+                else if (a.ring != 0)
+                {
+                    float beat = t * 8f + i * 0.9f;
+                    p.y += Mathf.Abs(Mathf.Sin(beat)) * 0.15f;
+                    roll = Mathf.Sin(beat) * 9f;
+                    lean = 7f;
+                }
                 else if (moving > 0)
                 {
                     float phase = t * 12f + i * 0.7f;
@@ -153,6 +180,7 @@ namespace Lakpura
                     lean = 4f;
                 }
                 bodies[i].SetPositionAndRotation(p, Quaternion.Euler(lean, yaw, roll));
+                if (lights[i] != null) lights[i].intensity = 2.6f * (1f + 0.12f * Mathf.Sin(t * 9f + i) + 0.08f * Mathf.Sin(t * 23f + i));
             }
             var v = View(Def, t);
             root.Cam.Pose(new Vector3(v.x, v.h, v.y), v.distance, v.pitch, v.yaw);
@@ -208,6 +236,11 @@ namespace Lakpura
             for (int i = 0; i < bodies.Length; i++)
             {
                 var p = bodies[i].position;
+                if (lights[i] != null)
+                {
+                    if (bodies[i].gameObject.activeSelf) WorldView.FireGlow(floor, p.x, p.z, i, Def.actors[i].scale);
+                    continue;
+                }
                 if (bodies[i].gameObject.activeSelf && !Def.actors[i].floats && p.y < 0.3f) floor.Disc(new Vector3(p.x, 0.025f, p.z), 0.32f, new Color32(20, 30, 10, 80));
             }
         }
@@ -251,6 +284,14 @@ namespace Lakpura
                 Where(def, ship, a.moves.Length > 0 ? Mathf.Min(t, a.moves[0].t) : t, out p, out y, out m);
                 pos = p + Quaternion.Euler(0, y, 0) * pos;
                 yaw += y;
+            }
+            if (a.ring != 0)
+            {
+                var centre = new Vector3(a.ringX, a.h, a.ringY);
+                var d = Quaternion.Euler(0, a.ring * t, 0) * (pos - centre);
+                pos = centre + d;
+                yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + (a.ring > 0 ? 90f : -90f);
+                moving = 1;
             }
             foreach (var m in a.moves)
             {

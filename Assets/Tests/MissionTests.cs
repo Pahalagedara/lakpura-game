@@ -567,7 +567,7 @@ public class MissionTests
                     || sim.Buildings.Exists(b => b.Owner == 0 && Catalog.BuildingModel(b.Type, 0) == a.model && Simulation.Dist(b.X, b.Z, p.x, p.z) < 0.05f);
                 Assert.IsTrue(same, a.id + " ends at " + p + ", where nobody like that stands");
             }
-            Assert.AreEqual(sim.Units.FindAll(u => u.Owner == 0).Count + sim.Buildings.FindAll(b => b.Owner == 0).Count, onStage, "everybody is in the scene");
+            Assert.AreEqual(sim.Units.FindAll(u => u.Owner == 0).Count + (def.keepBuildings ? 0 : sim.Buildings.FindAll(b => b.Owner == 0).Count), onStage, "everybody is in the scene");
             var last = Cutscene.View(def, def.length);
             Assert.AreEqual(21f, last.distance); Assert.AreEqual(48f, last.pitch); Assert.AreEqual(45f, last.yaw);
         }

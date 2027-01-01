@@ -5,6 +5,7 @@
   "tag": "tag.legend",
   "date": "ch2.date",
   "win": "ch2.win",
+  "opening": "chapter2_opening",
   "seed": 544,
   "night": true,
   "food": 200,
