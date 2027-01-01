@@ -10,7 +10,7 @@ namespace Lakpura
     public class IslandDef
     {
         [Serializable] public class Coast { public float[] points = new float[0]; } // lon, lat, lon, lat...
-        [Serializable] public class Town { public string name; public float lon, lat; public bool left; }
+        [Serializable] public class Town { public string name; public float lon, lat, up; public bool left; } // up: name this far above the dot
         [Serializable]
         public class Place
         {
@@ -78,61 +78,47 @@ namespace Lakpura
         }
     }
 
-    /// <summary>Draws the island, the circles around uncertain places and the lines to their buttons.</summary>
+    /// <summary>Drawn over the painted map: the way the story takes, and the circles around uncertain places.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public class IslandGraphic : MaskableGraphic
     {
-        public struct Mark { public Vector2 At, Button; public float Radius; public Color Color; }
+        public struct Mark { public Vector2 At, Button; public float Radius; public Color Color; public bool Reached; }
 
-        static readonly Color Land = new Color(0.46f, 0.55f, 0.30f), Shore = new Color(0.90f, 0.82f, 0.60f), Shallow = new Color(0.45f, 0.72f, 0.76f, 0.35f);
-        public float Scale = 140f; // size of a degree
+        static readonly Color Dark = new Color(0.10f, 0.07f, 0.04f, 0.75f), Way = new Color(1f, 0.95f, 0.78f);
         public readonly List<Mark> Marks = new List<Mark>();
-        readonly List<List<Vector2>> coasts = new List<List<Vector2>>();
-        readonly List<List<int>> inside = new List<List<int>>();
-
-        public void SetCoasts(IslandDef def)
-        {
-            foreach (var c in def.coasts) { var l = IslandDef.Line(c); coasts.Add(l); inside.Add(IslandDef.Triangles(l)); }
-            SetVerticesDirty();
-        }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
-            foreach (var c in coasts) Loop(vh, c, 16f, Shallow);
-            for (int k = 0; k < coasts.Count; k++)
+            for (int pass = 0; pass < 2; pass++) // a dark edge first, so that it stands out on grass and sea
             {
-                int first = vh.currentVertCount;
-                foreach (var p in coasts[k]) vh.AddVert(p * Scale, Land, Vector2.zero);
-                var t = inside[k];
-                for (int i = 0; i < t.Count; i += 3) vh.AddTriangle(first + t[i], first + t[i + 1], first + t[i + 2]);
-            }
-            foreach (var c in coasts) Loop(vh, c, 2.5f, Shore);
-            foreach (var m in Marks)
-            {
-                if (m.Radius > 0)
+                float more = pass == 0 ? 3.5f : 0;
+                for (int k = 0; k + 1 < Marks.Count; k++)
                 {
-                    Disc(vh, m.At, m.Radius, new Color(m.Color.r, m.Color.g, m.Color.b, 0.28f));
-                    for (int i = 0; i < 36; i += 2) Stroke(vh, m.At + Spoke(i, 36) * m.Radius, m.At + Spoke(i + 1, 36) * m.Radius, 2f, m.Color); // dashed: not sure
+                    if (!Marks[k + 1].Reached) continue;
+                    Vector2 a = Marks[k].At, b = Marks[k + 1].At;
+                    int n = Mathf.Max(2, Mathf.RoundToInt((b - a).magnitude / 11f));
+                    for (int i = 1; i < n; i++) Disc(vh, Vector2.Lerp(a, b, i / (float)n), 2.6f + more * 0.5f, pass == 0 ? Dark : Way);
                 }
-                else Disc(vh, m.At, 6f, m.Color);
-                Stroke(vh, m.At, m.Button, 2f, m.Color);
+                foreach (var m in Marks)
+                {
+                    var c = pass == 0 ? Dark : m.Color;
+                    Stroke(vh, m.At, m.Button, 3f + more, c);
+                    if (m.Radius <= 0) { Disc(vh, m.At, 7f + more * 0.5f, c); continue; }
+                    if (pass == 1) Disc(vh, m.At, m.Radius, new Color(c.r, c.g, c.b, 0.22f));
+                    for (int i = 0; i < 36; i += 2) Stroke(vh, m.At + Spoke(i, 36) * m.Radius, m.At + Spoke(i + 1, 36) * m.Radius, 3f + more, c); // dashed: not sure
+                }
             }
         }
 
         static Vector2 Spoke(int i, int n) { float a = i * Mathf.PI * 2f / n; return new Vector2(Mathf.Cos(a), Mathf.Sin(a)); }
 
-        void Loop(VertexHelper vh, List<Vector2> p, float width, Color c)
-        {
-            for (int i = 0, j = p.Count - 1; i < p.Count; j = i++) Stroke(vh, p[j] * Scale, p[i] * Scale, width, c);
-        }
-
-        static void Disc(VertexHelper vh, Vector2 at, float r, Color c)
+        static void Disc(VertexHelper vh, Vector2 at, float r, Color c, int sides = 32)
         {
             int first = vh.currentVertCount;
             vh.AddVert(at, c, Vector2.zero);
-            for (int i = 0; i < 32; i++) vh.AddVert(at + Spoke(i, 32) * r, c, Vector2.zero);
-            for (int i = 0; i < 32; i++) vh.AddTriangle(first, first + 1 + i, first + 1 + (i + 1) % 32);
+            for (int i = 0; i < sides; i++) vh.AddVert(at + Spoke(i, sides) * r, c, Vector2.zero);
+            for (int i = 0; i < sides; i++) vh.AddTriangle(first, first + 1 + i, first + 1 + (i + 1) % sides);
         }
 
         /// <summary>A line with soft edges.</summary>

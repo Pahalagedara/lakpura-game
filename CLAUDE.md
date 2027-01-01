@@ -75,6 +75,7 @@ Keep game rules in plain C# classes, separate from MonoBehaviours, and all balan
 - `SelectionRing` and `MoveMarker` are white. Tint them per team.
 - Sounds ending in `_1`, `_2`, `_3` are variations. Pick one at random.
 - `Audio/Music` files are made to loop.
+- `Assets/Resources/Island/map.png` is the story map. Don't edit it by hand: change `IslandPainter.cs` or `island.json`, then run **Lakpura > Paint Story Map**. The coast is from Natural Earth (public domain).
 
 ## Models
 

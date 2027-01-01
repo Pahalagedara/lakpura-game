@@ -8,8 +8,11 @@ namespace Lakpura
     /// <summary>The story page: Sri Lanka with the chapters where they happened, and what is known about the chosen one.</summary>
     public class StoryMap
     {
-        const float MapX = -285, Side = 480;
-        static readonly Color Dark = new Color(0.20f, 0.16f, 0.13f, 1f), Sea = new Color(0.13f, 0.27f, 0.34f, 1f), Locked = new Color(0.42f, 0.40f, 0.38f, 1f);
+        public const float Width = 1180, Height = 660; // the painted map fills the page
+        const float Side = 470, Scale = 140f;          // size of a degree
+        static readonly Vector2 Middle = new Vector2(-262, 0);
+
+        static readonly Color Dark = new Color(0.20f, 0.16f, 0.13f, 1f), Locked = new Color(0.42f, 0.40f, 0.38f, 1f);
 
         public readonly Image Page;
         readonly IslandGraphic island;
@@ -25,21 +28,22 @@ namespace Lakpura
             var def = IslandDef.Get;
             places = Array.ConvertAll(Story.Chapters, id => Array.Find(def.chapters, p => p.id == id));
             Page = UiKit.Box(parent, "Story page", UiKit.Panel);
-            UiKit.Place(Page, 0.5f, 0.5f, 0, 0, 1180, 660);
+            UiKit.Place(Page, 0.5f, 0.5f, 0, 0, Width + 20, Height + 20);
 
-            var sea = UiKit.Box(Page.transform, "Sea", Sea, false);
-            UiKit.Place(sea, 0.5f, 0.5f, MapX, 0, 582, 632);
-            island = UiKit.Group(sea.transform, "Island").gameObject.AddComponent<IslandGraphic>();
+            var map = UiKit.Picture(Page.transform, Resources.Load<Texture2D>("Island/map")); // made by Lakpura > Paint Story Map
+            UiKit.Place(map, 0.5f, 0.5f, 0, 0, Width, Height);
+            island = UiKit.Group(map.transform, "Island").gameObject.AddComponent<IslandGraphic>();
             island.raycastTarget = false;
-            UiKit.Place(island, 0.5f, 0.5f, 20, 0, 560, 620);
-            island.SetCoasts(def);
+            UiKit.Place(island, 0.5f, 0.5f, 0, 0, Width, Height);
 
             foreach (var t in def.towns)
             {
-                var at = IslandDef.Flat(t.lon, t.lat) * island.Scale;
-                UiKit.Place(UiKit.Disc(island.transform, t.name, UiKit.Ink), 0.5f, 0.5f, at.x, at.y, 7, 7);
-                var name = UiKit.Label(island.transform, t.name, 15, t.left ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft, UiKit.Ink);
-                UiKit.Place(name, 0.5f, 0.5f, at.x + (t.left ? -69 : 69), at.y, 120, 20);
+                var at = OnMap(t.lon, t.lat);
+                UiKit.Place(UiKit.Disc(island.transform, t.name, UiKit.Ink), 0.5f, 0.5f, at.x, at.y, 9, 9);
+                float wide = t.name.Length * 9 + 16;
+                var tile = UiKit.Box(island.transform, t.name + " name", new Color(0.13f, 0.10f, 0.08f, 0.78f), false);
+                UiKit.Place(tile, 0.5f, 0.5f, at.x + (t.up > 0 ? 0 : (t.left ? -1 : 1) * (wide * 0.5f + 8)), at.y + t.up, wide, 24);
+                UiKit.Fill(UiKit.Label(tile.transform, t.name, 16, TextAnchor.MiddleCenter, UiKit.Ink, true));
             }
 
             pins = new Button[places.Length];
@@ -48,16 +52,21 @@ namespace Lakpura
             {
                 int k = i;
                 var at = PinAt(places[i]);
-                rims[i] = UiKit.Box(island.transform, "Chosen", UiKit.Ink, false);
-                UiKit.Place(rims[i], 0.5f, 0.5f, at.x, at.y, 74, 74);
-                pins[i] = UiKit.MakeButton(island.transform, (i + 1).ToString(), 30, UiKit.Button, () => Choose(k));
-                UiKit.Place(pins[i], 0.5f, 0.5f, at.x, at.y, 68, 68);
+                rims[i] = UiKit.Disc(island.transform, "Rim", UiKit.Ink);
+                UiKit.Place(rims[i], 0.5f, 0.5f, at.x, at.y, 76, 76);
+                pins[i] = UiKit.MakeButton(island.transform, (i + 1).ToString(), 32, UiKit.Button, () => Choose(k));
+                var face = (Image)pins[i].targetGraphic;
+                face.sprite = rims[i].sprite;
+                face.type = Image.Type.Simple;
+                UiKit.Place(pins[i], 0.5f, 0.5f, at.x, at.y, 66, 66);
             }
 
             UiKit.Place(UiKit.MakeButton(Page.transform, "Back", 20, Dark, back), 0, 1, 24, -24, 110, 68);
 
-            var side = UiKit.Group(Page.transform, "About");
-            UiKit.Place(side, 1, 0.5f, -28, 0, Side, 632);
+            var board = UiKit.Box(Page.transform, "About", new Color(0.13f, 0.10f, 0.08f, 0.93f));
+            UiKit.Place(board, 1, 0.5f, -24, 0, Side + 40, 632);
+            var side = UiKit.Group(board.transform, "Text");
+            UiKit.Place(side, 0.5f, 0.5f, 0, 0, Side, 600);
             float y = -4;
             title = Row(side, 34, UiKit.Accent, true, ref y, 48);
             var tagBox = UiKit.Box(side, "Tag", UiKit.Accent, false);
@@ -84,7 +93,10 @@ namespace Lakpura
             return t;
         }
 
-        Vector2 PinAt(IslandDef.Place p) { return IslandDef.Flat(p.lon, p.lat) * island.Scale + new Vector2(p.dx, p.dy); }
+        /// <summary>A place on the page, measured from its middle.</summary>
+        public static Vector2 OnMap(float lon, float lat) { return Middle + IslandDef.Flat(lon, lat) * Scale; }
+
+        static Vector2 PinAt(IslandDef.Place p) { return OnMap(p.lon, p.lat) + new Vector2(p.dx, p.dy); }
 
         static bool Open(int i) { return Application.isEditor || Story.Unlocked(i); } // all open in the editor, for testing
 
@@ -106,11 +118,11 @@ namespace Lakpura
                 var p = places[k];
                 var color = Story.Finished(k) ? UiKit.Good : Open(k) ? UiKit.Accent : Locked;
                 ((Image)pins[k].targetGraphic).color = Story.Finished(k) ? UiKit.Good : Open(k) ? UiKit.Button : Locked;
-                rims[k].enabled = k == i;
+                rims[k].color = k == i ? UiKit.Ink : new Color(0.16f, 0.11f, 0.07f, 1f);
                 island.Marks.Add(new IslandGraphic.Mark
                 {
-                    At = IslandDef.Flat(p.lon, p.lat) * island.Scale, Button = PinAt(p),
-                    Radius = p.km / IslandDef.KmPerDegree * island.Scale, Color = color
+                    At = OnMap(p.lon, p.lat), Button = PinAt(p), Reached = Open(k),
+                    Radius = p.km / IslandDef.KmPerDegree * Scale, Color = color
                 });
             }
             island.SetVerticesDirty();
