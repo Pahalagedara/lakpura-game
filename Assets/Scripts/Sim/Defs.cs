@@ -19,6 +19,15 @@ namespace Lakpura.Sim
             if (Gold > 0) s += Gold + "G ";
             return s.TrimEnd();
         }
+
+        public string ToWords()
+        {
+            string s = "";
+            if (Food > 0) s += ", " + Food + " food";
+            if (Wood > 0) s += ", " + Wood + " wood";
+            if (Gold > 0) s += ", " + Gold + " gold";
+            return s.Length == 0 ? "nothing" : s.Substring(2);
+        }
     }
 
     public class UnitDef
@@ -61,6 +70,7 @@ namespace Lakpura.Sim
         public const float Tick = 0.05f;       // simulation step: 20 per second
         public const int MaxPopulation = 60;   // keeps phones running smoothly
         public const int CarryCapacity = 10;
+        public const float TakeDownRefund = 0.7f; // part of the price that comes back
         public const float SightRange = 8f;
         public const float ChaseRange = 10f; // how far soldiers without orders follow an enemy before they go back
         // How far the clouds clear, in tiles. Units see at least as far as soldiers pick fights.

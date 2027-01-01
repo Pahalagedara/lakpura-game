@@ -260,6 +260,37 @@ namespace Lakpura.Sim
             return null;
         }
 
+        /// <summary>What the owner gets back for taking a building down.</summary>
+        public static Cost TakeDownValue(Building b)
+        {
+            var c = b.Def.Cost;
+            return new Cost(Part(c.Food), Part(c.Wood), Part(c.Gold));
+        }
+
+        static int Part(int amount) { return (int)Math.Round(amount * Defs.TakeDownRefund); }
+
+        /// <summary>Null if the owner may take this building down, or the reason why not.</summary>
+        public string WhyKeep(int owner, Building b)
+        {
+            if (b == null || b.Dead || b.Owner != owner || b.Def.Fixed) return "You can't take that down";
+            if (!CanBuildType(owner, b.Type)) return "You couldn't build it again here";
+            if (b.Advancing) return "Wait until the new age has begun";
+            if (b.Type == BuildingType.Palace && b.Done && !Buildings.Exists(o => o != b && !o.Dead && o.Owner == owner && o.Type == BuildingType.Palace && o.Done)) return "You need a palace";
+            return null;
+        }
+
+        /// <summary>Takes down one's own building for a part of its price. Returns null on success, or the reason it failed.</summary>
+        public string CmdTakeDown(int owner, Building b)
+        {
+            string why = WhyKeep(owner, b);
+            if (why != null) return why;
+            while (b.Queue.Count > 0) CmdCancelTrain(owner, b);
+            Players[owner].Refund(TakeDownValue(b));
+            b.Dead = true;
+            Emit(EventKind.BuildingDestroyed, b);
+            return null;
+        }
+
         public string CmdTrain(int owner, Building b, UnitType type)
         {
             if (b == null || b.Dead || b.Owner != owner || !b.Done) return "Building isn't ready";

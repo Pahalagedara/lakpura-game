@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Lakpura
 {
     /// <summary>Work is also the fight. A puppet that lacks a movement uses the nearest one.</summary>
-    public enum Clip { Stand, Walk, Run, Work, CarryFood, CarryWood, CarryGold }
+    public enum Clip { Stand, Walk, Run, Work, Dance, CarryFood, CarryWood, CarryGold }
 
     /// <summary>
     /// Makes arms, legs, tails and trunks move. A model's loose pieces are turned around the joints in Rigs.cs, and every
@@ -21,7 +21,7 @@ namespace Lakpura
         readonly Vector2[] uv;
         readonly int[] triangles;
         readonly Joint[] joints; // of each vertex
-        readonly Mesh[][] made = new Mesh[7][];
+        readonly Mesh[][] made = new Mesh[8][];
 
         /// <summary>Null for models that don't move their parts yet.</summary>
         public static Puppet Get(string model)
@@ -75,7 +75,7 @@ namespace Lakpura
         static Vector3Int Round(Vector3 p) { return Vector3Int.RoundToInt(p * 1000f); }
         static int Top(int[] group, int i) { while (group[i] != i) i = group[i]; return i; }
 
-        public static int Frames(Clip clip, Rig rig) { return clip == Clip.Stand ? rig.StandFrames : clip == Clip.Work ? 24 : 16; }
+        public static int Frames(Clip clip, Rig rig) { return clip == Clip.Stand ? rig.StandFrames : clip == Clip.Work || clip == Clip.Dance ? 24 : 16; }
 
         /// <summary>The mesh for a moment of a movement; at goes from 0 to 1 and round again.</summary>
         public Mesh At(Clip clip, float at)
@@ -161,9 +161,9 @@ namespace Lakpura
         }
 
         /// <summary>The elephant's trunk curls more towards its tip.</summary>
-        static void BendTrunk(Pose pose, ref Vector3 p, ref Vector3 n)
+        void BendTrunk(Pose pose, ref Vector3 p, ref Vector3 n)
         {
-            const float top = 1f, front = 0.97f, whole = 0.9f;
+            float top = Rig.TrunkTop, front = Rig.TrunkFront, whole = Rig.TrunkLength;
             float length = Mathf.Max(0, top - p.y), x = 0, y = top, z = front;
             for (int i = 0; i < Links; i++)
             {

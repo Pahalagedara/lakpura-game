@@ -316,6 +316,7 @@ namespace Lakpura
             DrawBox();
             sceneUi.Update(dt);
             if (!root.InGame) return;
+            if (sureOf != 0 && Time.unscaledTime >= sureUntil) { sureOf = 0; Refresh(); }
             Story.Update();
             infoGroup.alpha = actionsGroup.alpha = Story.Talking ? 0 : 1; // the dialogue box sits on top of them
             minimap.Tick(dt);
@@ -435,6 +436,9 @@ namespace Lakpura
             else UiKit.Fill(a.Name, 4);
         }
 
+        int sureOf; // the building that one more tap takes down
+        float sureUntil;
+
         void LayoutActions()
         {
             used = 0;
@@ -446,17 +450,29 @@ namespace Lakpura
                 Add("Build", null, "", UiKit.Good, null, root.ConfirmPlacing);
                 Add("Cancel", null, "", UiKit.Bad, null, root.CancelPlacing);
             }
-            else if (b != null && b.Owner == 0 && b.Done)
+            else if (b != null && b.Owner == 0)
             {
-                foreach (var type in root.Sim.Trains(b))
+                if (b.Done) foreach (var type in root.Sim.Trains(b))
                 {
                     var t = type; var d = Defs.Of(t);
                     Add(d.Name, Catalog.UnitIcon(t), d.Cost.ToString(), UiKit.Button, () => p.Age >= d.Age && p.CanAfford(d.Cost) && p.PopUsed < p.PopCap, () => root.Train(t));
                 }
-                if (b.Type == BuildingType.Palace && p.Age == 0)
+                if (b.Done && b.Type == BuildingType.Palace && p.Age == 0)
                     Add("Advance", Catalog.BuildingIcon(BuildingType.ElephantStable), Defs.AdvanceCost.ToString(), UiKit.Accent,
                         () => p.CanAfford(Defs.AdvanceCost) && root.Sim.HasFinished(0, BuildingType.Barracks), root.Advance);
-                if (b.Def.Trains.Length > 0) Add("Cancel\nlast", null, "", UiKit.Bad, () => b.Queue.Count > 0, root.CancelTrain);
+                if (b.Done && b.Def.Trains.Length > 0) Add("Cancel\nlast", null, "", UiKit.Bad, () => b.Queue.Count > 0, root.CancelTrain);
+                if (root.Sim.WhyKeep(0, b) == null)
+                {
+                    bool sure = sureOf == b.Id && Time.unscaledTime < sureUntil;
+                    Add(sure ? "Tap\nagain" : "Take\ndown", null, "+" + Simulation.TakeDownValue(b), sure ? UiKit.Accent : UiKit.Bad, null, () =>
+                    {
+                        if (sureOf == b.Id && Time.unscaledTime < sureUntil) { sureOf = 0; root.TakeDown(); return; }
+                        sureOf = b.Id; // a second tap soon after does it
+                        sureUntil = Time.unscaledTime + 3f;
+                        Toast("Take down " + b.FullName + "? You get back " + Simulation.TakeDownValue(b).ToWords());
+                        Refresh();
+                    });
+                }
             }
             else if (root.HasVillagers && !root.HasSoldiers)
             {

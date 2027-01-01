@@ -577,6 +577,15 @@ namespace Lakpura
 
         public void Train(UnitType type) { Report(Sim.CmdTrain(0, SelectedBuildingEntity, type)); }
         public void Advance() { Report(Sim.CmdAdvance(0, SelectedBuildingEntity)); }
+        public void TakeDown()
+        {
+            var b = SelectedBuildingEntity;
+            string error = Sim.CmdTakeDown(0, b);
+            Report(error);
+            if (error != null) return;
+            hud.Toast(b.FullName + " taken down. You get back " + Simulation.TakeDownValue(b).ToWords());
+            ClearSelection();
+        }
         public void CancelTrain() { Sim.CmdCancelTrain(0, SelectedBuildingEntity); hud.Refresh(); }
 
         public void UseAbility(Unit hero) { Report(Sim.CmdAbility(0, hero)); }

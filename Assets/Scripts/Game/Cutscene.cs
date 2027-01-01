@@ -173,7 +173,7 @@ namespace Lakpura
                     Rock(t, Mathf.Max(moving, 0.35f), out rise, out roll, out lean);
                     p.y += rise;
                 }
-                else if (a.ring != 0)
+                else if (a.ring != 0 && puppets[i] == null)
                 {
                     float beat = t * 8f + i * 0.9f;
                     p.y += Mathf.Abs(Mathf.Sin(beat)) * 0.15f;
@@ -190,7 +190,10 @@ namespace Lakpura
                 if (puppets[i] != null)
                 {
                     bool steps = moving > 0 && !a.floats;
-                    shapes[i].sharedMesh = puppets[i].At(steps ? Clip.Walk : Clip.Stand, t / (steps ? 0.42f : puppets[i].Rig.StandSeconds) + i * 0.37f);
+                    var rig = puppets[i].Rig;
+                    // Dancers keep the beat, each a little behind the one in front
+                    shapes[i].sharedMesh = a.ring != 0 ? puppets[i].At(Clip.Dance, t / 1.5f + i * 0.14f)
+                        : puppets[i].At(steps ? Clip.Walk : Clip.Stand, t / (steps ? 0.44f * rig.Walk : rig.StandSeconds) + i * 0.37f);
                 }
                 bodies[i].SetPositionAndRotation(p, Quaternion.Euler(lean, yaw, roll));
                 if (lights[i] != null) lights[i].intensity = 2.6f * (1f + 0.12f * Mathf.Sin(t * 9f + i) + 0.08f * Mathf.Sin(t * 23f + i));

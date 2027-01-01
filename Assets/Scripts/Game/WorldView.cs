@@ -308,7 +308,7 @@ namespace Lakpura
                 var rig = v.Puppet.Rig;
                 var clip = !u.Moving ? u.Working ? Clip.Work : Clip.Stand
                     : loaded ? u.CarryKind == ResKind.Food ? Clip.CarryFood : u.CarryKind == ResKind.Wood ? Clip.CarryWood : Clip.CarryGold
-                    : u.Def.Animal && !u.Wandering ? Clip.Run : Clip.Walk;
+                    : (u.Def.Animal && !u.Wandering) || rig.Gallops ? Clip.Run : Clip.Walk;
                 // A soldier's or animal's blow lands when it hurts, a villager's stroke when the working sound is heard
                 if (clip == Clip.Work) turn = rig.Strike + (u.IsMilitary || u.Def.Animal ? 1f - Mathf.Clamp01(u.Cooldown / u.Def.Cooldown) : turn - 0.25f);
                 else if (clip == Clip.Stand) turn = Time.time / rig.StandSeconds + u.Id * 0.37f;
@@ -355,7 +355,7 @@ namespace Lakpura
         /// <summary>How fast the legs have to go for the feet to keep up with the ground.</summary>
         static float StepRate(Unit u, Rig rig)
         {
-            return Mathf.PI * 2f * u.Def.Speed * (u.Wandering ? Defs.AnimalCalmSpeed / rig.Walk : 1f / (u.Def.Animal ? rig.Run : rig.Walk));
+            return Mathf.PI * 2f * u.Def.Speed * (u.Wandering ? Defs.AnimalCalmSpeed / rig.Walk : 1f / (u.Def.Animal || rig.Gallops ? rig.Run : rig.Walk));
         }
 
         /// <summary>Counts the strokes of the working animation.</summary>

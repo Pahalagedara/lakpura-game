@@ -5,7 +5,7 @@ using static Lakpura.Joint;
 
 namespace Lakpura
 {
-    public enum Joint { None, Body, Head, ArmTool, ArmFree, Tool, String, LegA, LegB, FrontL, FrontR, BackL, BackR, Tail, JawUp, JawLow, Trunk, EarL, EarR, Count }
+    public enum Joint { None, Body, Head, ArmTool, ArmFree, Tool, String, LegA, LegB, FrontL, FrontR, BackL, BackR, Tail, JawUp, JawLow, Trunk, EarL, EarR, Cape, Skirt, Rider, RiderHead, Count }
     public enum Extras { None, Load, Bow }
 
     /// <summary>Degrees. Swing above 0 takes an arm or leg forward, and a head or body up and back.</summary>
@@ -36,6 +36,10 @@ namespace Lakpura
         public float Strike = Rigs.Blow;
         /// <summary>Tiles covered by one round of steps.</summary>
         public float Walk = 0.96f, Run = 0.96f;
+        /// <summary>Runs whenever it moves in a battle.</summary>
+        public bool Gallops;
+        /// <summary>Where an elephant's trunk starts, and how long it is.</summary>
+        public float TrunkTop = 1f, TrunkFront = 0.97f, TrunkLength = 0.9f;
         public float StandSeconds = 2.5f;
         public int StandFrames = 24;
 
@@ -65,6 +69,11 @@ namespace Lakpura
                 case "Spearman": return Spearman();
                 case "Swordsman": return Swordsman();
                 case "Archer": return Archer();
+                case "YakkhaWarrior": return YakkhaWarrior();
+                case "Hero_Vijaya": return Vijaya();
+                case "Hero_Kuveni": return Kuveni();
+                case "Horseman": return Horseman();
+                case "WarElephant": return WarElephant();
                 case "Deer": return Deer();
                 case "Boar": return Boar();
                 case "Leopard": return Leopard();
@@ -225,6 +234,176 @@ namespace Lakpura
             return r;
         }
 
+        static Rig YakkhaWarrior()
+        {
+            var r = Person(18, new[] { 7 }, new[] { 3, 5, 8 }, new[] { 2, 6, 9 }, new[] { 10, 11, 12, 13, 14, 15, 16, 17 }).Add(Tool, ArmTool, -0.25f, 0.50f, 0.18f, 4);
+            r.Walk = 1f; r.StandSeconds = 4; r.StandFrames = 32;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                var p = new Pose();
+                if (clip == Clip.Stand)
+                {
+                    p[LegA] = new Turn(9); p[LegB] = new Turn(-9);
+                    p[Body] = new Turn(-5 - 1.5f * s, 0, 0.004f * s); p[Head] = new Turn(4 + 2 * s, 22 * s);
+                    p[ArmTool] = new Turn(6 + 4 * s); p[Tool] = new Turn(5 * S(2 * t)); p[ArmFree] = new Turn(4 * s);
+                }
+                else if (clip == Clip.Dance)
+                {
+                    float q = S(2 * t);
+                    p[LegA] = new Turn(46 * Mathf.Max(0, q)); p[LegB] = new Turn(46 * Mathf.Max(0, -q));
+                    p[Body] = new Turn(-10 * C(t), 24 * s, 0.10f * Mathf.Abs(q)); p[Head] = new Turn(12 * C(t), -18 * s);
+                    p[ArmTool] = new Turn(95 + 30 * q); p[Tool] = new Turn(-20 * C(2 * t)); p[ArmFree] = new Turn(60 - 35 * q);
+                }
+                else if (clip == Clip.Work)
+                {
+                    float b = Lift(t), h = Hit(t), jump = t > 0.4f && t < Blow ? 0.05f * Mathf.Sin(Mathf.PI * Ease((t - 0.4f) / 0.2f)) : 0;
+                    p[LegA] = new Turn(24 + 10 * h); p[LegB] = new Turn(-24 - 8 * h);
+                    p[Body] = new Turn(8 * b - 24 * h, -26 * b + 30 * h, jump, -0.03f * b + 0.10f * h); p[Head] = new Turn(10 * h, 24 * b - 26 * h);
+                    p[ArmTool] = new Turn(125 * b + 18 * h); p[Tool] = new Turn(30 * b - 70 * h); p[ArmFree] = new Turn(-20 * b + 24 * h);
+                }
+                else
+                {
+                    p = Steps(t, 48, 12, 0.045f, -9); // low and springy
+                    p[Head] = new Turn(9, 7 * s); p[ArmTool] = new Turn(16 * s); p[ArmFree] = new Turn(-14 * s);
+                }
+                return p;
+            };
+            return r;
+        }
+
+        static Rig Vijaya()
+        {
+            var r = Person(14, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8 }, new[] { 11, 12, 13 }).Add(Tool, ArmTool, -0.25f, 0.49f, 0.20f, 7, 9).Add(Cape, Body, 0, 0.67f, -0.12f, 2);
+            r.StandSeconds = 3.5f; r.StandFrames = 32;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                var p = new Pose();
+                if (clip == Clip.Stand)
+                {
+                    p[Body] = new Turn(1.5f - 1.2f * s, 0, 0.004f * s); p[Head] = new Turn(2 * s, 12 * s);
+                    p[ArmTool] = new Turn(2 * s); p[ArmFree] = new Turn(-4 + 3 * s); p[Cape] = new Turn(-4 - 3 * S(t - 0.15f));
+                }
+                else if (clip == Clip.Work)
+                {
+                    float b = Lift(t), h = Hit(t);
+                    p[LegA] = new Turn(20 + 10 * h); p[LegB] = new Turn(-20 - 8 * h);
+                    p[Body] = new Turn(5 * b - 15 * h, -22 * b + 30 * h, 0, 0.09f * h); p[Head] = new Turn(7 * h, 18 * b - 26 * h);
+                    p[ArmTool] = new Turn(95 * b + 28 * h, -20 * b + 24 * h); p[Tool] = new Turn(35 * b - 58 * h); p[ArmFree] = new Turn(24 * b - 34 * h);
+                    p[Cape] = new Turn(-8 - 10 * b - 30 * h, -8 * b + 10 * h);
+                }
+                else
+                {
+                    p = Steps(t, 42, 3, 0.028f, -5);
+                    p[Head] = new Turn(3); p[ArmTool] = new Turn(10 * s); p[ArmFree] = new Turn(-26 * s); p[Cape] = new Turn(-20 - 6 * S(2 * t), 4 * s);
+                }
+                return p;
+            };
+            return r;
+        }
+
+        /// <summary>Her feet are hidden, so the skirt swings instead. The cape is her hair.</summary>
+        static Rig Kuveni()
+        {
+            var r = new Rig(12).Add(Body, None, 0, 0.44f, 0, 4, 5).Add(Skirt, None, 0, 0.44f, 0, 0).Add(Head, Body, 0, 0.69f, 0, 7, 8, 9, 10).Add(Cape, Head, 0, 0.84f, -0.11f, 2)
+                .Add(ArmTool, Body, -0.16f, 0.65f, 0, 6).Add(Tool, ArmTool, -0.23f, 0.57f, 0.19f, 1, 11).Add(ArmFree, Body, 0.17f, 0.65f, 0, 3);
+            r.Walk = 1.2f; r.StandSeconds = 3.5f; r.StandFrames = 32;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                var p = new Pose();
+                if (clip == Clip.Stand)
+                {
+                    p[Skirt] = new Turn(0, roll: 0.8f * s); p[Body] = new Turn(-1.2f * s, 0, 0.004f * s, 0, -1.5f * s); p[Head] = new Turn(2 * s, 14 * s);
+                    p[ArmTool] = new Turn(2 * s); p[Tool] = new Turn(-2 * s); p[ArmFree] = new Turn(4 * s); p[Cape] = new Turn(-2 - 3 * S(t - 0.15f), -5 * s);
+                }
+                else if (clip == Clip.Work)
+                {
+                    float b = Lift(t), h = Hit(t);
+                    p[Skirt] = new Turn(3 * b - 7 * h, -10 * b + 12 * h); p[Body] = new Turn(5 * b - 13 * h, -14 * b + 18 * h, 0, 0.07f * h); p[Head] = new Turn(6 * h, 12 * b - 16 * h);
+                    p[ArmTool] = new Turn(70 * b + 34 * h); p[Tool] = new Turn(-52 * b - 74 * h); p[ArmFree] = new Turn(-25 * b + 50 * h); p[Cape] = new Turn(-6 - 22 * h, 14 * b - 16 * h);
+                }
+                else
+                {
+                    p[Skirt] = new Turn(-4, 13 * s, 0, 0, 4 * s); p[Body] = new Turn(-4, -6 * s, 0.018f * Mathf.Abs(C(t)), 0, -2 * s); p[Head] = new Turn(3);
+                    p[ArmTool] = new Turn(7 * s); p[Tool] = new Turn(-5 - 7 * s); p[ArmFree] = new Turn(-24 * s); p[Cape] = new Turn(-12 - 5 * S(2 * t), 5 * s);
+                }
+                return p;
+            };
+            return r;
+        }
+
+        // ---------------------------------------------------------------- Riders
+
+        static Rig Horseman()
+        {
+            var r = Legs(new Rig(21), 0.13f, 0.47f, -0.34f, 0.32f, new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 })
+                .Add(Body, None, 0, 0.47f, 0, 5, 8).Add(Head, Body, 0, 0.80f, 0.38f, 9, 12, 13, 16, 17).Add(Tail, Body, 0, 0.76f, -0.44f, 4)
+                .Add(Rider, Body, 0, 0.90f, 0, 6, 7, 10, 14).Add(RiderHead, Rider, 0, 1.23f, 0, 19, 20)
+                .Add(ArmTool, Rider, -0.20f, 1.19f, 0, 15).Add(Tool, ArmTool, -0.27f, 1.03f, 0.16f, 11, 18);
+            r.Gallops = true;
+            r.Walk = 0.9f; r.Run = 1.7f; r.StandSeconds = 5; r.StandFrames = 64;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                Pose p;
+                if (clip == Clip.Run)
+                {
+                    p = Gallop(t, 50);
+                    var body = p[Body]; body.Swing = 6 * S(t + 0.25f); p[Body] = body;
+                    p[Head] = new Turn(-10 - 9 * S(t + 0.25f)); p[Tail] = new Turn(-48 - 8 * s, 6 * s);
+                    p[Rider] = new Turn(-12 - 7 * S(t + 0.25f), 0, 0.03f * Mathf.Max(0, S(t + 0.1f))); p[RiderHead] = new Turn(9); p[Tool] = new Turn(-4 + 4 * s);
+                    return p;
+                }
+                if (clip == Clip.Walk)
+                {
+                    p = Trot(t, 28);
+                    p[Head] = new Turn(-3 + 4 * S(2 * t)); p[Tail] = new Turn(0, 8 * s); p[Rider] = new Turn(-2 + 2 * S(2 * t)); p[Tool] = new Turn(3 * S(2 * t));
+                    return p;
+                }
+                p = new Pose();
+                if (clip != Clip.Work)
+                {
+                    float n = Ease((t - 0.55f) / 0.1f) * (1 - Ease((t - 0.85f) / 0.1f)); // now and then it scratches the ground
+                    p[Head] = new Turn(-4 + 4 * s - 16 * n, 10 * s); p[Tail] = new Turn(0, 22 * S(3 * t)); p[FrontR] = new Turn(18 * n * (0.5f + 0.5f * S(6 * t)));
+                    p[Body] = new Turn(0, 0, 0.003f * s); p[Rider] = new Turn(-1.2f * s); p[RiderHead] = new Turn(0, 14 * s);
+                    return p;
+                }
+                float b = Lift(t), h = Hit(t); // the horse rises, and the spear comes down with it
+                p[Body] = new Turn(12 * b - 3 * h, 0, 0.02f * b, -0.07f * b + 0.14f * h); p[Head] = new Turn(12 * b - 12 * h); p[Tail] = new Turn(-20 * (b + h));
+                p[FrontL] = new Turn(40 * b + 14 * h, ride: true); p[FrontR] = new Turn(56 * b + 8 * h, ride: true); p[BackL] = new Turn(-6 * b - 16 * h); p[BackR] = new Turn(-4 * b - 20 * h);
+                p[Rider] = new Turn(-8 * b - 12 * h, 12 * b - 14 * h); p[RiderHead] = new Turn(0, -12 * b + 14 * h);
+                p[ArmTool] = new Turn(-20 * b + 30 * h, 0, 0, -0.05f * b + 0.14f * h); p[Tool] = new Turn(8 * b - 46 * h + 4, -12 * b + 14 * h);
+                return p;
+            };
+            return r;
+        }
+
+        static Rig WarElephant()
+        {
+            var r = Legs(new Rig(21), 0.22f, 0.56f, -0.32f, 0.30f, new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 })
+                .Add(Body, None, 0, 0.56f, 0, 5, 7, 13, 16, 17, 18).Add(Head, Body, 0, 1.06f, 0.50f, 8, 9, 10)
+                .Add(Trunk, Head, 0, 1f, 0.90f, 4, 6).Add(EarL, Head, -0.20f, 1.1f, 0.56f, 11).Add(EarR, Head, 0.20f, 1.1f, 0.56f, 12)
+                .Add(Rider, Body, 0, 1.31f, 0, 15).Add(RiderHead, Rider, 0, 1.60f, 0, 19, 20).Add(Tool, Rider, -0.18f, 1.48f, 0.10f, 14);
+            r.TrunkTop = 1.03f; r.TrunkFront = 0.92f; r.TrunkLength = 0.8f;
+            r.Walk = 1.1f; r.StandSeconds = 5; r.StandFrames = 48;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                var p = ElephantPose(clip == Clip.Run ? Clip.Walk : clip, t);
+                if (clip == Clip.Work)
+                {
+                    float b = Lift(t), h = Hit(t);
+                    p[Rider] = new Turn(-4 * b - 12 * h); p[RiderHead] = new Turn(4 * h); p[Tool] = new Turn(12 * b - 58 * h, 0, 0, -0.05f * b + 0.16f * h);
+                }
+                else if (clip == Clip.Stand) { p[Rider] = new Turn(-1.5f * s, roll: -1.2f * s); p[RiderHead] = new Turn(0, 20 * s); }
+                else { p[Rider] = new Turn(3 * S(2 * t), roll: -3 * s); p[RiderHead] = new Turn(0, roll: 2 * s); p[Tool] = new Turn(4 * S(2 * t)); }
+                return p;
+            };
+            return r;
+        }
+
         // ---------------------------------------------------------------- Animals
 
         static Rig Legs(Rig r, float x, float y, float back, float front, int[] bl, int[] fl, int[] br, int[] fr)
@@ -346,36 +525,38 @@ namespace Lakpura
                 .Add(Body, None, 0, 0.64f, 0, 10).Add(Head, Body, 0, 1.10f, 0.52f, 11, 12, 13, 16, 17, 18).Add(Tail, Body, 0, 1f, -0.72f, 9)
                 .Add(Trunk, Head, 0, 1f, 0.97f, 8).Add(EarL, Head, -0.24f, 1.1f, 0.46f, 14).Add(EarR, Head, 0.24f, 1.1f, 0.46f, 15);
             r.Walk = 1.04f; r.Run = 1.5f; r.StandSeconds = 5; r.StandFrames = 48;
-            r.Pose = (clip, t) =>
-            {
-                var p = new Pose();
-                float s = S(t), ears;
-                if (clip == Clip.Work)
-                {
-                    float b = Lift(t), h = Hit(t); // the head goes down, and the trunk swings up
-                    p[Body] = new Turn(5 * b - 4 * h, 0, 0, -0.08f * b + 0.22f * h); p[Head] = new Turn(-20 * b + 20 * h); p[Tail] = new Turn(-35 * h);
-                    p[FrontL] = new Turn(-8 * b + 24 * h); p[FrontR] = new Turn(-8 * b + 14 * h); p[BackL] = new Turn(6 * b - 22 * h); p[BackR] = new Turn(6 * b - 26 * h);
-                    p.TrunkCurl = -30 * b + 125 * h;
-                    ears = 45 * (b + h);
-                }
-                else if (clip == Clip.Stand)
-                {
-                    p[Body] = new Turn(0, roll: 1.2f * s); p[Head] = new Turn(-2 * s, 6 * s); p[Tail] = new Turn(0, 24 * S(3 * t));
-                    p.TrunkCurl = 18 + 14 * s; p.TrunkSide = 16 * S(2 * t);
-                    ears = 38 * (0.5f + 0.5f * S(3 * t));
-                }
-                else
-                {
-                    float k = clip == Clip.Run ? 1.5f : 1, a = 24 * k * s, b = 24 * k * C(t); // one foot after another
-                    p[FrontL] = new Turn(a); p[BackR] = new Turn(b); p[FrontR] = new Turn(-a); p[BackL] = new Turn(-b);
-                    p[Body] = new Turn(0, 0, 0.015f * k * Mathf.Abs(C(2 * t)), 0, 1.5f * s); p[Head] = new Turn(-3 * k * S(2 * t)); p[Tail] = new Turn(0, 14 * s);
-                    p.TrunkCurl = clip == Clip.Run ? 70 : 14 * s;
-                    ears = 18 * k * (0.5f + 0.5f * s);
-                }
-                p[EarL] = new Turn(0, -ears); p[EarR] = new Turn(0, ears);
-                return p;
-            };
+            r.Pose = ElephantPose;
             return r;
+        }
+
+        static Pose ElephantPose(Clip clip, float t)
+        {
+            var p = new Pose();
+            float s = S(t), ears;
+            if (clip == Clip.Work)
+            {
+                float b = Lift(t), h = Hit(t); // the head goes down, and the trunk swings up
+                p[Body] = new Turn(5 * b - 4 * h, 0, 0, -0.08f * b + 0.22f * h); p[Head] = new Turn(-20 * b + 20 * h); p[Tail] = new Turn(-35 * h);
+                p[FrontL] = new Turn(-8 * b + 24 * h); p[FrontR] = new Turn(-8 * b + 14 * h); p[BackL] = new Turn(6 * b - 22 * h); p[BackR] = new Turn(6 * b - 26 * h);
+                p.TrunkCurl = -30 * b + 125 * h;
+                ears = 45 * (b + h);
+            }
+            else if (clip == Clip.Stand)
+            {
+                p[Body] = new Turn(0, roll: 1.2f * s); p[Head] = new Turn(-2 * s, 6 * s); p[Tail] = new Turn(0, 24 * S(3 * t));
+                p.TrunkCurl = 18 + 14 * s; p.TrunkSide = 16 * S(2 * t);
+                ears = 38 * (0.5f + 0.5f * S(3 * t));
+            }
+            else
+            {
+                float k = clip == Clip.Run ? 1.5f : 1, a = 24 * k * s, b = 24 * k * C(t); // one foot after another
+                p[FrontL] = new Turn(a); p[BackR] = new Turn(b); p[FrontR] = new Turn(-a); p[BackL] = new Turn(-b);
+                p[Body] = new Turn(0, 0, 0.015f * k * Mathf.Abs(C(2 * t)), 0, 1.5f * s); p[Head] = new Turn(-3 * k * S(2 * t)); p[Tail] = new Turn(0, 14 * s);
+                p.TrunkCurl = clip == Clip.Run ? 70 : 14 * s;
+                ears = 18 * k * (0.5f + 0.5f * s);
+            }
+            p[EarL] = new Turn(0, -ears); p[EarR] = new Turn(0, ears);
+            return p;
         }
     }
 }
