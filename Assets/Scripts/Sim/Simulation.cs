@@ -10,8 +10,8 @@ namespace Lakpura.Sim
     public partial class Simulation
     {
         public readonly GameMap Map;
-        public readonly Player[] Players = { new Player { Index = 0 }, new Player { Index = 1 }, new Player { Index = Neutral } };
-        public const int Neutral = 2;
+        public readonly Player[] Players = { new Player { Index = 0 }, new Player { Index = 1 }, new Player { Index = Neutral }, new Player { Index = Wild } };
+        public const int Neutral = 2, Wild = 3;
         public readonly List<Unit> Units = new List<Unit>();
         public readonly List<Building> Buildings = new List<Building>();
         public readonly List<ResourceNode> Nodes = new List<ResourceNode>();
@@ -56,8 +56,8 @@ namespace Lakpura.Sim
             }
         }
 
-        /// <summary>Neutral people fight nobody and nobody fights them.</summary>
-        public static bool Hostile(int a, int b) { return a >= 0 && b >= 0 && a != b && a != Neutral && b != Neutral; }
+        /// <summary>Who fights on sight. Neutral people fight nobody, and animals are left alone until someone goes after them.</summary>
+        public static bool Hostile(int a, int b) { return a >= 0 && b >= 0 && a != b && a != Neutral && b != Neutral && a != Wild && b != Wild; }
 
         public bool CanBuildType(int owner, BuildingType t) { return !Defs.Of(t).Fixed && (owner != 0 || Allowed == null || Allowed.Contains(t)); }
 
@@ -112,6 +112,7 @@ namespace Lakpura.Sim
             var d = Defs.Of(type);
             var u = new Unit { Id = nextId++, Owner = owner, Type = type, X = x, Z = z, Hp = d.Hp, MaxHp = d.Hp };
             u.AcquireTimer = (u.Id % 10) * 0.05f; // spread the searches over several ticks
+            if (d.Animal) { u.PostX = x; u.PostZ = z; } // its home
             Units.Add(u);
             byId[u.Id] = u;
             return u;
@@ -207,7 +208,10 @@ namespace Lakpura.Sim
                 if (u.Dead || u.Owner != owner) continue;
                 var b = target as Building;
                 var n = target as ResourceNode;
-                if (Hostile(owner, target.Owner)) SetOrder(u, Order.Attack, target.Id);
+                var animal = IsAnimal(target) ? (Unit)target : null;
+                u.Prey = animal != null ? animal.Type : n != null ? n.Carcass : 0;
+                if (animal != null && !u.IsMilitary) { SetOrder(u, Order.Hunt, animal.Id); u.GatherKind = ResKind.Food; }
+                else if (animal != null || Hostile(owner, target.Owner)) SetOrder(u, Order.Attack, target.Id);
                 else if (n != null && !u.IsMilitary) { SetOrder(u, Order.Gather, n.Id); u.GatherKind = n.Kind; }
                 else if (b != null && b.Owner == owner && !u.IsMilitary)
                 {
@@ -243,7 +247,7 @@ namespace Lakpura.Sim
             p.Pay(d.Cost);
             var b = SpawnBuilding(owner, type, tx, ty, false);
             foreach (var u in builders)
-                if (!u.Dead && u.Owner == owner && !u.IsMilitary) SetOrder(u, Order.Build, b.Id);
+                if (!u.Dead && u.Owner == owner && !u.IsMilitary) { SetOrder(u, Order.Build, b.Id); u.Prey = 0; }
             return null;
         }
 
@@ -487,13 +491,14 @@ namespace Lakpura.Sim
             if (target.Dead) return;
             target.Hp -= amount;
             Emit(EventKind.Hit, target, ranged);
-            if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target); }
+            if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target, false, IsAnimal(source) ? ((Unit)source).Type : 0); }
 
             var u = target as Unit;
             if (target.Hp <= 0)
             {
                 target.Dead = true;
-                if (u != null)
+                if (u != null && u.Def.Animal) AnimalDied(u);
+                else if (u != null)
                 {
                     Players[attackerOwner].Kills++;
                     Players[u.Owner].Losses++;
@@ -503,6 +508,7 @@ namespace Lakpura.Sim
                 }
                 else Emit(EventKind.BuildingDestroyed, target);
             }
+            else if (u != null && u.Def.Animal) Provoke(u, source);
             else if (u != null && u.IsMilitary && u.Order == Order.Idle && source != null && !source.Dead)
                 Guard(u, source);
         }
@@ -540,10 +546,10 @@ namespace Lakpura.Sim
             return best;
         }
 
-        internal void Emit(EventKind kind, Entity e, bool ranged = false)
+        internal void Emit(EventKind kind, Entity e, bool ranged = false, UnitType by = 0)
         {
             if (Events.Count < 500)
-                Events.Add(new SimEvent { Kind = kind, Owner = e.Owner, EntityId = e.Id, X = e.X, Z = e.Z, Type = e is Unit ? ((Unit)e).Type : 0, Ranged = ranged });
+                Events.Add(new SimEvent { Kind = kind, Owner = e.Owner, EntityId = e.Id, X = e.X, Z = e.Z, Type = e is Unit ? ((Unit)e).Type : 0, Ranged = ranged, By = by });
         }
     }
 }

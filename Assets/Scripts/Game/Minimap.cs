@@ -55,7 +55,7 @@ namespace Lakpura
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) 
                 if (!root.Sim.Seen(x, y)) pixels[y * n + x] = cloud;
                 else if (!root.Sim.InSight(x, y)) { var c = pixels[y * n + x]; pixels[y * n + x] = new Color32((byte)(c.r * 2 / 3), (byte)(c.g * 2 / 3), (byte)(c.b * 2 / 3), 255); }
-            foreach (var u in root.Sim.Units) if (root.Sim.InSight(u)) Dot((int)u.X, (int)u.Z, u.Owner == 0 ? new Color32(190, 225, 255, 255) : u.Owner == Simulation.Neutral ? new Color32(255, 214, 130, 255) : new Color32(255, 120, 100, 255));
+            foreach (var u in root.Sim.Units) if (root.Sim.InSight(u)) Dot((int)u.X, (int)u.Z, u.Owner == 0 ? new Color32(190, 225, 255, 255) : u.Owner == Simulation.Neutral ? new Color32(255, 214, 130, 255) : u.Owner == Simulation.Wild ? new Color32(206, 150, 92, 255) : new Color32(255, 120, 100, 255));
 
             if (root.Sim.Mission != null)
             {

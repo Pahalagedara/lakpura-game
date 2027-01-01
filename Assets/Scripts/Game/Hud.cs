@@ -343,7 +343,7 @@ namespace Lakpura
                 string s = "Health " + Mathf.CeilToInt(u.Hp) + "/" + (int)u.MaxHp + "   Attack " + u.Def.Damage;
                 if (u.Carrying) s += "\nCarrying " + (int)u.CarryAmount + " " + u.CarryKind.ToString().ToLower();
                 else if (u.IsMilitary) s += "\n" + (u.Def.Ability != null ? u.Def.Ability + ": " + u.Def.AbilityHelp : u.Def.Hint);
-                else s += "\n" + (u.Order == Order.Idle ? "Idle" : u.Order == Order.Build ? "Building" : u.Order == Order.Gather ? "Gathering" : "Walking");
+                else s += "\n" + (u.Order == Order.Idle ? "Idle" : u.Order == Order.Build ? "Building" : u.Order == Order.Hunt ? "Hunting" : u.Order == Order.Gather ? "Gathering" : "Walking");
                 Set(details, s);
             }
             else

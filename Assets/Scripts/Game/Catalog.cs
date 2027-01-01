@@ -77,6 +77,8 @@ namespace Lakpura
                 case UnitType.Kuveni: return "Hero_Kuveni";
                 case UnitType.Pandukabhaya: return "Swordsman_Blue"; // until Hero_Pandukabhaya is made
                 case UnitType.YakkhaWarrior: return "YakkhaWarrior";
+                case UnitType.Deer:
+                case UnitType.Boar: return t.ToString();
                 default: return t + Team(owner);
             }
         }

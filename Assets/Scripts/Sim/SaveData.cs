@@ -11,11 +11,11 @@ namespace Lakpura.Sim
 
         [Serializable] public class Pair { public string key; public int value; }
         [Serializable] public class PlayerData { public float[] stock, gathered; public int age, kills, losses; public float total; }
-        [Serializable] public class NodeData { public int id, kind, x, y; public float amount, max; }
+        [Serializable] public class NodeData { public int id, kind, x, y, carcass; public float amount, max, faceX, faceZ; }
         [Serializable]
         public class UnitData
         {
-            public int id, owner, type, order, target, carryKind, gatherKind;
+            public int id, owner, type, order, target, carryKind, gatherKind, prey;
             public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost, veil, spot, max;
             public bool sentry, patrol, guarding;
             public float postX, postZ, px, pz, px2, pz2;
@@ -70,12 +70,13 @@ namespace Lakpura.Sim
                 }),
                 nodes = Nodes.FindAll(n => !n.Dead).ConvertAll(n => new SaveData.NodeData
                 {
-                    id = n.Id, kind = (int)n.Kind, x = n.TileX, y = n.TileY, amount = n.Amount, max = n.MaxAmount
+                    id = n.Id, kind = (int)n.Kind, x = n.TileX, y = n.TileY, amount = n.Amount, max = n.MaxAmount,
+                    carcass = (int)n.Carcass, faceX = n.FaceX, faceZ = n.FaceZ
                 }).ToArray(),
                 units = Units.FindAll(u => !u.Dead).ConvertAll(u => new SaveData.UnitData
                 {
                     id = u.Id, owner = u.Owner, type = (int)u.Type, order = (int)u.Order, target = u.TargetId, carryKind = (int)u.CarryKind,
-                    gatherKind = (int)u.GatherKind, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
+                    gatherKind = (int)u.GatherKind, prey = (int)u.Prey, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
                     carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime,
                     veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, sentry = u.Sentry,
                     guarding = u.Guarding, postX = u.PostX, postZ = u.PostZ, patrol = u.Patrol, px = u.PatrolX, pz = u.PatrolZ, px2 = u.PatrolX2, pz2 = u.PatrolZ2
@@ -117,6 +118,9 @@ namespace Lakpura.Sim
                 sim.nextId = n.id;
                 var node = sim.SpawnNode((ResKind)n.kind, n.x, n.y, n.amount);
                 node.MaxAmount = n.max;
+                if (n.carcass == 0) continue;
+                node.Carcass = (UnitType)n.carcass; node.FaceX = n.faceX; node.FaceZ = n.faceZ;
+                sim.Map.Occupy(n.x, n.y, 1, node.Id, false);
             }
             foreach (var d in s.buildings)
             {
@@ -130,7 +134,7 @@ namespace Lakpura.Sim
             {
                 sim.nextId = d.id;
                 var u = sim.SpawnUnit(d.owner, (UnitType)d.type, d.x, d.z);
-                u.Order = (Order)d.order; u.TargetId = d.target; u.CarryKind = (ResKind)d.carryKind; u.GatherKind = (ResKind)d.gatherKind;
+                u.Order = (Order)d.order; u.TargetId = d.target; u.CarryKind = (ResKind)d.carryKind; u.GatherKind = (ResKind)d.gatherKind; u.Prey = (UnitType)d.prey;
                 u.Hp = d.hp; u.DestX = d.destX; u.DestZ = d.destZ; u.FaceX = d.faceX; u.FaceZ = d.faceZ;
                 u.CarryAmount = d.carry; u.AbilityTimer = d.ability; u.BoostTime = d.boost;
                 u.VeilTime = d.veil; u.SpotTime = d.spot; u.Sentry = d.sentry;

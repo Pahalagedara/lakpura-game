@@ -153,7 +153,7 @@ namespace Lakpura
             InGame = true;
             Load(false);
             hud.ShowGame();
-            hud.Toast("Tap a villager, then tap a tree, bush or gold to gather");
+            hud.Toast("Tap a villager, then tap a tree, bush, gold or deer");
         }
 
         public void StartMission(string id)
@@ -284,7 +284,7 @@ namespace Lakpura
                 if (e.Owner != 0) continue;
                 switch (e.Kind)
                 {
-                    case EventKind.UnderAttack: hud.Toast("You're under attack!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); break;
+                    case EventKind.UnderAttack: hud.Toast(e.By != 0 ? "A " + Defs.Of(e.By).Name.ToLower() + " is attacking!" : "You're under attack!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); break;
                     case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.BuildingDone:
                         Sfx.Play(Sound.Done);
@@ -301,7 +301,7 @@ namespace Lakpura
 
         bool InSight(float x, float z) { return Sim.InSight(Mathf.FloorToInt(x), Mathf.FloorToInt(z)); }
 
-        public void WorkSound(Unit u) { if (InGame && u.Owner == 0 && OnScreen(u.X, u.Z)) Sfx.Work(u); }
+        public void WorkSound(Unit u) { if (InGame && u.Owner == 0 && u.Order != Order.Hunt && OnScreen(u.X, u.Z)) Sfx.Work(u); }
 
         bool OnScreen(float x, float z)
         {
@@ -408,7 +408,7 @@ namespace Lakpura
                 if (!Sim.InSight(u)) continue;
                 float d = (Cam.ToScreen(u.X, u.Type == UnitType.Elephant ? 0.9f : 0.45f, u.Z) - screen).magnitude;
                 if (u.Type == UnitType.Elephant) d *= 0.6f;
-                if (Selection.Count > 0 && u.Owner != 0) d *= 0.7f; // favour enemies when about to command
+                if (Selection.Count > 0 && u.Owner != 0 && (HasVillagers || !u.Def.Animal)) d *= 0.7f; // favour enemies when about to command
                 if (d < bestD) { bestD = d; best = u; }
             }
             if (best != null) return best;
@@ -460,7 +460,9 @@ namespace Lakpura
                 Sfx.Play(Sound.Order);
                 return;
             }
-            if (building != null) SelectBuilding(building); else ClearSelection();
+            if (building != null) { SelectBuilding(building); return; }
+            ClearSelection();
+            if (Simulation.IsAnimal(unit)) hud.Toast(unit.Def.Name + ". Select villagers first, then tap it to hunt");
         }
 
         void Command(Entity hit, Vector3 ground)
@@ -475,7 +477,8 @@ namespace Lakpura
                 if (!useful) { SelectBuilding(building); return; }
             }
 
-            bool enemy = hit != null && Simulation.Hostile(0, hit.Owner);
+            bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Simulation.Hostile(0, hit.Owner));
+            if (animal && !((Unit)hit).Def.Timid && !HasSoldiers && Selection.Count < 3) hud.Toast("Wild boar fight back. Three villagers together are safer");
             if (hit != null && (enemy || (building != null && building.Owner == 0) || (hit is ResourceNode && HasVillagers)))
             {
                 Sim.CmdTarget(0, Selection, hit);

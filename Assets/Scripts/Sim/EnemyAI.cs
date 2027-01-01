@@ -175,7 +175,7 @@ namespace Lakpura.Sim
         {
             int n = 0;
             foreach (var v in villagers)
-                if ((v.Order == Order.Gather || v.Order == Order.Return) && v.GatherKind == kind) n++;
+                if ((v.Order == Order.Gather || v.Order == Order.Return || v.Order == Order.Hunt) && v.GatherKind == kind) n++;
             return n;
         }
 
@@ -219,7 +219,12 @@ namespace Lakpura.Sim
                     if (!tried[k] && lack > most) { most = lack; pick = k; }
                 }
                 tried[pick] = true;
-                var source = sim.FindSource(v, (ResKind)pick, pick == 0 ? 18f : 40f);
+                Entity source = sim.FindSource(v, (ResKind)pick, pick == 0 ? 18f : 40f);
+                if (pick == 0)
+                {
+                    var deer = sim.FindPrey(v, UnitType.Deer, 14f);
+                    if (deer != null && (source == null || Simulation.Dist(v, deer) < Simulation.Dist(v, source) + 3f)) source = deer;
+                }
                 if (source == null) continue;
                 count[pick]++;
                 one.Clear(); one.Add(v);

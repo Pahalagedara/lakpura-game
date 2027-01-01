@@ -31,7 +31,7 @@ If the project switches render pipeline later, delete `Assets/Lakpura/Materials/
 ## Game
 
 - **Goal:** destroy the enemy palace.
-- **Resources:** food (berry bush, paddy field), wood (trees), gold (gold mine), stone (stone pile).
+- **Resources:** food (berry bush, paddy field, hunting deer and boar), wood (trees), gold (gold mine), stone (stone pile).
 - **Ages:** Village, then Kingdom (elephant stable, watchtower, walls, blacksmith), then Golden (dagoba).
 - **Counters:** spearman beats horseman and war elephant; war elephant and horseman beat archer; archer beats spearman; swordsman beats spearman.
 - **Wewa:** a reservoir that raises the output of nearby paddy fields. This is the game's signature mechanic.
@@ -121,4 +121,6 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Buildings | YakkhaHut | 206 | 1.96 x 1.56 x 1.90 |
 | Props | VijayaShip | 284 | 2.34 x 3.20 x 4.03 |
 | Nature | Cow_White, Cow_Brown | 240 | 0.40 x 1.12 x 1.43 |
+| Nature | Deer | 432 | 0.30 x 1.44 x 1.02 |
+| Nature | Boar | 228 | 0.36 x 0.76 x 1.12 |
 | Props | Seat | 108 | 0.84 x 1.23 x 0.73 |

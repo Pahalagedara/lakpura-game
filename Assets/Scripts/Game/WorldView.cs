@@ -147,7 +147,7 @@ namespace Lakpura
                 var v = visuals[id];
                 visuals.Remove(id);
                 hitFlash.Remove(id);
-                if (v.E is ResourceNode || !v.E.Dead) Object.Destroy(v.T.gameObject);
+                if (v.E is ResourceNode || !v.E.Dead || Simulation.IsAnimal(v.E)) Object.Destroy(v.T.gameObject);
                 else { v.DeadFor = 0; dying.Add(v); }
             }
             UpdateDying(dt);
@@ -192,6 +192,7 @@ namespace Lakpura
         void UpdateNode(ResourceNode n)
         {
             if (!Sim.Seen(n) && (scene == null || !scene.Clear(n.X, n.Z))) return;
+            if (n.Carcass != 0) { UpdateCarcass(n); return; }
             if (visuals.TryGetValue(n.Id, out var known) && n.Amount >= n.MaxAmount) { known.Seen = true; return; }
             var v = Get(n, () =>
             {
@@ -202,6 +203,20 @@ namespace Lakpura
             // Shrinks as it's used up
             float s = (0.92f + n.Id * 13 % 10 * 0.02f) * Mathf.Lerp(0.5f, 1f, n.Amount / n.MaxAmount);
             v.T.localScale = new Vector3(s, s, s);
+        }
+
+        /// <summary>The animal itself, which falls on its side and gets smaller as it's used up.</summary>
+        void UpdateCarcass(ResourceNode n)
+        {
+            var v = Get(n, () => Catalog.Get.Spawn(Catalog.UnitModel(n.Carcass, n.Owner), parent));
+            if (v.Yaw < -900f) { v.Yaw = Mathf.Atan2(n.FaceX, n.FaceZ) * Mathf.Rad2Deg; v.DeadFor = Time.time; }
+            bool show = scene == null;
+            if (v.T.gameObject.activeSelf != show) v.T.gameObject.SetActive(show);
+            if (!show) return;
+            float fall = Mathf.Clamp01((Time.time - v.DeadFor) * 3.5f), s = Mathf.Lerp(0.5f, 1f, n.Amount / n.MaxAmount);
+            v.T.localScale = new Vector3(s, s, s);
+            v.T.SetPositionAndRotation(new Vector3(n.X, 0.14f * fall * s, n.Z), Quaternion.Euler(0, v.Yaw, 86f * fall));
+            floor.Disc(new Vector3(n.X, 0.025f, n.Z), 0.42f * s, new Color32(20, 30, 10, 80));
         }
 
         bool IsWall(int x, int y)
@@ -272,7 +287,7 @@ namespace Lakpura
             float want = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg;
             v.Yaw = Mathf.LerpAngle(v.Yaw, want, 1f - Mathf.Exp(-dt * 10f));
             int swing = Swing(v.Phase);
-            v.Phase += dt * (u.Moving ? (big ? 7f : 12f) : u.Working ? 7f : 0f);
+            v.Phase += dt * (u.Moving ? (big || (u.Def.Animal && u.Order == Order.Move && !Running(v, u)) ? 7f : 12f) : u.Working ? 7f : 0f);
             if (u.Working && !u.IsMilitary && Swing(v.Phase) != swing) root.WorkSound(u);
             SetVeil(v, u.VeilTime > 0);
 
@@ -306,6 +321,9 @@ namespace Lakpura
                 floor.Quad(back - right * s - up * s, back + right * s - up * s, back + right * s + up * s, back - right * s + up * s, ResColor(u.CarryKind));
             }
         }
+
+        /// <summary>Whether an animal is running rather than wandering.</summary>
+        static bool Running(Visual v, Unit u) { return (v.Pos - new Vector3(u.X, 0, u.Z)).sqrMagnitude > 0.02f; }
 
         /// <summary>Counts the strokes of the working animation.</summary>
         static int Swing(float phase) { return Mathf.FloorToInt((phase - Mathf.PI * 0.5f) / (Mathf.PI * 2f)); }

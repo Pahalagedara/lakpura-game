@@ -47,6 +47,11 @@ namespace Lakpura.Sim
                 int fx = rng.Next(3, n - 3), fy = rng.Next(3, n - 3);
                 if (Open(fx, fy, n, 12)) Patch(sim, rng, fx, fy, rng.Next(10, 30), ResKind.Wood, 100);
             }
+
+            // Deer close to each base, more further out, and boar that are worth a little trouble
+            Herd(sim, rng, c + 8, c - 3, 4, UnitType.Deer);
+            Herd(sim, rng, c + 21, c - 4, 4, UnitType.Deer);
+            Herd(sim, rng, c + 12, c + 11, 2, UnitType.Boar);
         }
 
         public static void PlaceStart(Simulation sim)
@@ -67,6 +72,21 @@ namespace Lakpura.Sim
         {
             int a = BaseTile + 1, b = n - 2 - BaseTile;
             return Math.Max(Math.Abs(x - a), Math.Abs(y - a)) > radius && Math.Max(Math.Abs(x - b), Math.Abs(y - b)) > radius;
+        }
+
+        static void Herd(Simulation sim, Random rng, int x, int y, int count, UnitType type)
+        {
+            int n = sim.Map.Size, tx, ty;
+            for (int i = 0; i < count; i++)
+            {
+                if (!sim.Map.NearestWalkable(x + rng.Next(-1, 3), y + rng.Next(-1, 3), out tx, out ty)) return;
+                for (int side = 0; side < 2; side++)
+                {
+                    var u = sim.SpawnUnit(Simulation.Wild, type, side == 0 ? tx + 0.5f : n - tx - 0.5f, side == 0 ? ty + 0.5f : n - ty - 0.5f);
+                    double a = rng.NextDouble() * Math.PI * 2;
+                    u.FaceX = (float)Math.Cos(a); u.FaceZ = (float)Math.Sin(a);
+                }
+            }
         }
 
         static void Patch(Simulation sim, Random rng, int x, int y, int count, ResKind kind, float amount)

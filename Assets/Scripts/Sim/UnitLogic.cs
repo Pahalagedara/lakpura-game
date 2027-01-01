@@ -17,6 +17,8 @@ namespace Lakpura.Sim
             u.Moving = false;
             u.Working = false;
 
+            if (u.Def.Animal) { UpdateAnimal(u, dt); return; }
+
             switch (u.Order)
             {
                 case Order.Idle: UpdateIdle(u, dt); break;
@@ -25,12 +27,13 @@ namespace Lakpura.Sim
                 case Order.Attack:
                     if (u.Guarding && Dist(u.X, u.Z, u.PostX, u.PostZ) > Defs.ChaseRange) { BackToPost(u); break; }
                     var t = Get(u.TargetId);
-                    if (t == null || !Hostile(u.Owner, t.Owner) || HiddenFrom(u.Owner, t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
+                    if (t == null || !(Hostile(u.Owner, t.Owner) || IsAnimal(t)) || HiddenFrom(u.Owner, t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
                     else Fight(u, t, dt);
                     break;
                 case Order.Gather: UpdateGather(u, dt); break;
                 case Order.Return: UpdateReturn(u, dt); break;
                 case Order.Build: UpdateBuild(u, dt); break;
+                case Order.Hunt: UpdateHunt(u, dt); break;
             }
         }
 
@@ -124,9 +127,9 @@ namespace Lakpura.Sim
                 if (u.Carrying) { BeginReturn(u); return; } // drop the old load off first
                 u.CarryAmount = 0;
             }
-            if (u.CarryAmount >= Defs.CarryCapacity) { BeginReturn(u); return; }
-
             var target = Get(u.TargetId);
+            if (u.CarryAmount >= (target is ResourceNode && ((ResourceNode)target).Carcass != 0 ? Defs.MeatLoad : Defs.CarryCapacity)) { BeginReturn(u); return; }
+
             var farm = target as Building;
             if (farm != null)
             {
@@ -137,6 +140,7 @@ namespace Lakpura.Sim
             }
             if (target == null)
             {
+                if (NextPrey(u)) return;
                 target = FindSource(u, u.GatherKind, 14f);
                 if (target == null) { if (u.Carrying) BeginReturn(u); else Stop(u); return; }
                 SetOrder(u, Order.Gather, target.Id);
@@ -154,7 +158,7 @@ namespace Lakpura.Sim
             var node = target as ResourceNode;
             if (node != null)
             {
-                float amount = Math.Min(node.Amount, Defs.GatherRate(node.Kind) * dt);
+                float amount = Math.Min(node.Amount, (node.Carcass != 0 ? Defs.MeatRate : Defs.GatherRate(node.Kind)) * dt);
                 u.CarryAmount += amount;
                 node.Amount -= amount;
                 if (node.Amount <= 0.001f) node.Dead = true;
@@ -377,7 +381,7 @@ namespace Lakpura.Sim
         {
             float d = Dist(u.X, u.Z, x, z);
             if (d < 0.001f) return true;
-            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : 1f);
+            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Def.Animal && u.Order == Order.Move && u.Fright <= 0 ? Defs.AnimalCalmSpeed : 1f);
             float step = Math.Min(d, speed * dt);
             float nx = u.X + (x - u.X) / d * step, nz = u.Z + (z - u.Z) / d * step;
             if (!Map.WalkableAt(nx, nz) && Map.WalkableAt(u.X, u.Z)) return false;

@@ -2,7 +2,7 @@ namespace Lakpura.Sim
 {
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
-    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya }
+    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar }
     public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall }
     public enum Difficulty { Easy, Normal, Hard }
 
@@ -32,6 +32,9 @@ namespace Lakpura.Sim
         public string Hint; // one line for the selection panel
         public string Ability, AbilityHelp;
         public float AbilityCooldown;
+        public bool Animal;
+        public bool Timid;    // runs from danger instead of fighting back
+        public float Meat;    // food to be had from it
         public bool Ranged { get { return Range > 2f; } }
     }
 
@@ -70,6 +73,12 @@ namespace Lakpura.Sim
         public const float SentrySight = 5f, SentryDelay = 3f;
         public const float CommonCauseRange = 7f, CommonCauseHeal = 0.3f;
         public const float HeroReturnTime = 45f;
+        // Hunting. Villagers throw from a distance, and then carry the meat home like anything else.
+        public const float HuntRange = 4f, HuntDamage = 5f, HuntCooldown = 1.5f, MeatRate = 1.2f;
+        public const int MeatLoad = 20;            // a hunter's full load, instead of CarryCapacity
+        public const float NextPreyRange = 12f;    // how far deer hunters look for the next deer
+        public const float AnimalCalmSpeed = 0.35f, AnimalRoam = 3.5f, AnimalShy = 1.8f, AnimalFright = 2.5f;
+        public const float AnimalLeash = 9f;       // an angry animal goes no further than this from its home
         public static readonly Cost AdvanceCost = new Cost(400, 0, 150);
         public static readonly string[] AgeNames = { "Village Age", "Kingdom Age" };
 
@@ -99,6 +108,8 @@ namespace Lakpura.Sim
             new UnitDef { Name = "Pandukabhaya", Plural = "Pandukabhaya", Hp = 280, Speed = 2.5f, Hero = true,
                 Damage = 13, Range = 1.0f, Cooldown = 1.2f, Radius = 0.32f, TrainedAt = BuildingType.Palace, Hint = "Hero",
                 Ability = "Common Cause", AbilityHelp = "Heals nearby allies by 30%", AbilityCooldown = 70 },
+            new UnitDef { Name = "Spotted Deer", Plural = "Spotted deer", Hp = 15, Speed = 3.4f, Radius = 0.3f, Cooldown = 2f, Range = 0.9f, Animal = true, Timid = true, Meat = 100 },
+            new UnitDef { Name = "Wild Boar", Plural = "Wild boar", Hp = 45, Speed = 2.7f, Radius = 0.32f, Damage = 5, Cooldown = 1.4f, Range = 0.9f, Animal = true, Meat = 160 },
         };
 
         // Indexed by BuildingType.

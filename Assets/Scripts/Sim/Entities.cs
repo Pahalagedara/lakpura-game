@@ -5,7 +5,7 @@ namespace Lakpura.Sim
     public abstract class Entity
     {
         public int Id;
-        public int Owner = -1; // 0 = player, 1 = enemy, 2 = neutral people, -1 = nature
+        public int Owner = -1; // 0 = player, 1 = enemy, 2 = neutral people, 3 = wild animals, -1 = nature
         public float X, Z;     // centre, in tiles
         public float Hp, MaxHp;
         public bool Dead;
@@ -16,6 +16,8 @@ namespace Lakpura.Sim
         public ResKind Kind;
         public int TileX, TileY;
         public float Amount, MaxAmount;
+        public UnitType Carcass; // the animal this meat is from; Villager means it is no animal
+        public float FaceX, FaceZ = 1f;
     }
 
     public class Building : Entity
@@ -40,7 +42,7 @@ namespace Lakpura.Sim
         public bool IsDropOff { get { return Done && (Type == BuildingType.Palace || Type == BuildingType.Storehouse || Type == BuildingType.Ship); } }
     }
 
-    public enum Order { Idle, Move, AttackMove, Attack, Gather, Return, Build }
+    public enum Order { Idle, Move, AttackMove, Attack, Gather, Return, Build, Hunt } // saved, so only ever add to the end
 
     public class Unit : Entity
     {
@@ -65,15 +67,17 @@ namespace Lakpura.Sim
         public ResKind CarryKind;
         public float CarryAmount;
         public ResKind GatherKind;
+        public UnitType Prey;      // what a hunter is after; Villager means nothing
 
         // Movement internals
         internal readonly List<Vec2> Path = new List<Vec2>();
         internal int PathIndex;
         internal float RepathTimer, AcquireTimer;
         internal int PathFails, GoalKey;
+        internal float Fright;     // seconds an animal keeps running
 
         public UnitDef Def { get { return Defs.Of(Type); } }
-        public bool IsMilitary { get { return Type != UnitType.Villager; } }
+        public bool IsMilitary { get { return Type != UnitType.Villager && !Def.Animal; } }
     }
 
     public struct Vec2
@@ -116,5 +120,6 @@ namespace Lakpura.Sim
         public float X, Z;
         public UnitType Type; // when it's about a unit
         public bool Ranged;   // hit by an arrow
+        public UnitType By;   // the animal that did it; Villager means it was no animal
     }
 }
