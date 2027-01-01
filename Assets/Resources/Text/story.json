@@ -32,6 +32,7 @@
   { "key": "ch1.landing1", "en": "Solid ground. Let everyone feel it under their feet.", "si": "", "ta": "" },
   { "key": "ch1.landing2", "en": "I'll walk ahead. Nobody goes into those trees alone.", "si": "", "ta": "" },
   { "key": "ch1.camp1", "en": "Berries, timber, dry earth. Fill the ship's hold first. We build when we have something to build with.", "si": "", "ta": "" },
+  { "key": "ch1.camp2", "en": "There are deer by the yellow rocks, my lord. Two or three of us could bring one home.", "si": "", "ta": "" },
   { "key": "ch1.missing1", "en": "My lord, some of us went to the pond for water. They haven't come back, and there are no tracks.", "si": "", "ta": "" },
   { "key": "ch1.missing2", "en": "Then I'll go and ask the pond.", "si": "", "ta": "" },
   { "key": "ch1.kuveni1", "en": "You drink from my pond and call the shore empty.", "si": "", "ta": "" },

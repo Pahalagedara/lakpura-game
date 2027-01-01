@@ -89,6 +89,27 @@ public class WildlifeTests
     }
 
     [Test]
+    public void Meat_IsBroughtHomeInReasonableTime()
+    {
+        foreach (var type in new[] { UnitType.Deer, UnitType.Boar })
+        {
+            var sim = Quiet();
+            var animal = Near(sim, type, 10, -6);
+            var army = new List<Unit>();
+            for (int i = 0; i < 3; i++) army.Add(sim.SpawnUnit(0, UnitType.Archer, animal.X - 2, animal.Z + i));
+            sim.CmdTarget(0, army, animal);
+            Run(sim, 30, () => animal.Dead);
+            var meat = sim.Nodes.Find(n => n.Carcass == type);
+            Assert.IsNotNull(meat, "soldiers leave the meat for villagers");
+            float start = sim.Time;
+            sim.CmdTarget(0, Mine(sim, 1), meat);
+            Run(sim, 200, () => meat.Dead);
+            Debug.Log("One villager, " + type + ": " + (int)(sim.Time - start) + " s");
+            Assert.Less(sim.Time - start, 100f, "one villager and a " + type);
+        }
+    }
+
+    [Test]
     public void Hunting_SurvivesSaving()
     {
         var sim = MissionRunner.Start(Story.Mission("chapter1"), null);
@@ -213,6 +234,41 @@ public class WildlifeTests
         Debug.Log("Dangerous animals in 6 maps: " + string.Join(", ", count));
         Assert.Greater(count[1], count[0]);
         Assert.Greater(count[2], count[1]);
+    }
+
+    [Test]
+    public void Chapters_HaveAnimalsInSafePlaces()
+    {
+        var places = new Dictionary<string, float[][]>
+        {
+            // Where the story sends people, who mustn't be attacked while they do as they're told
+            { "chapter1", new[] { new[] { 25.5f, 17.5f }, new[] { 31f, 32f }, new[] { 32.6f, 33.4f }, new[] { 30f, 30f } } },
+            { "chapter2", new[] { new[] { 26f, 22f }, new[] { 18f, 37f }, new[] { 49f, 28f }, new[] { 38f, 52f }, new[] { 35f, 36f } } },
+            { "chapter3", new[] { new[] { 18f, 15.5f }, new[] { 30f, 20f }, new[] { 44f, 12f }, new[] { 22f, 50f }, new[] { 50f, 24f }, new[] { 35.5f, 9f } } },
+        };
+        var expected = new Dictionary<string, string> { { "chapter1", "Crocodile 1, Deer 4" }, { "chapter2", "Leopard 1" }, { "chapter3", "Boar 2, Deer 4, WildElephant 1" } };
+        foreach (var chapter in places)
+        {
+            var sim = MissionRunner.Start(Story.Mission(chapter.Key), null);
+            var wild = sim.Units.FindAll(u => u.Owner == Simulation.Wild);
+            var names = new SortedDictionary<string, int>();
+            foreach (var u in wild)
+            {
+                string name = u.Type.ToString();
+                names.TryGetValue(name, out int n); names[name] = n + 1;
+                Assert.IsTrue(sim.Map.Walkable((int)u.X, (int)u.Z), chapter.Key + " " + name + " stands on open ground");
+                if (u.Def.Temper <= 0) continue;
+                float reach = u.Def.Temper + u.Def.Roam;
+                foreach (var p in chapter.Value) Assert.Greater(Simulation.Dist(u.X, u.Z, p[0], p[1]), reach, chapter.Key + " " + name + " near " + p[0] + "," + p[1]);
+                foreach (var b in sim.Buildings) if (b.Owner == 0) Assert.Greater(Simulation.Dist(u, b), 10f, name + " near the base");
+            }
+            Assert.AreEqual(expected[chapter.Key], string.Join(", ", new List<string>(names.Keys).ConvertAll(k => k + " " + names[k])));
+            var croc = wild.Find(u => u.Type == UnitType.Crocodile);
+            if (croc == null) continue;
+            bool water = false;
+            for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) water |= sim.Map.Tiles[sim.Map.Index((int)croc.X + x, (int)croc.Z + y)] == Ground.Water;
+            Assert.IsTrue(water, "the crocodile lives by the water");
+        }
     }
 
     [Test]

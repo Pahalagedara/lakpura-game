@@ -257,8 +257,20 @@ namespace Lakpura
             Sfx.Play(won ? Sound.Victory : Sound.Defeat);
         }
 
+        public void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         void Back()
         {
+#if !UNITY_IOS
+            if (!InGame) { hud.ShowExit(!hud.ExitOpen); return; }
+#endif
             if (!InGame || ended) return;
             if (Scene != null && !Paused && !hud.Story.IntroOpen) { EndScene(); return; }
             if (Placing) CancelPlacing(); else SetPaused(!Paused);

@@ -81,7 +81,8 @@
     {"type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 1, "x": 49.5, "y": 27.3, "sentry": true},
     {"type": "Spawn", "unit": "YakkhaWarrior", "count": 2, "owner": 1, "x": 38.5, "y": 51.3, "sentry": true},
     {"type": "Spawn", "unit": "YakkhaWarrior", "count": 1, "owner": 1, "x": 35.5, "y": 37.5, "name": "leader", "hp": 220},
-    {"type": "Spawn", "unit": "YakkhaWarrior", "count": 8, "owner": 1, "x": 35.5, "y": 35}
+    {"type": "Spawn", "unit": "YakkhaWarrior", "count": 8, "owner": 1, "x": 35.5, "y": 35},
+    {"type": "Spawn", "unit": "Leopard", "count": 1, "owner": 3, "x": 26.5, "y": 49.5}
   ],
   "alarm": [{"type": "ShowDialogue", "text": "alarm"}, {"type": "Spawn", "unit": "YakkhaWarrior", "count": 6, "owner": 1, "x": 36, "y": 37.5}],
   "respawn": ["vijaya", "kuveni"],

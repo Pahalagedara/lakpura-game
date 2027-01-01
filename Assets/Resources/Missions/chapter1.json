@@ -37,7 +37,9 @@
     { "type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 50, "y": 53 },
     { "type": "Spawn", "unit": "Vijaya", "name": "vijaya", "owner": 0, "x": 16, "y": 17 },
     { "type": "Spawn", "unit": "Villager", "count": 5, "owner": 0, "x": 16, "y": 14.5 },
-    { "type": "Spawn", "unit": "Swordsman", "count": 3, "owner": 0, "x": 16, "y": 19 }
+    { "type": "Spawn", "unit": "Swordsman", "count": 3, "owner": 0, "x": 16, "y": 19 },
+    { "type": "Spawn", "unit": "Deer", "count": 4, "owner": 3, "x": 34, "y": 15 },
+    { "type": "Spawn", "unit": "Crocodile", "owner": 3, "x": 41.5, "y": 36 }
   ],
   "lose": [
     { "type": "UnitDefeated", "unit": "vijaya", "text": "lose.vijaya" },
@@ -89,7 +91,8 @@
       { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.landing1" },
       { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.landing2" } ] },
     { "id": "camp", "lines": [
-      { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.camp1" } ] },
+      { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.camp1" },
+      { "speaker": "name.follower", "portrait": "Villager_Blue", "text": "ch1.camp2" } ] },
     { "id": "missing", "lines": [
       { "speaker": "name.follower", "portrait": "Villager_Blue", "text": "ch1.missing1" },
       { "speaker": "name.vijaya", "portrait": "Hero_Vijaya", "text": "ch1.missing2" } ] }

@@ -80,8 +80,8 @@ namespace Lakpura.Sim
         public const float CommonCauseRange = 7f, CommonCauseHeal = 0.3f;
         public const float HeroReturnTime = 45f;
         // Hunting. Villagers throw from a distance, and then carry the meat home like anything else.
-        public const float HuntRange = 4f, HuntDamage = 5f, HuntCooldown = 1.5f, MeatRate = 1.2f;
-        public const int MeatLoad = 20;            // a hunter's full load, instead of CarryCapacity
+        public const float HuntRange = 4f, HuntDamage = 5f, HuntCooldown = 1.5f, MeatRate = 3f;
+        public const int MeatLoad = 25;            // a hunter's full load, instead of CarryCapacity
         public const float NextPreyRange = 12f;    // how far deer hunters look for the next deer
         public const float AnimalCalmSpeed = 0.35f, AnimalRoam = 3.5f, AnimalShy = 1.8f, AnimalFright = 2.5f;
         public const float AnimalLeash = 9f;       // an angry animal goes no further than this from its home

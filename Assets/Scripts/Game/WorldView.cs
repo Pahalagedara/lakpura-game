@@ -135,7 +135,7 @@ namespace Lakpura
             var right = root.Cam.Right;
             var up = root.Cam.Up;
 
-            foreach (var n in Sim.Nodes) UpdateNode(n);
+            foreach (var n in Sim.Nodes) UpdateNode(n, right, up);
             foreach (var b in Sim.Buildings) UpdateBuilding(b, right, up);
             foreach (var u in Sim.Units) UpdateUnit(u, paused ? 0f : dt, right, up);
             foreach (var p in Sim.Projectiles) DrawArrow(p);
@@ -189,10 +189,10 @@ namespace Lakpura
         /// <summary>The ship lies with its bow on the beach. The pack's other buildings already face the camera.</summary>
         static float BuildingYaw(BuildingType t) { return t == BuildingType.Ship ? 90f : 0f; }
 
-        void UpdateNode(ResourceNode n)
+        void UpdateNode(ResourceNode n, Vector3 right, Vector3 up)
         {
             if (!Sim.Seen(n) && (scene == null || !scene.Clear(n.X, n.Z))) return;
-            if (n.Carcass != 0) { UpdateCarcass(n); return; }
+            if (n.Carcass != 0) { UpdateCarcass(n, right, up); return; }
             if (visuals.TryGetValue(n.Id, out var known) && n.Amount >= n.MaxAmount) { known.Seen = true; return; }
             var v = Get(n, () =>
             {
@@ -206,7 +206,7 @@ namespace Lakpura
         }
 
         /// <summary>The animal itself, which falls on its side and gets smaller as it's used up.</summary>
-        void UpdateCarcass(ResourceNode n)
+        void UpdateCarcass(ResourceNode n, Vector3 right, Vector3 up)
         {
             var v = Get(n, () => Catalog.Get.Spawn(Catalog.UnitModel(n.Carcass, n.Owner), parent));
             if (v.Yaw < -900f) { v.Yaw = Mathf.Atan2(n.FaceX, n.FaceZ) * Mathf.Rad2Deg; v.DeadFor = Time.time; }
@@ -217,6 +217,8 @@ namespace Lakpura
             v.T.localScale = new Vector3(s, s, s);
             v.T.SetPositionAndRotation(new Vector3(n.X, 0.14f * fall * s, n.Z), Quaternion.Euler(0, v.Yaw, 86f * fall));
             floor.Disc(new Vector3(n.X, 0.025f, n.Z), 0.42f * s, new Color32(20, 30, 10, 80));
+            // How much meat is left, once someone has started on it
+            if (n.Amount < n.MaxAmount) bars.Bar(new Vector3(n.X, 0, n.Z) + up * 0.9f, right, up, 0.8f, 0.13f, n.Amount / n.MaxAmount, new Color32(240, 170, 60, 255));
         }
 
         bool IsWall(int x, int y)

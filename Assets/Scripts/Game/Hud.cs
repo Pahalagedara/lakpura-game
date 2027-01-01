@@ -26,7 +26,7 @@ namespace Lakpura
         readonly Text[] stock = new Text[3];
         readonly Text population, age, toast, title, details, idleText, endTitle, endStats;
         readonly Image toastBox, info, actions, boxSelect, progressBack, progressFill, boxButton;
-        readonly GameObject menu, pause, end, closeButton;
+        readonly GameObject menu, pause, end, closeButton, exit;
         readonly Button idleButton;
         readonly Minimap minimap;
         public readonly StoryUi Story;
@@ -129,6 +129,7 @@ namespace Lakpura
             pause = BuildDialog("Paused", out _, out _, ("Resume", UiKit.Good, () => root.SetPaused(false)), ("Restart", UiKit.Button, root.Restart), (root.Sfx.ModeName, UiKit.Button, NextSound), ("Quit to menu", UiKit.Button, root.ShowMenu));
             foreach (var t in pause.GetComponentsInChildren<Text>(true)) if (t.text == root.Sfx.ModeName) soundLabel = t;
             end = BuildDialog("", out endTitle, out endStats, ("Play again", UiKit.Good, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
+            exit = BuildDialog("Leave the game?", out _, out _, ("Stay", UiKit.Good, () => ShowExit(false)), ("Exit game", UiKit.Button, root.Quit));
             FitSafeArea();
         }
 
@@ -173,6 +174,9 @@ namespace Lakpura
                 var d = (Difficulty)i;
                 UiKit.Place(UiKit.MakeButton(panel.transform, names[i], 26, UiKit.Button, () => root.StartGame(d)), 0.5f, 1, 185, -150 - i * 84, 340, 72);
             }
+#if !UNITY_IOS // iPhone apps don't close themselves
+            UiKit.Place(UiKit.MakeButton(panel.transform, "Exit game", 24, UiKit.Button, () => ShowExit(true)), 0.5f, 1, 185, -150 - 3 * 84, 340, 72);
+#endif
             return back.gameObject;
         }
 
@@ -197,6 +201,7 @@ namespace Lakpura
             menu.SetActive(screen == menu);
             pause.SetActive(screen == pause);
             end.SetActive(screen == end);
+            exit.SetActive(screen == exit);
         }
 
         public void ShowMenu()
@@ -217,6 +222,9 @@ namespace Lakpura
         public void ShowGame() { Story.HideAll(); Show(null); game.gameObject.SetActive(true); Refresh(); }
         /// <summary>Bars and captions in place of the game's controls. 'cut': it was skipped.</summary>
         public void ShowScene(bool on, bool cut = false) { game.gameObject.SetActive(!on); sceneUi.Show(on, cut); Refresh(); }
+        public bool ExitOpen { get { return exit.activeSelf; } }
+        /// <summary>Asks before leaving, or goes back to the main menu.</summary>
+        public void ShowExit(bool on) { Show(on ? exit : menu); }
         public void ShowPause(bool on) { Show(on ? pause : null); }
 
         public void ShowEnd(bool won)

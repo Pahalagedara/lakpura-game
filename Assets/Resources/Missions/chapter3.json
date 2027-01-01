@@ -126,7 +126,10 @@
     {"type": "Spawn", "unit": "Spearman", "count": 8, "owner": 1, "x": 47, "y": 47},
     {"type": "Spawn", "unit": "Archer", "count": 6, "owner": 1, "x": 48, "y": 51},
     {"type": "Spawn", "unit": "Horseman", "count": 4, "owner": 1, "x": 45, "y": 46},
-    {"type": "Spawn", "unit": "Elephant", "count": 2, "owner": 1, "x": 46, "y": 49}
+    {"type": "Spawn", "unit": "Elephant", "count": 2, "owner": 1, "x": 46, "y": 49},
+    {"type": "Spawn", "unit": "Deer", "count": 4, "owner": 3, "x": 25, "y": 14},
+    {"type": "Spawn", "unit": "Boar", "count": 2, "owner": 3, "x": 38, "y": 19.5},
+    {"type": "Spawn", "unit": "WildElephant", "count": 1, "owner": 3, "x": 57.5, "y": 36}
   ],
   "alarm": [{"type": "ShowDialogue", "text": "alarm"}, {"type": "Spawn", "unit": "Horseman", "count": 4, "owner": 1, "x": 30, "y": 34, "send": true, "toX": 18, "toY": 17}],
   "respawn": ["pandukabhaya"],
