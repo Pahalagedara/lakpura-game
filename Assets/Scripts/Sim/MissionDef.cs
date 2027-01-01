@@ -24,6 +24,8 @@ namespace Lakpura.Sim
         public ActionDef[] alarm = new ActionDef[0];
         /// <summary>Names of heroes who return at the palace some time after they fall.</summary>
         public string[] respawn = new string[0];
+        /// <summary>Names for wewas built in this mission, if the usual ones belong to a later time.</summary>
+        public string[] wewas = new string[0];
         /// <summary>Still pictures with text, shown after winning.</summary>
         public LineDef[] ending = new LineDef[0];
         public DialogueDef[] dialogues = new DialogueDef[0];

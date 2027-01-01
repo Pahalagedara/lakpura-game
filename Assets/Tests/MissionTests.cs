@@ -356,6 +356,27 @@ public class MissionTests
     }
 
     [Test]
+    public void Wewas_HaveNamesThatAreSaved()
+    {
+        var battle = Simulation.NewGame(7, Difficulty.Normal);
+        var a = battle.SpawnBuilding(0, BuildingType.Reservoir, 24, 20, false);
+        var b = battle.SpawnBuilding(1, BuildingType.Reservoir, 30, 30, false);
+        Assert.AreEqual("Abhaya Wewa", a.FullName);
+        Assert.AreEqual("Tissa Wewa", b.FullName, "no two have the same name");
+        a.Dead = true;
+        Assert.AreEqual("Abhaya Wewa", battle.SpawnBuilding(0, BuildingType.Reservoir, 24, 26, false).FullName, "a name can be used again");
+        Assert.AreEqual("House", battle.SpawnBuilding(0, BuildingType.House, 34, 20, true).FullName);
+
+        var sim = Begin3(0);
+        foreach (var name in new[] { "Gamini Wewa", "Jaya Wewa", "Wewa" })
+            Assert.AreEqual(name, sim.SpawnBuilding(0, BuildingType.Reservoir, 20, 20, true).FullName);
+        sim.Buildings.Find(w => w.Title == "Gamini Wewa").Dead = true;
+        var again = Simulation.Load(JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(sim.Save())), Story.Mission("chapter3"));
+        Assert.IsTrue(again.Buildings.Exists(w => w.Title == "Jaya Wewa"), "the name is kept after loading");
+        Assert.IsFalse(again.Buildings.Exists(w => w.Title == "Abhaya Wewa"), "no name from a later time");
+    }
+
+    [Test]
     public void Chapter3_TasksFordsAndSaving()
     {
         var sim = Begin3(1);
@@ -580,5 +601,39 @@ public class MissionTests
         sim.AIs.Add(new EnemyAI(sim, 0, Difficulty.Normal));
         for (int i = 0; i < 20 * 900 && sim.Winner < 0; i++) { sim.Step(); sim.Events.Clear(); }
         Assert.Greater(sim.Players[0].Kills + sim.Players[1].Kills, 0, "they fight");
+    }
+
+    [Test]
+    public void Island_HasEveryChapterOnLand()
+    {
+        var def = IslandDef.Get;
+        float land = 0;
+        var main = IslandDef.Line(def.coasts[0]);
+        foreach (var c in def.coasts)
+        {
+            var line = IslandDef.Line(c);
+            var tris = IslandDef.Triangles(line);
+            Assert.AreEqual((line.Count - 2) * 3, tris.Count, "the whole shape is filled");
+            float filled = 0;
+            for (int i = 0; i < tris.Count; i += 3) filled += Mathf.Abs(IslandDef.Area(new List<Vector2> { line[tris[i]], line[tris[i + 1]], line[tris[i + 2]] }));
+            float area = Mathf.Abs(IslandDef.Area(line));
+            Assert.AreEqual(area, filled, area * 0.001f, "and nothing outside it");
+            land += area;
+        }
+        float km2 = land * IslandDef.KmPerDegree * IslandDef.KmPerDegree;
+        Debug.Log("Land on the map: " + (int)km2 + " square km (Sri Lanka has about 65,600)");
+        Assert.Greater(km2, 60000f); Assert.Less(km2, 71000f);
+        foreach (var id in Story.Chapters)
+        {
+            var p = System.Array.Find(def.chapters, c => c.id == id);
+            Assert.IsNotNull(p, id + " has a place");
+            foreach (var part in new[] { ".place", ".today", ".history" }) Assert.IsTrue(Texts.Has(p.key + part), p.key + part);
+            if (p.km > 0) continue; // on the coast, or not known
+            var at = IslandDef.Flat(p.lon, p.lat);
+            bool inside = false;
+            for (int i = 0, j = main.Count - 1; i < main.Count; j = i++)
+                if (main[i].y > at.y != main[j].y > at.y && at.x < (main[j].x - main[i].x) * (at.y - main[i].y) / (main[j].y - main[i].y) + main[i].x) inside = !inside;
+            Assert.IsTrue(inside, id + " is on land");
+        }
     }
 }

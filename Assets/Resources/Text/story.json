@@ -15,6 +15,16 @@
   { "key": "lose.vijaya", "en": "Vijaya has fallen.", "si": "", "ta": "" },
   { "key": "lose.villagers", "en": "No villagers are left to build a home here.", "si": "", "ta": "" },
 
+  { "key": "ch1.place", "en": "Tambapanni", "si": "", "ta": "" },
+  { "key": "ch1.today", "en": "Possible place: Kudiramalai, on the north-west coast", "si": "", "ta": "" },
+  { "key": "ch1.history", "en": "The chronicles say Vijaya landed on a copper-coloured shore and called it Tambapanni. Many people point to Kudiramalai, where the cliffs are red. Others say Mannar, or the far north. Nobody knows for sure.", "si": "", "ta": "" },
+  { "key": "ch2.place", "en": "Sirisavatthu", "si": "", "ta": "" },
+  { "key": "ch2.today", "en": "Place not known", "si": "", "ta": "" },
+  { "key": "ch2.history", "en": "The Mahavamsa names Sirisavatthu as a town of the yakkhas. Nobody knows where it stood. The circle only shows the country near Tambapanni, where this story is set.", "si": "", "ta": "" },
+  { "key": "ch3.place", "en": "Arittha mountain", "si": "", "ta": "" },
+  { "key": "ch3.today", "en": "Today: Ritigala, in the North Central Province", "si": "", "ta": "" },
+  { "key": "ch3.history", "en": "The chronicles say Pandukabhaya stayed on Arittha mountain for seven years before the last war with his uncles. It is commonly taken to be Ritigala. As king he ruled from Anuradhapura, to the north-west.", "si": "", "ta": "" },
+
   { "key": "ch1.title", "en": "The Landing", "si": "", "ta": "" },
   { "key": "ch1.date", "en": "By tradition, 543 BCE", "si": "", "ta": "" },
   { "key": "ch1.intro", "en": "Seven hundred are sent away over the water, and no shore will keep them. At dawn the sea gives them one that might. The sand is the colour of copper. Someone is already watching from the trees.", "si": "", "ta": "" },

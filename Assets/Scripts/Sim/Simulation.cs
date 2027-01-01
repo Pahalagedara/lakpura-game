@@ -128,9 +128,18 @@ namespace Lakpura.Sim
                 Hp = finished ? d.Hp : d.Hp * 0.1f, Progress = finished ? 1f : 0f
             };
             Map.Occupy(tx, ty, d.Size, b.Id, type != BuildingType.Farm);
+            if (type == BuildingType.Reservoir) b.Title = FreeWewaName();
             Buildings.Add(b);
             byId[b.Id] = b;
             return b;
+        }
+
+        /// <summary>The first name that no wewa on the map has. Empty when they are all taken.</summary>
+        string FreeWewaName()
+        {
+            var names = Mission != null && Mission.Def.wewas.Length > 0 ? Mission.Def.wewas : Defs.WewaNames;
+            foreach (var n in names) if (!Buildings.Exists(b => !b.Dead && b.Title == n)) return n;
+            return "";
         }
 
         public ResourceNode SpawnNode(ResKind kind, int tx, int ty, float amount)

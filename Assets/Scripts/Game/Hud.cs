@@ -31,8 +31,9 @@ namespace Lakpura
         readonly Minimap minimap;
         public readonly StoryUi Story;
         readonly CutsceneUi sceneUi;
-        Button continueButton;
-        Button[] chapterButtons;
+        Button continueButton, storyButton, battleButton, exitButton;
+        Image mainPage, storyPage, battlePage;
+        StoryMap storyMap;
         Text soundLabel;
         readonly CanvasGroup infoGroup, actionsGroup;
         readonly List<ActionButton> buttons = new List<ActionButton>();
@@ -146,38 +147,80 @@ namespace Lakpura
             return a;
         }
 
+        const int MenuWidth = 560;
+
+        /// <summary>The main menu is three pages: where to go, which chapter, how hard a battle.</summary>
         GameObject BuildMenu()
         {
             var back = UiKit.Box(safe, "Menu", new Color(0.08f, 0.06f, 0.05f, 0.62f));
             UiKit.Fill(back, -200);
-            var panel = UiKit.Box(back.transform, "Panel", UiKit.Panel);
-            UiKit.Place(panel, 0.5f, 0.5f, 0, 0, 760, Mathf.Max(470, 156 + (Lakpura.Story.Chapters.Length + 1) * 84));
-            UiKit.Place(UiKit.Label(panel.transform, "LAKPURA", 58, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -22, 700, 70);
 
-            // Story on the left, single battles on the right
-            UiKit.Place(UiKit.Label(panel.transform, "Story", 24, TextAnchor.MiddleCenter, UiKit.Muted, true), 0.5f, 1, -185, -104, 340, 34);
-            continueButton = UiKit.MakeButton(panel.transform, "Continue", 26, UiKit.Good, root.ContinueMission);
-            UiKit.Place(continueButton, 0.5f, 1, -185, -150 - Lakpura.Story.Chapters.Length * 84, 340, 72);
-            chapterButtons = new Button[Lakpura.Story.Chapters.Length];
-            for (int i = 0; i < Lakpura.Story.Chapters.Length; i++)
-            {
-                string id = Lakpura.Story.Chapters[i];
-                string name = (i + 1) + ". " + Texts.Get(Lakpura.Story.Mission(id).title);
-                chapterButtons[i] = UiKit.MakeButton(panel.transform, name, 24, UiKit.Button, () => root.StartMission(id));
-                UiKit.Place(chapterButtons[i], 0.5f, 1, -185, -150 - i * 84, 340, 72);
-            }
+            mainPage = UiKit.Box(back.transform, "Main page", UiKit.Panel);
+            UiKit.Place(UiKit.Label(mainPage.transform, "LAKPURA", 58, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -18, 500, 70);
+            continueButton = Choice(mainPage.transform, "Continue", "", UiKit.Good, root.ContinueMission);
+            storyButton = Choice(mainPage.transform, "Story", "Play the chapters in order", UiKit.Button, () => ShowPage(storyPage));
+            battleButton = Choice(mainPage.transform, "Single battle", "One battle against the computer", UiKit.Button, () => ShowPage(battlePage));
+#if !UNITY_IOS // iPhone apps don't close themselves
+            exitButton = UiKit.MakeButton(mainPage.transform, "Exit game", 20, new Color(0.20f, 0.16f, 0.13f, 1f), () => ShowExit(true));
+#endif
 
-            UiKit.Place(UiKit.Label(panel.transform, "Single battle", 24, TextAnchor.MiddleCenter, UiKit.Muted, true), 0.5f, 1, 185, -104, 340, 34);
+            storyMap = new StoryMap(back.transform, () => ShowPage(mainPage), root.StartMission);
+            storyPage = storyMap.Page;
+
+            battlePage = SubPage(back.transform, "Single battle", 3, out var battleNote);
+            battleNote.text = "Destroy the enemy palace to win. Choose how hard it is";
             string[] names = { "Easy", "Normal", "Hard" };
+            string[] about = { "A slow enemy. Best for your first battle", "A stronger enemy and wild elephants", "A fast enemy, big attacks, more wild animals" };
+            Color[] colors = { UiKit.Good, UiKit.Button, UiKit.Bad };
             for (int i = 0; i < 3; i++)
             {
                 var d = (Difficulty)i;
-                UiKit.Place(UiKit.MakeButton(panel.transform, names[i], 26, UiKit.Button, () => root.StartGame(d)), 0.5f, 1, 185, -150 - i * 84, 340, 72);
+                PlaceChoice(Choice(battlePage.transform, names[i], about[i], colors[i], () => root.StartGame(d)), i);
             }
-#if !UNITY_IOS // iPhone apps don't close themselves
-            UiKit.Place(UiKit.MakeButton(panel.transform, "Exit game", 24, UiKit.Button, () => ShowExit(true)), 0.5f, 1, 185, -150 - 3 * 84, 340, 72);
-#endif
             return back.gameObject;
+        }
+
+        /// <summary>A page with a heading, a line of explanation and a way back.</summary>
+        Image SubPage(Transform parent, string heading, int choices, out Text note)
+        {
+            var page = UiKit.Box(parent, heading + " page", UiKit.Panel);
+            UiKit.Place(page, 0.5f, 0.5f, 0, 0, MenuWidth, 132 + choices * 104);
+            UiKit.Place(UiKit.MakeButton(page.transform, "Back", 20, new Color(0.20f, 0.16f, 0.13f, 1f), () => ShowPage(mainPage)), 0, 1, 16, -14, 110, 68);
+            UiKit.Place(UiKit.Label(page.transform, heading, 38, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -18, 290, 60);
+            note = UiKit.Label(page.transform, "", 18, TextAnchor.MiddleCenter, UiKit.Muted);
+            UiKit.Place(note, 0.5f, 1, 0, -86, MenuWidth - 32, 28);
+            return page;
+        }
+
+        /// <summary>A wide button with a smaller line under its name.</summary>
+        static Button Choice(Transform parent, string name, string about, Color color, Action click)
+        {
+            var b = UiKit.MakeButton(parent, "", 0, color, click);
+            b.name = name;
+            UiKit.Place(UiKit.Label(b.transform, name, 27, TextAnchor.MiddleCenter, UiKit.Ink, true), 0.5f, 1, 0, -12, 490, 38);
+            UiKit.Place(UiKit.Label(b.transform, about, 18, TextAnchor.MiddleCenter, UiKit.Ink), 0.5f, 1, 0, -52, 490, 28);
+            return b;
+        }
+
+        static void PlaceChoice(Button b, int row) { UiKit.Place(b, 0.5f, 1, 0, -122 - row * 104, 500, 92); }
+
+        static void About(Button b, string text) { b.GetComponentsInChildren<Text>(true)[1].text = text; }
+
+        void ShowPage(Image page)
+        {
+            mainPage.gameObject.SetActive(page == mainPage);
+            storyPage.gameObject.SetActive(page == storyPage);
+            battlePage.gameObject.SetActive(page == battlePage);
+        }
+
+        /// <summary>Android's back button in the menu: to the first page, and from there out of the game.</summary>
+        public void MenuBack()
+        {
+            if (exit.activeSelf) ShowExit(false);
+            else if (!mainPage.gameObject.activeSelf) ShowPage(mainPage);
+#if !UNITY_IOS
+            else ShowExit(true);
+#endif
         }
 
         GameObject BuildDialog(string heading, out Text title, out Text body, params (string, Color, Action)[] options)
@@ -207,13 +250,18 @@ namespace Lakpura
         public void ShowMenu()
         {
             Story.HideAll();
-            continueButton.gameObject.SetActive(Lakpura.Story.HasSave);
-            for (int i = 0; i < chapterButtons.Length; i++)
-            {
-                bool open = Application.isEditor || Lakpura.Story.Unlocked(i); // all open in the editor, for testing
-                chapterButtons[i].interactable = open;
-                chapterButtons[i].GetComponentInChildren<Text>().alpha = open ? 1f : 0.4f;
-            }
+            // Continue only when there is something to go on with, and always first
+            int saved = Lakpura.Story.SavedChapter, row = 0;
+            bool any = Lakpura.Story.HasSave;
+            continueButton.gameObject.SetActive(any);
+            if (saved >= 0) About(continueButton, "Chapter " + (saved + 1) + ": " + Texts.Get(Lakpura.Story.Mission(Lakpura.Story.Chapters[saved]).title));
+            foreach (var b in new[] { continueButton, storyButton, battleButton })
+                if (b != continueButton || any) UiKit.Place(b, 0.5f, 1, 0, -100 - row++ * 104, 500, 92);
+            if (exitButton != null) UiKit.Place(exitButton, 0.5f, 1, 0, -112 - row * 104, 200, 68);
+            UiKit.Place(mainPage, 0.5f, 0.5f, 0, 0, MenuWidth, (exitButton != null ? 200 : 116) + row * 104);
+
+            storyMap.Refresh(saved);
+            ShowPage(mainPage);
             Show(menu);
             game.gameObject.SetActive(false);
             toastTime = 0;
@@ -222,7 +270,6 @@ namespace Lakpura
         public void ShowGame() { Story.HideAll(); Show(null); game.gameObject.SetActive(true); Refresh(); }
         /// <summary>Bars and captions in place of the game's controls. 'cut': it was skipped.</summary>
         public void ShowScene(bool on, bool cut = false) { game.gameObject.SetActive(!on); sceneUi.Show(on, cut); Refresh(); }
-        public bool ExitOpen { get { return exit.activeSelf; } }
         /// <summary>Asks before leaving, or goes back to the main menu.</summary>
         public void ShowExit(bool on) { Show(on ? exit : menu); }
         public void ShowPause(bool on) { Show(on ? pause : null); }
@@ -328,7 +375,7 @@ namespace Lakpura
 
             if (b != null)
             {
-                Set(title, (b.Owner == 1 ? "Enemy " : "") + b.Def.Name);
+                Set(title, (b.Owner == 1 ? "Enemy " : "") + b.FullName);
                 string s = "Health " + Mathf.CeilToInt(b.Hp) + "/" + (int)b.MaxHp;
                 if (!b.Done) { s += "\nUnder construction. Villagers can help build"; progress = b.Progress; }
                 else if (b.Owner != 0) s += "\n" + b.Def.Help;

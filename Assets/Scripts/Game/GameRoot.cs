@@ -268,10 +268,8 @@ namespace Lakpura
 
         void Back()
         {
-#if !UNITY_IOS
-            if (!InGame) { hud.ShowExit(!hud.ExitOpen); return; }
-#endif
-            if (!InGame || ended) return;
+            if (!InGame) { hud.MenuBack(); return; }
+            if (ended) return;
             if (Scene != null && !Paused && !hud.Story.IntroOpen) { EndScene(); return; }
             if (Placing) CancelPlacing(); else SetPaused(!Paused);
         }
@@ -301,6 +299,8 @@ namespace Lakpura
                     case EventKind.UnderAttack: hud.Toast(e.By != 0 ? "A " + Defs.Of(e.By).Name.ToLower() + " is attacking!" : "You're under attack!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); break;
                     case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.BuildingDone:
+                        var done = Sim.Get(e.EntityId) as Building;
+                        if (done != null && done.Title.Length > 0) hud.Toast(done.Title + " is ready. Paddy fields nearby give more food");
                         Sfx.Play(Sound.Done);
                         hud.Refresh();
                         break;
@@ -561,6 +561,8 @@ namespace Lakpura
             if (!Placing) return;
             string error = Sim.CmdBuild(0, PlacingType, ghostX, ghostY, Selection);
             if (error != null) { Fail(error); return; }
+            var placed = Sim.Buildings[Sim.Buildings.Count - 1];
+            if (placed.Title.Length > 0) hud.Toast("Your people are building " + placed.Title);
             CancelPlacing();
             Sfx.Play(Sound.Order);
         }

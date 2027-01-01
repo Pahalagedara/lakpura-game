@@ -66,6 +66,9 @@ namespace Lakpura.Sim
         // How far the clouds clear, in tiles. Units see at least as far as soldiers pick fights.
         public const float UnitVision = 8f, HeroVision = 9f, BuildingVision = 5f, TowerVision = 10f;
         public const float ReservoirRange = 6f;
+        /// <summary>Real ancient wewas, given in this order. A mission can bring names of its own time.</summary>
+        public static readonly string[] WewaNames = { "Abhaya Wewa", "Tissa Wewa", "Nuwara Wewa", "Minneriya Wewa", "Kala Wewa",
+            "Giritale Wewa", "Nachchaduwa Wewa", "Kaudulla Wewa", "Padaviya Wewa" };
         public const float ReservoirBonus = 1.4f;
         public const float FarmRate = 0.55f;
         public const float AdvanceTime = 40f;

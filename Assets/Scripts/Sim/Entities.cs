@@ -35,6 +35,8 @@ namespace Lakpura.Sim
         public float Cooldown;
         public int FarmerId; // villager working this paddy field
         public bool Spotted; // the player has seen it
+        public string Title = ""; // its own name, if it has one
+        public string FullName { get { return string.IsNullOrEmpty(Title) ? Def.Name : Title; } }
 
         public BuildingDef Def { get { return Defs.Of(Type); } }
         public int Size { get { return Def.Size; } }

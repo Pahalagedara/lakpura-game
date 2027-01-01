@@ -11,6 +11,7 @@
   "wood": 300,
   "gold": 100,
   "allow": ["Palace", "House", "Storehouse", "Farm", "Reservoir", "Barracks", "ElephantStable", "Watchtower"],
+  "wewas": ["Gamini Wewa", "Jaya Wewa"],
   "map": [
     {"kind": "Clear", "x": 18, "y": 16, "count": 90},
     {"kind": "Path", "x": 30, "y": 20, "count": 40},

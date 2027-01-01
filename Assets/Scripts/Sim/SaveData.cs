@@ -27,6 +27,7 @@ namespace Lakpura.Sim
             public float hp, progress, train, advance, rallyX, rallyZ;
             public bool advancing, rally, spotted;
             public int[] queue;
+            public string title;
         }
 
         public int version = CurrentVersion, nextId, step, standing, stepTicks;
@@ -85,7 +86,7 @@ namespace Lakpura.Sim
                 {
                     id = b.Id, owner = b.Owner, type = (int)b.Type, x = b.TileX, y = b.TileY, farmer = b.FarmerId, rallyTarget = b.RallyTargetId,
                     hp = b.Hp, progress = b.Progress, train = b.TrainProgress, advance = b.AdvanceProgress, rallyX = b.RallyX, rallyZ = b.RallyZ,
-                    advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, queue = b.Queue.ConvertAll(t => (int)t).ToArray()
+                    advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, queue = b.Queue.ConvertAll(t => (int)t).ToArray(), title = b.Title
                 }).ToArray()
             };
             var allowed = new List<int>();
@@ -127,6 +128,7 @@ namespace Lakpura.Sim
                 sim.nextId = d.id;
                 var b = sim.SpawnBuilding(d.owner, (BuildingType)d.type, d.x, d.y, true);
                 b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance;
+                b.Title = d.title ?? "";
                 b.HasRally = d.rally; b.RallyX = d.rallyX; b.RallyZ = d.rallyZ; b.RallyTargetId = d.rallyTarget; b.FarmerId = d.farmer; b.Spotted = d.spotted;
                 foreach (int q in d.queue) b.Queue.Add((UnitType)q);
             }

@@ -57,6 +57,8 @@ namespace Lakpura
 
         public static bool Unlocked(int chapter) { return chapter == 0 || LoadCampaign().finished.Contains(Chapters[chapter - 1]); }
 
+        public static bool Finished(int chapter) { return LoadCampaign().finished.Contains(Chapters[chapter]); }
+
         public static Dictionary<string, int> Flags()
         {
             var d = new Dictionary<string, int>();
@@ -75,6 +77,8 @@ namespace Lakpura
 
         public static void Save(Simulation sim) { Write(SavePath, JsonUtility.ToJson(sim.Save())); }
         public static bool HasSave { get { return File.Exists(SavePath); } }
+        /// <summary>Number of the saved chapter, counted from 0. -1: none.</summary>
+        public static int SavedChapter { get { var s = Read<SaveData>(SavePath); return s == null ? -1 : Array.IndexOf(Chapters, s.mission); } }
         public static void DeleteSave() { try { File.Delete(SavePath); } catch (IOException e) { Debug.LogWarning(e.Message); } }
 
         /// <summary>The saved mission, or null if there is none or it can't be read any more.</summary>
