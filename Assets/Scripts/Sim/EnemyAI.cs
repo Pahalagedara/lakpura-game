@@ -66,7 +66,7 @@ namespace Lakpura.Sim
             var villagers = new List<Unit>();
             var army = new List<Unit>();
             foreach (var u in sim.Units)
-                if (!u.Dead && u.Owner == me) (u.IsMilitary ? army : villagers).Add(u);
+                if (!u.Dead && u.Owner == me) { if (u.IsMilitary) army.Add(u); else if (u.IsWorker) villagers.Add(u); }
 
             AssignVillagers(villagers);
             Defend(army, palace);
@@ -101,6 +101,14 @@ namespace Lakpura.Sim
             {
                 sim.CmdAdvance(me, palace);
                 if (player.Age == 0 && !palace.Advancing && army.Count >= 8) return;
+            }
+
+            if (player.Age == 1 && player.Medicine && army.Count >= 14 && player.CanAfford(Defs.Ages[2].Cost)) sim.CmdAdvance(me, palace);
+            if (player.Age == 2)
+            {
+                var dagoba = sim.Buildings.Find(b => !b.Dead && b.Owner == me && b.Type == BuildingType.Dagoba);
+                if (dagoba == null) { if (unfinished < 2 && player.CanAfford(Defs.Of(BuildingType.Dagoba).Cost)) TryBuild(BuildingType.Dagoba, palace.X, palace.Z, villagers, 4); }
+                else if (dagoba.Done && dagoba.Queue.Count == 0 && player.Get(ResKind.Food) >= 300) sim.CmdTrain(me, dagoba, UnitType.Monk);
             }
 
             // Economy before army, unless the player is already building one up
@@ -250,7 +258,7 @@ namespace Lakpura.Sim
             float bestD = float.MaxValue;
             foreach (var u in sim.Units)
             {
-                if (u.Dead || u.Owner != me || u.IsMilitary) continue;
+                if (u.Dead || u.Owner != me || !u.IsWorker) continue;
                 if (u.Order == Order.Build && u.TargetId == b.Id) return;
                 float d = Simulation.Dist(u, b) + (u.Carrying ? 3f : 0f);
                 if (u.Order != Order.Build && d < bestD) { bestD = d; best = u; }

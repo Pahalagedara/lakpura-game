@@ -87,7 +87,9 @@ namespace Lakpura.Sim
         public float Warning;      // how long a wild elephant has been warning someone
 
         public UnitDef Def { get { return Defs.Of(Type); } }
-        public bool IsMilitary { get { return Type != UnitType.Villager && !Def.Animal; } }
+        public bool IsMilitary { get { return Type != UnitType.Villager && !Def.Animal && !Def.Peaceful; } }
+        /// <summary>Gathers, builds and hunts.</summary>
+        public bool IsWorker { get { return Type == UnitType.Villager; } }
     }
 
     public struct Vec2
@@ -121,7 +123,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid }
 
     public struct SimEvent
     {

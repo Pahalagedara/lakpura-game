@@ -237,13 +237,14 @@ namespace Lakpura
                 bool alongZ = b.Type == BuildingType.Wall && (IsWall(b.TileX, b.TileY - 1) || IsWall(b.TileX, b.TileY + 1));
                 bool alongX = b.Type == BuildingType.Wall && (IsWall(b.TileX - 1, b.TileY) || IsWall(b.TileX + 1, b.TileY));
                 var t = Catalog.Get.Spawn(alongX && alongZ ? "WallCorner" : Catalog.BuildingModel(b.Type, b.Owner), parent);
-                t.rotation = Quaternion.Euler(0, alongZ && !alongX ? 90f : BuildingYaw(b.Type), 0);
+                t.rotation = Quaternion.Euler(0, b.Type == BuildingType.Rock ? b.Id * 67 % 360 : alongZ && !alongX ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
             bool hidden = scene != null && (scene.Def.elsewhere || b.Type == BuildingType.SignalFire || (b.Owner == 0 && !scene.Def.keepBuildings)); // scenes bring their own fires
             if (v.T.gameObject.activeSelf == hidden) v.T.gameObject.SetActive(!hidden);
             if (hidden) return;
             v.T.localScale = new Vector3(1f, b.Done ? 1f : Mathf.Lerp(0.12f, 0.95f, b.Progress), 1f);
+            if (b.Type == BuildingType.Rock) v.T.localScale = new Vector3(2.3f, 2.4f + b.Id * 7 % 5 * 0.45f, 2.3f);
             if (b.Type == BuildingType.Farm) Wither(v, Sim.Drought && !Sim.Watered(b));
             if (b.Type == BuildingType.Ship && Sim.Map.Tiles[Sim.Map.Index((int)b.X, (int)b.Z)] == Lakpura.Sim.Ground.Water)
             {
@@ -262,9 +263,9 @@ namespace Lakpura
                 floor.Frame(b.X, b.Z, b.Size + 0.1f, 0.08f, 0.04f, SelectColor(b.Owner));
                 if (b.HasRally && b.Owner == 0) floor.Ring(new Vector3(b.RallyX, 0.05f, b.RallyZ), 0.25f, 0.1f, new Color32(255, 220, 90, 230));
             }
-            float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
+            float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Dagoba ? 4.3f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
             var at = new Vector3(b.X, top, b.Z);
-            if (selected || !b.Done || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
+            if ((selected && !b.Def.Sacred) || !b.Done || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
             if (!b.Done) bars.Bar(at - up * 0.24f, right, up, b.Size * 0.6f, 0.1f, b.Progress, new Color32(240, 200, 80, 255));
         }
 
@@ -311,7 +312,7 @@ namespace Lakpura
             v.Yaw = Mathf.LerpAngle(v.Yaw, want, 1f - Mathf.Exp(-dt * 10f));
             int swing = Swing(v.Phase);
             v.Phase += dt * (u.Moving ? v.Puppet != null ? StepRate(u, v.Puppet.Rig) : (big ? 7f : 12f) : u.Working ? 7f : 0f);
-            if (u.Working && !u.IsMilitary && Swing(v.Phase) != swing) root.WorkSound(u);
+            if (u.Working && u.IsWorker && Swing(v.Phase) != swing) root.WorkSound(u);
             SetVeil(v, u.VeilTime > 0);
 
             float bob = 0, lean = 0, roll = 0;
@@ -338,6 +339,7 @@ namespace Lakpura
             float r = u.Def.Radius;
             floor.Disc(new Vector3(v.Pos.x, 0.025f, v.Pos.z), r * 1.15f, new Color32(20, 30, 10, 80));
             bool selected = root.IsSelected(u.Id);
+            if (selected && u.Type == UnitType.Monk) floor.Ring(new Vector3(v.Pos.x, 0.03f, v.Pos.z), Defs.MonkRange, 0.07f, new Color32(120, 235, 140, 150), 48);
             if (u.Def.Hero && !selected) floor.Ring(new Vector3(v.Pos.x, 0.032f, v.Pos.z), r * 1.25f, 0.05f, new Color32(255, 205, 70, 200), 14);
             if (u.BoostTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(255, 190, 60, 220), 14);
             if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);

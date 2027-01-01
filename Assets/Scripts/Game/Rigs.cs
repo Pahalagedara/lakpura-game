@@ -73,6 +73,9 @@ namespace Lakpura
                 case "Hero_Vijaya": return Vijaya();
                 case "Hero_Kuveni": return Kuveni();
                 case "Hero_Pandukabhaya": return Pandukabhaya();
+                case "Hero_Tissa": return Tissa();
+                case "Monk": return Monk();
+                case "SaplingBearers": return SaplingBearers();
                 case "Horseman": return Horseman();
                 case "WarElephant": return WarElephant();
                 case "Deer": return Deer();
@@ -276,6 +279,48 @@ namespace Lakpura
         static Rig Vijaya() { return SwordAndCape(Person(14, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8 }, new[] { 11, 12, 13 })); }
 
         static Rig Pandukabhaya() { return SwordAndCape(Person(16, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8, 11 }, new[] { 12, 13, 14, 15 })); }
+
+        static Rig Tissa() { return SwordAndCape(Person(17, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8, 11 }, new[] { 12, 13, 14, 15, 16 })); }
+
+        /// <summary>Walks calmly, with both hands on the bowl.</summary>
+        static Rig Monk()
+        {
+            var r = new Rig(9).Add(Body, None, 0, 0.46f, 0, 3, 4, 5, 6, 7).Add(Skirt, None, 0, 0.46f, 0, 2).Add(Head, Body, 0, 0.69f, 0, 8)
+                .Add(LegB, None, -0.08f, 0.30f, 0, 0).Add(LegA, None, 0.08f, 0.30f, 0, 1);
+            r.Walk = 0.8f; r.StandSeconds = 4f; r.StandFrames = 32;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                if (clip == Clip.Stand || clip == Clip.Work)
+                {
+                    var p = new Pose();
+                    p[Body] = new Turn(-1.5f - s, 0, 0.004f * s); p[Head] = new Turn(-3 + 2 * s, 8 * s);
+                    return p;
+                }
+                var q = Steps(t, 24, 2, 0.015f, 2);
+                q[Skirt] = new Turn(0, 5 * s, roll: 1.5f * s); q[Head] = new Turn(-3);
+                return q;
+            };
+            return r;
+        }
+
+        /// <summary>Two people who carry the sapling between them, in step so that it stays level.</summary>
+        static Rig SaplingBearers()
+        {
+            var r = new Rig(34).Add(BackL, None, -0.09f, 0.30f, -0.72f, 0).Add(FrontL, None, -0.09f, 0.30f, 0.72f, 1).Add(BackR, None, 0.09f, 0.30f, -0.72f, 2).Add(FrontR, None, 0.09f, 0.30f, 0.72f, 3)
+                .Add(Body, None, 0, 0.30f, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33);
+            r.Walk = 0.8f; r.StandSeconds = 3.5f;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                var p = new Pose();
+                if (clip == Clip.Stand || clip == Clip.Work) { p[Body] = new Turn(0, 0, 0.004f * s); return p; }
+                p[FrontL] = p[BackR] = new Turn(32 * s); p[FrontR] = p[BackL] = new Turn(-32 * s);
+                p[Body] = new Turn(0, 0, 0.02f * Mathf.Abs(C(t)), roll: 1.2f * s);
+                return p;
+            };
+            return r;
+        }
 
         static Rig SwordAndCape(Rig r)
         {

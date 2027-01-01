@@ -331,7 +331,7 @@ namespace Lakpura
             for (int i = 0; i < 3; i++) Set(stock[i], p.Get((ResKind)i).ToString());
             Set(population, p.PopUsed + "/" + p.PopCap);
             population.color = p.PopUsed >= p.PopCap ? new Color(1f, 0.5f, 0.4f) : UiKit.Ink;
-            Set(age, Defs.AgeNames[p.Age]);
+            Set(age, Defs.Ages[p.Age].Name);
             int idle = root.IdleVillagers;
             idleButton.gameObject.SetActive(idle > 0);
             Set(idleText, "Idle: " + idle);
@@ -377,11 +377,11 @@ namespace Lakpura
             if (b != null)
             {
                 Set(title, (b.Owner == 1 ? "Enemy " : "") + b.FullName);
-                string s = "Health " + Mathf.CeilToInt(b.Hp) + "/" + (int)b.MaxHp;
+                string s = b.Def.Sacred && b.Done ? "Nobody can harm it" : "Health " + Mathf.CeilToInt(b.Hp) + "/" + (int)b.MaxHp;
                 if (!b.Done) { s += "\nUnder construction. Villagers can help build"; progress = b.Progress; }
                 else if (b.Owner != 0) s += "\n" + b.Def.Help;
                 else if (b.Brewing) { s += "\nMaking strong medicine: +15% health"; progress = b.BrewProgress / Defs.MedicineTime; }
-                else if (b.Advancing) { s += "\nAdvancing to the Kingdom Age"; progress = b.AdvanceProgress / Defs.AdvanceTime; }
+                else if (b.Advancing) { s += "\nAdvancing to the " + Defs.Ages[root.Sim.Players[0].Age + 1].Name; progress = b.AdvanceProgress / Defs.Ages[root.Sim.Players[0].Age + 1].Time; }
                 else if (b.Queue.Count > 0)
                 {
                     var d = Defs.Of(b.Queue[0]);
@@ -400,9 +400,9 @@ namespace Lakpura
             {
                 var u = root.Selection[0];
                 Set(title, u.Def.Name);
-                string s = "Health " + Mathf.CeilToInt(u.Hp) + "/" + (int)u.MaxHp + "   Attack " + u.Def.Damage;
+                string s = "Health " + Mathf.CeilToInt(u.Hp) + "/" + (int)u.MaxHp + (u.Def.Damage > 0 ? "   Attack " + u.Def.Damage : "");
                 if (u.Carrying) s += "\nCarrying " + (int)u.CarryAmount + " " + u.CarryKind.ToString().ToLower();
-                else if (u.IsMilitary) s += "\n" + (u.Def.Ability != null ? u.Def.Ability + ": " + u.Def.AbilityHelp : u.Def.Hint);
+                else if (!u.IsWorker) s += "\n" + (u.Def.Ability != null ? u.Def.Ability + ": " + u.Def.AbilityHelp : u.Def.Hint);
                 else s += "\n" + (u.Order == Order.Idle ? "Idle" : u.Order == Order.Build ? "Building" : u.Order == Order.Hunt ? "Hunting" : u.Order == Order.Gather ? "Gathering" : "Walking");
                 Set(details, s);
             }
@@ -461,9 +461,12 @@ namespace Lakpura
                     var t = type; var d = Defs.Of(t);
                     Add(d.Name, Catalog.UnitIcon(t), d.Cost.ToString(), UiKit.Button, () => p.Age >= d.Age && p.CanAfford(d.Cost) && p.PopUsed < p.PopCap, () => root.Train(t));
                 }
-                if (b.Done && b.Type == BuildingType.Palace && p.Age == 0)
-                    Add("Advance", Catalog.BuildingIcon(BuildingType.ElephantStable), Defs.AdvanceCost.ToString(), UiKit.Accent,
-                        () => p.CanAfford(Defs.AdvanceCost) && root.Sim.HasFinished(0, BuildingType.Barracks), root.Advance);
+                if (b.Done && b.Type == BuildingType.Palace && p.Age + 1 < Defs.Ages.Length)
+                {
+                    var next = Defs.Ages[p.Age + 1];
+                    Add(next.Name, Catalog.BuildingIcon(p.Age == 0 ? BuildingType.ElephantStable : BuildingType.Dagoba), next.Cost.ToString(), UiKit.Accent,
+                        () => !b.Advancing && p.CanAfford(next.Cost) && root.Sim.HasFinished(0, next.Needs), root.Advance);
+                }
                 if (root.Sim.WhyNoMedicine(0, b) == null)
                     Add("Strong medicine", Catalog.BuildingIcon(BuildingType.Hospital), Defs.MedicineCost.ToString(), UiKit.Accent, () => p.CanAfford(Defs.MedicineCost), root.Medicine);
                 if (b.Done && b.Def.Trains.Length > 0) Add("Cancel\nlast", null, "", UiKit.Bad, () => b.Queue.Count > 0, root.CancelTrain);
@@ -484,7 +487,7 @@ namespace Lakpura
             {
                 // Most used first
                 BuildingType[] order = { BuildingType.House, BuildingType.Farm, BuildingType.Storehouse, BuildingType.Barracks,
-                    BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Palace };
+                    BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Dagoba, BuildingType.Palace };
                 foreach (var type in order)
                 {
                     if (!root.Sim.CanBuildType(0, type)) continue;

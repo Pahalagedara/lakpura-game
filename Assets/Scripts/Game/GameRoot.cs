@@ -310,10 +310,15 @@ namespace Lakpura
                 if (e.Kind == EventKind.Vanished) View.Forget(e.EntityId);
                 if (!InGame) continue;
                 if (e.Kind == EventKind.BuildingDestroyed && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Crash);
-                if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the Kingdom Age");
+                if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the " + Defs.Ages[Sim.Players[1].Age].Name);
                 if (e.Kind == EventKind.Warned) { hud.Toast("A wild elephant is warning you. Move away!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.DrivenOff && InSight(e.X, e.Z)) hud.Toast("The " + Defs.Of(e.Type).Name.ToLower() + " has run away");
-                if (e.Kind == EventKind.GuideWaits) hud.Toast(Defs.Of(e.Type).Name + " is waiting for you");
+                if (e.Kind == EventKind.GuideWaits) 
+                {
+                    string waits = Sim.Mission != null ? Sim.Mission.Current.guide.waits : null;
+                    hud.Toast(string.IsNullOrEmpty(waits) ? Defs.Of(e.Type).Name + " is waiting for you" : Texts.Get(waits));
+                }
+                if (e.Kind == EventKind.GuideAfraid) { hud.Toast("They've stopped. Drive the " + Defs.Of(e.By).Name.ToLower() + " away first"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.Alarm) { hud.Toast("A guard has raised the alarm!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Owner != 0) continue;
                 switch (e.Kind)
@@ -322,10 +327,11 @@ namespace Lakpura
                     case EventKind.FoodLow: hud.Toast("Food is running out! Your people need to eat"); Sfx.Play(Sound.Alarm); break;
                     case EventKind.PersonLeft: hud.Toast("There is no food. Someone has left the city"); hud.PingMinimap(e.X, e.Z); break;
                     case EventKind.MedicineReady: hud.Toast("Strong medicine is ready! All your people have 15% more health"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
-                    case EventKind.AgeUp: hud.Toast("Kingdom Age! Elephant stables and watchtowers unlocked"); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
+                    case EventKind.AgeUp: hud.Toast(Defs.Ages[Sim.Players[0].Age].Name + "! " + Defs.Ages[Sim.Players[0].Age].News); Sfx.Play(Sound.AgeUp); hud.Refresh(); break;
                     case EventKind.BuildingDone:
                         var done = Sim.Get(e.EntityId) as Building;
                         if (done != null && done.Title.Length > 0) hud.Toast(done.Title + " is ready. Paddy fields nearby give more food");
+                        else if (done != null && done.Type == BuildingType.Dagoba) hud.Toast("The dagoba is finished. Monks can come to live here");
                         Sfx.Play(Sound.Done);
                         hud.Refresh();
                         break;
@@ -354,7 +360,7 @@ namespace Lakpura
         public bool IsSelected(int id) { return selectedIds.Contains(id); }
         public Building SelectedBuildingEntity { get { return Sim.Get(SelectedBuilding) as Building; } }
 
-        public bool HasVillagers { get { foreach (var u in Selection) if (!u.IsMilitary) return true; return false; } }
+        public bool HasVillagers { get { foreach (var u in Selection) if (u.IsWorker) return true; return false; } }
         public bool HasSoldiers { get { foreach (var u in Selection) if (u.IsMilitary) return true; return false; } }
 
         public void ClearSelection()
@@ -409,25 +415,26 @@ namespace Lakpura
                 found.Add(u);
                 soldiers |= u.IsMilitary;
             }
-            if (soldiers) found.RemoveAll(u => !u.IsMilitary); // soldiers win over villagers caught in the box
+            if (soldiers) found.RemoveAll(u => u.IsWorker); // soldiers win over villagers caught in the box
             if (found.Count > 0) Select(found);
         }
 
         public void SelectArmy()
         {
             var army = Sim.Units.FindAll(u => u.Owner == 0 && u.IsMilitary);
+            if (army.Count > 0) army.AddRange(Sim.Units.FindAll(u => u.Owner == 0 && u.Type == UnitType.Monk)); // they look after the soldiers
             if (army.Count == 0) { hud.Toast("No soldiers yet. Build a barracks first"); return; }
             Select(army);
         }
 
         public int IdleVillagers
         {
-            get { int n = 0; foreach (var u in Sim.Units) if (u.Owner == 0 && !u.IsMilitary && u.Order == Order.Idle) n++; return n; }
+            get { int n = 0; foreach (var u in Sim.Units) if (u.Owner == 0 && u.IsWorker && u.Order == Order.Idle) n++; return n; }
         }
 
         public void SelectIdle()
         {
-            var idle = Sim.Units.FindAll(u => u.Owner == 0 && !u.IsMilitary && u.Order == Order.Idle);
+            var idle = Sim.Units.FindAll(u => u.Owner == 0 && u.IsWorker && u.Order == Order.Idle);
             if (idle.Count == 0) return;
             var pick = idle[idleCursor++ % idle.Count];
             Select(new List<Unit> { pick });
@@ -503,7 +510,7 @@ namespace Lakpura
             }
             if (building != null) { SelectBuilding(building); return; }
             ClearSelection();
-            if (unit != null && Sim.Mission != null && unit == Sim.Mission.Guide) hud.Toast(unit.Def.Name + " leads the way. Follow with your soldiers");
+            if (unit != null && Sim.Mission != null && unit == Sim.Mission.Guide) hud.Toast(unit.Def.Name + " leads the way. Stay close");
             if (Simulation.IsAnimal(unit)) hud.Toast(unit.Def.Name + ". " + unit.Def.Hint);
         }
 
@@ -514,14 +521,15 @@ namespace Lakpura
             {
                 // Villagers can use a building that needs work; otherwise tapping it selects it
                 bool drop = false;
-                foreach (var u in Selection) drop |= !u.IsMilitary && u.Carrying;
+                foreach (var u in Selection) drop |= u.IsWorker && u.Carrying;
                 bool useful = HasVillagers && (!building.Done || building.Hp < building.MaxHp || building.Type == BuildingType.Farm || (building.IsDropOff && drop));
                 if (building.Type == BuildingType.Hospital && building.Done) useful |= Selection.Exists(u => u.Hp < u.MaxHp); // off to be healed
                 if (!useful) { SelectBuilding(building); return; }
             }
 
-            bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Simulation.Hostile(0, hit.Owner));
-            if (animal && ((Unit)hit).Def.Temper > 0 && !HasSoldiers) hud.Toast("That's dangerous work for villagers. Send soldiers");
+            bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Simulation.Foe(0, hit));
+            if (animal && !HasSoldiers && !HasVillagers) { }
+            else if (animal && ((Unit)hit).Def.Temper > 0 && !HasSoldiers) hud.Toast("That's dangerous work for villagers. Send soldiers");
             else if (animal && !((Unit)hit).Def.Timid && !HasSoldiers && Selection.Count < 3) hud.Toast("Wild boar fight back. Three villagers together are safer");
             if (hit != null && (enemy || (building != null && building.Owner == 0) || (hit is ResourceNode && HasVillagers)))
             {
@@ -551,7 +559,7 @@ namespace Lakpura
         public void BeginPlacing(BuildingType type)
         {
             var d = Defs.Of(type);
-            if (Sim.Players[0].Age < d.Age) { Fail("Needs the " + Defs.AgeNames[d.Age]); return; }
+            if (Sim.Players[0].Age < d.Age) { Fail("Needs the " + Defs.Ages[d.Age].Name); return; }
             if (!Sim.Players[0].CanAfford(d.Cost)) { Fail("Not enough resources"); return; }
             PlacingType = type;
             Placing = true;

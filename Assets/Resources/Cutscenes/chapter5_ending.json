@@ -1,0 +1,48 @@
+{
+  "length": 40, "dawnFrom": 2, "dawnTo": 26, "fadeOut": true, "elsewhere": true,
+  "clear": [
+    {"x": 24.5, "y": 43, "r": 17}
+  ],
+  "actors": [
+    {"id": "dagoba", "model": "Dagoba", "x": 26.5, "y": 35, "yaw": 0},
+    {"id": "house0", "model": "House_Blue", "x": 17.5, "y": 40, "yaw": 70},
+    {"id": "house1", "model": "House_Blue", "x": 18.6, "y": 36.2, "yaw": 40},
+    {"id": "banner0", "model": "Banner_Blue", "x": 22.3, "y": 38.6, "yaw": 0},
+    {"id": "banner1", "model": "Banner_Blue", "x": 30, "y": 38.8, "yaw": 0},
+    {"id": "bearers", "model": "SaplingBearers", "x": 33.5, "y": 46.5, "yaw": 270, "until": 8.6, "moves": [{"t": 0.2, "seconds": 5.6, "x": 26, "y": 45.7, "face": 270}]},
+    {"id": "sapling", "model": "BoSapling", "x": 24.5, "y": 45.5, "yaw": 30, "from": 8.6},
+    {"id": "king", "model": "Hero_Tissa", "x": 23.7, "y": 43.6, "yaw": 20},
+    {"id": "sanghamitta", "model": "Monk", "x": 25.4, "y": 43.7, "yaw": 340},
+    {"id": "mahinda", "model": "Monk", "x": 26.4, "y": 43, "yaw": 330},
+    {"id": "monk0", "model": "Monk", "x": 21.5, "y": 43, "yaw": 45},
+    {"id": "monk1", "model": "Monk", "x": 20.8, "y": 43.8, "yaw": 60},
+    {"id": "monk2", "model": "Monk", "x": 27.7, "y": 42.8, "yaw": 320},
+    {"id": "man0", "model": "Villager_Blue", "x": 21.9, "y": 44.6, "yaw": 70},
+    {"id": "man1", "model": "Villager_Blue", "x": 22.1, "y": 46.3, "yaw": 105},
+    {"id": "man2", "model": "Villager_Blue", "x": 27.2, "y": 44.4, "yaw": 290},
+    {"id": "man3", "model": "Villager_Blue", "x": 28.4, "y": 47.3, "yaw": 245},
+    {"id": "man4", "model": "Villager_Blue", "x": 23, "y": 47.7, "yaw": 150},
+    {"id": "man5", "model": "Villager_Blue", "x": 26.2, "y": 47.6, "yaw": 210},
+    {"id": "guard0", "model": "Spearman_Blue", "x": 20.2, "y": 47.5, "yaw": 100},
+    {"id": "guard1", "model": "Spearman_Blue", "x": 30.3, "y": 48, "yaw": 245}
+  ],
+  "shots": [
+    {"t": 0, "seconds": 5.8, "a": {"x": 29, "y": 45.5, "h": 0.3, "distance": 13, "pitch": 20, "yaw": 196}, "b": {"x": 26.5, "y": 45, "h": 0.4, "distance": 9.5, "pitch": 17, "yaw": 190}},
+    {"t": 6, "seconds": 2.5, "a": {"x": 25.4, "y": 43.7, "h": 0.75, "distance": 3.6, "pitch": 8, "yaw": 172}, "b": {"x": 25.4, "y": 43.7, "h": 0.75, "distance": 3.2, "pitch": 7, "yaw": 176}},
+    {"t": 8.7, "seconds": 4.9, "a": {"x": 24.5, "y": 45.3, "h": 0.6, "distance": 4.6, "pitch": 14, "yaw": 184}, "b": {"x": 24.5, "y": 45.1, "h": 0.7, "distance": 3.7, "pitch": 11, "yaw": 182}},
+    {"t": 13.8, "seconds": 4.4, "a": {"x": 23.7, "y": 43.6, "h": 0.75, "distance": 3, "pitch": 7, "yaw": 206}, "b": {"x": 23.7, "y": 43.6, "h": 0.75, "distance": 2.7, "pitch": 6, "yaw": 203}},
+    {"t": 18.4, "seconds": 4.6, "a": {"x": 25.4, "y": 43.7, "h": 0.75, "distance": 3, "pitch": 7, "yaw": 164}, "b": {"x": 25.4, "y": 43.7, "h": 0.75, "distance": 2.7, "pitch": 6, "yaw": 167}},
+    {"t": 23.2, "seconds": 4, "a": {"x": 23.7, "y": 43.6, "h": 0.75, "distance": 2.8, "pitch": 6, "yaw": 202}, "b": {"x": 23.7, "y": 43.6, "h": 0.75, "distance": 2.5, "pitch": 5, "yaw": 200}},
+    {"t": 27.4, "seconds": 12, "a": {"x": 24.5, "y": 45, "h": 0.6, "distance": 5.5, "pitch": 12, "yaw": 182}, "b": {"x": 25, "y": 42, "h": 0.5, "distance": 20, "pitch": 26, "yaw": 180}}
+  ],
+  "captions": [
+    {"t": 3.4, "seconds": 4.8, "speaker": "name.sanghamitta", "text": "ch5.end1"},
+    {"t": 13.9, "seconds": 4.2, "speaker": "name.tissa", "text": "ch5.end2"},
+    {"t": 18.5, "seconds": 4.4, "speaker": "name.sanghamitta", "text": "ch5.end3"},
+    {"t": 23.3, "seconds": 3.9, "speaker": "name.tissa", "text": "ch5.end4"},
+    {"t": 28.6, "seconds": 3.6, "speaker": "name.villager", "text": "ch5.end5"}
+  ],
+  "sounds": [
+    {"t": 8.9, "sound": "AgeUp"}
+  ]
+}

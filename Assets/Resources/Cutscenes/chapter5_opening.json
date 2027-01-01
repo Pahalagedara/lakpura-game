@@ -1,0 +1,45 @@
+{
+  "length": 31, "dawnFrom": 2, "dawnTo": 20, "keepBuildings": true,
+  "clear": [
+    {"x": 18, "y": 33, "r": 12},
+    {"x": 48, "y": 34, "r": 11}
+  ],
+  "actors": [
+    {"id": "king", "model": "Hero_Tissa", "x": 18.5, "y": 34.5, "yaw": 0, "moves": [{"t": 26.4, "seconds": 0.01, "x": 18.5, "y": 34.5, "face": 180}]},
+    {"id": "man0", "model": "Villager_Blue", "x": 17.3, "y": 36.3, "yaw": 180},
+    {"id": "man1", "model": "Villager_Blue", "x": 18.1, "y": 36.3, "yaw": 180},
+    {"id": "man2", "model": "Villager_Blue", "x": 18.9, "y": 36.3, "yaw": 180},
+    {"id": "man3", "model": "Villager_Blue", "x": 19.7, "y": 36.3, "yaw": 180},
+    {"id": "man4", "model": "Villager_Blue", "x": 17.3, "y": 37.2, "yaw": 180},
+    {"id": "man5", "model": "Villager_Blue", "x": 18.1, "y": 37.2, "yaw": 180},
+    {"id": "man6", "model": "Villager_Blue", "x": 18.9, "y": 37.2, "yaw": 180},
+    {"id": "man7", "model": "Villager_Blue", "x": 19.7, "y": 37.2, "yaw": 180},
+    {"id": "man8", "model": "Villager_Blue", "x": 17.3, "y": 38.1, "yaw": 180},
+    {"id": "man9", "model": "Villager_Blue", "x": 18.1, "y": 38.1, "yaw": 180},
+    {"id": "spear0", "model": "Spearman_Blue", "x": 17.3, "y": 31.0, "yaw": 180},
+    {"id": "spear1", "model": "Spearman_Blue", "x": 18.1, "y": 31.0, "yaw": 180},
+    {"id": "spear2", "model": "Spearman_Blue", "x": 18.9, "y": 31.0, "yaw": 180},
+    {"id": "spear3", "model": "Spearman_Blue", "x": 19.7, "y": 31.0, "yaw": 180},
+    {"id": "stag", "model": "Deer", "x": 44, "y": 33.5, "yaw": 70, "until": 24, "moves": [{"t": 14.2, "seconds": 3.5, "x": 47.5, "y": 34.6, "face": 40}]}
+  ],
+  "shots": [
+    {"t": 0, "seconds": 5.6, "a": {"x": 17.5, "y": 37, "h": 0.3, "distance": 17, "pitch": 26, "yaw": 200}, "b": {"x": 18.5, "y": 35.6, "h": 0.5, "distance": 8.5, "pitch": 18, "yaw": 212}},
+    {"t": 5.9, "seconds": 5.9, "a": {"x": 18.7, "y": 35.4, "h": 0.65, "distance": 5, "pitch": 10, "yaw": 262}, "b": {"x": 18.7, "y": 35.4, "h": 0.65, "distance": 4.4, "pitch": 9, "yaw": 266}},
+    {"t": 12.1, "seconds": 1.9, "a": {"x": 18.5, "y": 34.5, "h": 0.75, "distance": 2.9, "pitch": 7, "yaw": 246}, "b": {"x": 18.5, "y": 34.5, "h": 0.75, "distance": 2.7, "pitch": 6, "yaw": 243}},
+    {"t": 14.2, "seconds": 5.4, "a": {"x": 46, "y": 34, "h": 0.5, "distance": 12, "pitch": 16, "yaw": 80}, "b": {"x": 47.8, "y": 34.6, "h": 0.5, "distance": 7.5, "pitch": 12, "yaw": 92}},
+    {"t": 19.9, "seconds": 2.9, "a": {"x": 18.7, "y": 35.4, "h": 0.65, "distance": 5, "pitch": 10, "yaw": 262}, "b": {"x": 18.7, "y": 35.4, "h": 0.65, "distance": 4.6, "pitch": 9, "yaw": 264}},
+    {"t": 23, "seconds": 3.2, "a": {"x": 18.5, "y": 34.5, "h": 0.75, "distance": 2.8, "pitch": 7, "yaw": 246}, "b": {"x": 18.5, "y": 34.5, "h": 0.75, "distance": 2.5, "pitch": 6, "yaw": 242}},
+    {"t": 26.4, "seconds": 4.6, "a": {"x": 18.5, "y": 34.3, "h": 0.3, "distance": 11, "pitch": 36, "yaw": 45}, "b": {"x": 18.5, "y": 34, "h": 0, "distance": 21, "pitch": 48, "yaw": 45}}
+  ],
+  "captions": [
+    {"t": 1.5, "seconds": 4.3, "speaker": "name.villager", "text": "ch5.open1"},
+    {"t": 6.1, "seconds": 1.6, "speaker": "name.tissa", "text": "ch5.open2"},
+    {"t": 7.9, "seconds": 4, "speaker": "name.villager", "text": "ch5.open3"},
+    {"t": 12.3, "seconds": 3.6, "speaker": "name.tissa", "text": "ch5.open4"},
+    {"t": 20.1, "seconds": 2.6, "speaker": "name.villager", "text": "ch5.open5"},
+    {"t": 23.2, "seconds": 3.1, "speaker": "name.tissa", "text": "ch5.open6"}
+  ],
+  "sounds": [
+
+  ]
+}

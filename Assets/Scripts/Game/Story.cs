@@ -39,7 +39,7 @@ namespace Lakpura
     public static class Story
     {
         /// <summary>In playing order. Add a chapter here once its file exists.</summary>
-        public static readonly string[] Chapters = { "chapter1", "chapter2", "chapter3", "chapter4" };
+        public static readonly string[] Chapters = { "chapter1", "chapter2", "chapter3", "chapter4", "chapter5" };
 
         [Serializable] class Campaign { public List<string> finished = new List<string>(); public SaveData.Pair[] flags = new SaveData.Pair[0]; }
 

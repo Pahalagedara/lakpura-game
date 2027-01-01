@@ -139,14 +139,15 @@ namespace Lakpura.Sim
             float left = Simulation.Dist(guide.X, guide.Z, g.x, g.y);
             var follower = Find(g.follower);
             float gap = follower == null ? float.MaxValue : Simulation.Dist(guide, follower);
+            var danger = g.careful ? sim.DangerNear(guide, Defs.RoadDanger + (guide.Order == Order.Move ? 0f : 1.5f)) : null;
             bool ahead = follower != null && Simulation.Dist(follower.X, follower.Z, g.x, g.y) <= left; // no need to wait for them
             if (guide.Order == Order.Move)
             {
-                if (ahead || gap <= Defs.GuideWaits) return;
+                if (danger == null && (ahead || gap <= Defs.GuideWaits)) return;
                 sim.Halt(guide);
-                sim.Emit(EventKind.GuideWaits, guide);
+                if (danger != null) sim.Emit(EventKind.GuideAfraid, guide, false, danger.Type); else sim.Emit(EventKind.GuideWaits, guide);
             }
-            else if (left > 1f && (ahead || gap <= Defs.GuideGoesOn)) { sim.Send(guide, g.x, g.y); return; }
+            else if (danger == null && left > 1f && (ahead || gap <= Defs.GuideGoesOn)) { sim.Send(guide, g.x, g.y); return; }
             if (follower == null || gap < 0.1f) return;
             guide.FaceX = (follower.X - guide.X) / gap; guide.FaceZ = (follower.Z - guide.Z) / gap;
         }
@@ -252,6 +253,7 @@ namespace Lakpura.Sim
                     return held >= t.seconds;
                 case TriggerType.GroupDefeated: return GroupDefeated(t.group);
                 case TriggerType.TasksDone: return CountTasks() >= t.count;
+                case TriggerType.Age: return sim.Players[t.owner].Age >= t.count;
                 case TriggerType.People: return sim.People(t.owner) >= t.count;
                 case TriggerType.DialogueEnded: return dialogues.Count == 0;
                 default: return chosen >= 0;
@@ -286,6 +288,7 @@ namespace Lakpura.Sim
                 else if (t.type == "BuildingFinished") Add(list, t.building, Count(t.building, t.owner, true), t.count);
                 else if (t.type == "BuildingDestroyed") Add(list, t.building, standing - Count(t.building, t.owner, false), t.count);
                 else if (t.type == "HoldTime") Add(list, "Time", (int)held, (int)t.seconds);
+                else if (t.type == "Age") Add(list, "Age" + t.count, sim.Players[t.owner].Age >= t.count ? 1 : 0, 1);
                 else if (t.type == "People") Add(list, "People", sim.People(t.owner), t.count);
                 else if (t.type == "TasksDone") Add(list, "Tasks", CountTasks(), t.count);
             }

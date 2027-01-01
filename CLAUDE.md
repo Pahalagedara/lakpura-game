@@ -120,6 +120,9 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Units | Hero_Vijaya | 206 | 0.64 x 1.18 x 0.63 |
 | Units | Hero_Kuveni | 275 | 0.53 x 1.33 x 0.50 |
 | Units | Hero_Pandukabhaya | 258 | 0.64 x 1.15 x 0.63 |
+| Units | Hero_Tissa | 280 | 0.64 x 1.20 x 0.63 |
+| Units | SaplingBearers | 725 | 0.72 x 1.70 x 2.00 |
+| Props | BoSapling | 207 | 0.62 x 1.16 x 0.54 |
 | Units | YakkhaWarrior | 366 | 0.68 x 1.14 x 0.64 |
 | Buildings | YakkhaHut | 206 | 1.96 x 1.56 x 1.90 |
 | Props | VijayaShip | 284 | 2.34 x 3.20 x 4.03 |

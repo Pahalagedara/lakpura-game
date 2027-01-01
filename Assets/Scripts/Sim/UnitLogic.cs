@@ -29,7 +29,7 @@ namespace Lakpura.Sim
                 case Order.Attack:
                     if (u.Guarding && Dist(u.X, u.Z, u.PostX, u.PostZ) > Defs.ChaseRange) { BackToPost(u); break; }
                     var t = Get(u.TargetId);
-                    if (t == null || !(Hostile(u.Owner, t.Owner) || IsAnimal(t)) || HiddenFrom(u.Owner, t) || DrivenOff(t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
+                    if (t == null || !(Foe(u.Owner, t) || IsAnimal(t)) || HiddenFrom(u.Owner, t) || DrivenOff(t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
                     else Fight(u, t, dt);
                     break;
                 case Order.Gather: UpdateGather(u, dt); break;
@@ -62,7 +62,7 @@ namespace Lakpura.Sim
             if (Mission.Alarmed) return;
             bool sees = false;
             foreach (var o in Units)
-                if (!o.Dead && Hostile(u.Owner, o.Owner) && !HiddenFrom(u.Owner, o) && Dist(u, o) <= Defs.SentrySight) { sees = true; break; }
+                if (!o.Dead && Foe(u.Owner, o) && !HiddenFrom(u.Owner, o) && Dist(u, o) <= Defs.SentrySight) { sees = true; break; }
             u.SpotTime = sees ? u.SpotTime + dt : Math.Max(0f, u.SpotTime - dt * 0.5f);
             if (u.SpotTime >= Defs.SentryDelay) Mission.RaiseAlarm(u);
         }
@@ -91,7 +91,7 @@ namespace Lakpura.Sim
         void UpdateAttackMove(Unit u, float dt)
         {
             var target = Get(u.TargetId);
-            if (target != null && HiddenFrom(u.Owner, target)) target = null;
+            if (target != null && (HiddenFrom(u.Owner, target) || DrivenOff(target))) target = null;
             if (u.AcquireTimer <= 0)
             {
                 u.AcquireTimer = 0.5f;
@@ -160,15 +160,18 @@ namespace Lakpura.Sim
             var node = target as ResourceNode;
             if (node != null)
             {
-                float amount = Math.Min(node.Amount, (node.Carcass != 0 ? Defs.MeatRate : Defs.GatherRate(node.Kind)) * dt);
+                float amount = Math.Min(node.Amount, (node.Carcass != 0 ? Defs.MeatRate : Defs.GatherRate(node.Kind)) * Haste(u) * dt);
                 u.CarryAmount += amount * Skill(u);
                 node.Amount -= amount;
                 if (node.Amount <= 0.001f) node.Dead = true;
             }
-            else u.CarryAmount += Defs.FarmRate * FarmBonus(farm) * Skill(u) * dt;
+            else u.CarryAmount += Defs.FarmRate * FarmBonus(farm) * Skill(u) * Haste(u) * dt;
         }
 
         float Skill(Unit u) { return u.Owner == 0 ? 1f + GatherBonus : 1f; }
+
+        /// <summary>Villagers near King Tissa work faster for a while.</summary>
+        static float Haste(Unit u) { return u.IsWorker && u.BoostTime > 0 ? Defs.HelpingBonus : 1f; }
 
         static bool Works(Unit farmer, Building farm)
         {
@@ -262,7 +265,7 @@ namespace Lakpura.Sim
             u.Working = true;
             if (b.Done) { b.Hp = Math.Min(b.MaxHp, b.Hp + 8f * dt); return; }
 
-            float step = Math.Min(dt / b.Def.BuildTime, 1f - b.Progress);
+            float step = Math.Min(Haste(u) * dt / b.Def.BuildTime, 1f - b.Progress);
             b.Progress += step;
             b.Hp = Math.Min(b.MaxHp, b.Hp + b.MaxHp * 0.9f * step);
             if (b.Progress >= 0.9999f)
@@ -431,7 +434,7 @@ namespace Lakpura.Sim
 
         void Nudge(Unit u, float dx, float dz)
         {
-            if (u.Working && !u.IsMilitary) return;
+            if (u.Working && u.IsWorker) return;
             if (Map.WalkableAt(u.X + dx, u.Z + dz)) { u.X += dx; u.Z += dz; }
         }
     }

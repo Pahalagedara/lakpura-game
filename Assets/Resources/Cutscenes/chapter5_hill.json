@@ -1,0 +1,40 @@
+{
+  "length": 37, "keepBuildings": true,
+  "clear": [
+    {"x": 47, "y": 34, "r": 13}
+  ],
+  "actors": [
+    {"id": "king", "model": "Hero_Tissa", "x": 42.6, "y": 34.4, "yaw": 90, "moves": [{"t": 0.3, "seconds": 3, "x": 45.7, "y": 34.4, "face": 90}, {"t": 11, "seconds": 1.2, "x": 47.3, "y": 34.4, "face": 90}]},
+    {"id": "stag", "model": "Deer", "x": 46.6, "y": 33.2, "yaw": 60, "moves": [{"t": 5.2, "seconds": 3, "x": 50.2, "y": 29.8, "face": 20}]},
+    {"id": "mango", "model": "TreeLarge", "x": 50.6, "y": 37.3, "yaw": 20, "scale": 1.9},
+    {"id": "mango2", "model": "TreeLarge", "x": 52.4, "y": 32.4, "yaw": 140, "scale": 1.6},
+    {"id": "mahinda", "model": "Monk", "x": 49.5, "y": 34.5, "yaw": 270},
+    {"id": "monk0", "model": "Monk", "x": 50.6, "y": 33.1, "yaw": 270},
+    {"id": "monk1", "model": "Monk", "x": 51.3, "y": 34.2, "yaw": 270},
+    {"id": "monk2", "model": "Monk", "x": 51.2, "y": 35.5, "yaw": 270},
+    {"id": "monk3", "model": "Monk", "x": 50.2, "y": 36.5, "yaw": 270}
+  ],
+  "shots": [
+    {"t": 0, "seconds": 5, "a": {"x": 44, "y": 34.3, "h": 0.5, "distance": 8, "pitch": 15, "yaw": 84}, "b": {"x": 46, "y": 34, "h": 0.5, "distance": 6.5, "pitch": 12, "yaw": 88}},
+    {"t": 5.2, "seconds": 3.4, "a": {"x": 49.5, "y": 34.5, "h": 0.7, "distance": 4.6, "pitch": 7, "yaw": 96}, "b": {"x": 49.5, "y": 34.5, "h": 0.75, "distance": 3, "pitch": 6, "yaw": 92}},
+    {"t": 8.8, "seconds": 4.4, "a": {"x": 46.3, "y": 34.4, "h": 0.75, "distance": 3.6, "pitch": 7, "yaw": 276}, "b": {"x": 47.3, "y": 34.4, "h": 0.75, "distance": 2.8, "pitch": 6, "yaw": 272}},
+    {"t": 13.4, "seconds": 5.4, "a": {"x": 48.4, "y": 34.5, "h": 0.6, "distance": 5.2, "pitch": 10, "yaw": 8}, "b": {"x": 48.4, "y": 34.5, "h": 0.6, "distance": 4.6, "pitch": 9, "yaw": 2}},
+    {"t": 19, "seconds": 3.6, "a": {"x": 47.3, "y": 34.4, "h": 0.75, "distance": 2.7, "pitch": 6, "yaw": 284}, "b": {"x": 47.3, "y": 34.4, "h": 0.75, "distance": 2.4, "pitch": 5, "yaw": 280}},
+    {"t": 22.8, "seconds": 2.4, "a": {"x": 49.5, "y": 34.5, "h": 0.75, "distance": 2.7, "pitch": 6, "yaw": 84}, "b": {"x": 49.5, "y": 34.5, "h": 0.75, "distance": 2.5, "pitch": 5, "yaw": 86}},
+    {"t": 25.4, "seconds": 4.4, "a": {"x": 47.3, "y": 34.4, "h": 0.9, "distance": 2.8, "pitch": 2, "yaw": 268}, "b": {"x": 47.3, "y": 34.4, "h": 1, "distance": 3.4, "pitch": 1, "yaw": 264}},
+    {"t": 30, "seconds": 7, "a": {"x": 48.6, "y": 34.5, "h": 0.6, "distance": 6, "pitch": 12, "yaw": 20}, "b": {"x": 48.8, "y": 34.3, "h": 0.3, "distance": 14, "pitch": 26, "yaw": 40}}
+  ],
+  "captions": [
+    {"t": 1, "seconds": 3.2, "speaker": "name.tissa", "text": "ch5.hill1"},
+    {"t": 6, "seconds": 2, "speaker": "name.mahinda", "text": "ch5.hill2"},
+    {"t": 9, "seconds": 4.1, "speaker": "name.tissa", "text": "ch5.hill3"},
+    {"t": 13.5, "seconds": 5.3, "speaker": "name.mahinda", "text": "ch5.hill4"},
+    {"t": 19.1, "seconds": 3.5, "speaker": "name.tissa", "text": "ch5.hill5"},
+    {"t": 23, "seconds": 2, "speaker": "name.mahinda", "text": "ch5.hill6"},
+    {"t": 25.9, "seconds": 3.5, "speaker": "name.tissa", "text": "ch5.hill7"},
+    {"t": 30.6, "seconds": 3.6, "speaker": "name.mahinda", "text": "ch5.hill8"}
+  ],
+  "sounds": [
+    {"t": 34.2, "sound": "AgeUp"}
+  ]
+}

@@ -59,6 +59,12 @@ namespace Lakpura.Sim
         /// <summary>Who fights on sight. Neutral people fight nobody, and animals are left alone until someone goes after them.</summary>
         public static bool Hostile(int a, int b) { return a >= 0 && b >= 0 && a != b && a != Neutral && b != Neutral && a != Wild && b != Wild; }
 
+        /// <summary>Sacred places, monks and the people with them: nobody attacks these.</summary>
+        public static bool Safe(Entity e) { var b = e as Building; return b != null ? b.Def.Sacred : e is Unit && ((Unit)e).Def.Peaceful; }
+
+        /// <summary>Whether this owner's people fight it.</summary>
+        public static bool Foe(int owner, Entity e) { return Hostile(owner, e.Owner) && !Safe(e); }
+
         public bool CanBuildType(int owner, BuildingType t) { return !Defs.Of(t).Fixed && (owner != 0 || Allowed == null || Allowed.Contains(t)); }
 
         /// <summary>What an owner can train at a building.</summary>
@@ -236,10 +242,10 @@ namespace Lakpura.Sim
                 var n = target as ResourceNode;
                 var animal = IsAnimal(target) ? (Unit)target : null;
                 u.Prey = animal != null ? animal.Type : n != null ? n.Carcass : 0;
-                if (animal != null && !u.IsMilitary) { SetOrder(u, Order.Hunt, animal.Id); u.GatherKind = ResKind.Food; }
-                else if (animal != null || Hostile(owner, target.Owner)) SetOrder(u, Order.Attack, target.Id);
-                else if (n != null && !u.IsMilitary) { SetOrder(u, Order.Gather, n.Id); u.GatherKind = n.Kind; }
-                else if (b != null && b.Owner == owner && !u.IsMilitary)
+                if (animal != null && u.IsWorker) { SetOrder(u, Order.Hunt, animal.Id); u.GatherKind = ResKind.Food; }
+                else if (!u.Def.Peaceful && (animal != null || Foe(owner, target))) SetOrder(u, Order.Attack, target.Id);
+                else if (n != null && u.IsWorker) { SetOrder(u, Order.Gather, n.Id); u.GatherKind = n.Kind; }
+                else if (b != null && b.Owner == owner && u.IsWorker)
                 {
                     if (!b.Done || b.Hp < b.MaxHp) SetOrder(u, Order.Build, b.Id);
                     else if (b.Type == BuildingType.Farm) { SetOrder(u, Order.Gather, b.Id); u.GatherKind = ResKind.Food; }
@@ -267,13 +273,13 @@ namespace Lakpura.Sim
             var d = Defs.Of(type);
             var p = Players[owner];
             if (!CanBuildType(owner, type)) return "You can't build that yet";
-            if (p.Age < d.Age) return "Needs the " + Defs.AgeNames[d.Age];
+            if (p.Age < d.Age) return "Needs the " + Defs.Ages[d.Age].Name;
             if (!p.CanAfford(d.Cost)) return "Not enough resources";
             if (!CanPlace(type, tx, ty, owner)) return "Can't build there";
             p.Pay(d.Cost);
             var b = SpawnBuilding(owner, type, tx, ty, false);
             foreach (var u in builders)
-                if (!u.Dead && u.Owner == owner && !u.IsMilitary) { SetOrder(u, Order.Build, b.Id); u.Prey = 0; }
+                if (!u.Dead && u.Owner == owner && u.IsWorker) { SetOrder(u, Order.Build, b.Id); u.Prey = 0; }
             return null;
         }
 
@@ -291,6 +297,7 @@ namespace Lakpura.Sim
         {
             if (b == null || b.Dead || b.Owner != owner || b.Def.Fixed) return "You can't take that down";
             if (!CanBuildType(owner, b.Type)) return "You couldn't build it again here";
+            if (b.Def.Sacred && b.Done) return "A sacred place is never taken down";
             if (b.Advancing) return "Wait until the new age has begun";
             if (b.Brewing) return "Wait until the medicine is ready";
             if (b.Type == BuildingType.Palace && b.Done && !Buildings.Exists(o => o != b && !o.Dead && o.Owner == owner && o.Type == BuildingType.Palace && o.Done)) return "You need a palace";
@@ -316,7 +323,14 @@ namespace Lakpura.Sim
             if (b.Queue.Count >= Defs.QueueLimit) return "Queue is full";
             var p = Players[owner];
             var d = Defs.Of(type);
-            if (p.Age < d.Age) return "Needs the " + Defs.AgeNames[d.Age];
+            if (p.Age < d.Age) return "Needs the " + Defs.Ages[d.Age].Name;
+            if (d.Limit > 0)
+            {
+                int have = 0;
+                foreach (var u in Units) if (!u.Dead && u.Owner == owner && u.Type == type) have++;
+                foreach (var o in Buildings) if (!o.Dead && o.Owner == owner) foreach (var q in o.Queue) if (q == type) have++;
+                if (have >= d.Limit) return "You can have " + d.Limit + " " + d.Plural.ToLower();
+            }
             if (p.PopUsed >= Defs.MaxPopulation) return "Population limit reached";
             if (p.PopUsed >= p.PopCap) return "Build more houses";
             if (!p.CanAfford(d.Cost)) return "Not enough resources";
@@ -360,11 +374,12 @@ namespace Lakpura.Sim
         {
             var p = Players[owner];
             if (palace == null || palace.Dead || palace.Owner != owner || palace.Type != BuildingType.Palace || !palace.Done) return "Needs a palace";
-            if (p.Age > 0) return "Already advanced";
+            if (p.Age + 1 >= Defs.Ages.Length) return "This is the last age";
+            var next = Defs.Ages[p.Age + 1];
             foreach (var b in Buildings) if (!b.Dead && b.Owner == owner && b.Advancing) return "Already advancing";
-            if (!HasFinished(owner, BuildingType.Barracks)) return "Build a barracks first";
-            if (!p.CanAfford(Defs.AdvanceCost)) return "Not enough resources";
-            p.Pay(Defs.AdvanceCost);
+            if (!HasFinished(owner, next.Needs)) return "Build a " + Defs.Of(next.Needs).Name.ToLower() + " first";
+            if (!p.CanAfford(next.Cost)) return "Not enough resources";
+            p.Pay(next.Cost);
             palace.Advancing = true;
             palace.AdvanceProgress = 0;
             return null;
@@ -387,6 +402,10 @@ namespace Lakpura.Sim
             {
                 foreach (var u in Units)
                     if (!u.Dead && u.Owner == owner && Dist(u, hero) <= Defs.CommonCauseRange) u.Hp = Math.Min(u.MaxHp, u.Hp + u.MaxHp * Defs.CommonCauseHeal);
+            }
+            else if (hero.Type == UnitType.Tissa)
+            {
+                foreach (var u in Units) if (!u.Dead && u.Owner == owner && u.IsWorker && Dist(u, hero) <= Defs.HelpingRange) u.BoostTime = Defs.HelpingTime;
             }
             else foreach (var u in Units)
                 if (!u.Dead && u.Owner == owner && u.IsMilitary && Dist(u, hero) <= Defs.LionsCallRange) u.BoostTime = Defs.LionsCallTime;
@@ -416,6 +435,7 @@ namespace Lakpura.Sim
             for (int i = 0; i < Units.Count; i++) if (!Units[i].Dead) UpdateUnit(Units[i], dt);
             Separate(dt);
             for (int i = 0; i < Buildings.Count; i++) if (!Buildings[i].Dead) UpdateBuilding(Buildings[i], dt);
+            foreach (var u in Units) if (!u.Dead && u.Type == UnitType.Monk && u.Owner != Neutral) Heal(u, Defs.MonkRange, Defs.MonkHeals, dt);
             foreach (var p in Projectiles) UpdateProjectile(p, dt);
 
             if (Appetite > 0) Eat(dt);
@@ -505,13 +525,13 @@ namespace Lakpura.Sim
             if (!a) Winner = 1; else if (!b) Winner = 0;
         }
 
-        /// <summary>Takes care of the owner's hurt people nearby. Two hospitals don't heal anyone faster.</summary>
-        void Heal(Building b, float dt)
+        /// <summary>Takes care of the owner's hurt people nearby. Two hospitals or monks don't heal anyone faster than one.</summary>
+        void Heal(Entity b, float range, float rate, float dt)
         {
             foreach (var u in Units)
             {
-                if (u.Dead || u.Healing || u.HurtTime > 0 || u.Owner != b.Owner || u.Hp >= u.MaxHp || Dist(u, b) > Defs.HospitalRange) continue;
-                u.Hp = Math.Min(u.MaxHp, u.Hp + u.MaxHp * Defs.HospitalHeals * dt);
+                if (u.Dead || u.Healing || u.HurtTime > 0 || u.Owner != b.Owner || u.Hp >= u.MaxHp || Dist(u, b) > range) continue;
+                u.Hp = Math.Min(u.MaxHp, u.Hp + u.MaxHp * rate * dt);
                 u.Healing = true;
             }
         }
@@ -527,7 +547,7 @@ namespace Lakpura.Sim
         void UpdateBuilding(Building b, float dt)
         {
             if (!b.Done) return;
-            if (b.Type == BuildingType.Hospital) Heal(b, dt);
+            if (b.Type == BuildingType.Hospital) Heal(b, Defs.HospitalRange, Defs.HospitalHeals, dt);
             var d = b.Def;
 
             if (b.Queue.Count > 0)
@@ -558,10 +578,11 @@ namespace Lakpura.Sim
             if (b.Advancing)
             {
                 b.AdvanceProgress += dt;
-                if (b.AdvanceProgress >= Defs.AdvanceTime)
+                if (b.AdvanceProgress >= Defs.Ages[Players[b.Owner].Age + 1].Time)
                 {
                     b.Advancing = false;
-                    Players[b.Owner].Age = 1;
+                    b.AdvanceProgress = 0;
+                    Players[b.Owner].Age++;
                     Emit(EventKind.AgeUp, b);
                 }
             }
@@ -576,7 +597,7 @@ namespace Lakpura.Sim
                     float best = d.Range;
                     foreach (var u in Units)
                     {
-                        if (u.Dead || !(Hostile(b.Owner, u.Owner) || Menaces(u, b.Owner)) || HiddenFrom(b.Owner, u)) continue;
+                        if (u.Dead || !(Foe(b.Owner, u) || Menaces(u, b.Owner)) || HiddenFrom(b.Owner, u)) continue;
                         float dist = EdgeDist(u.X, u.Z, b);
                         if (dist < best) { best = dist; target = u; }
                     }
@@ -597,7 +618,7 @@ namespace Lakpura.Sim
             {
                 var one = new List<Unit> { u };
                 var node = Get(b.RallyTargetId) as ResourceNode;
-                if (node != null && !u.IsMilitary) CmdTarget(b.Owner, one, node);
+                if (node != null && u.IsWorker) CmdTarget(b.Owner, one, node);
                 else CmdMove(b.Owner, one, b.RallyX, b.RallyZ, true);
             }
             Emit(EventKind.UnitTrained, u);
@@ -630,7 +651,7 @@ namespace Lakpura.Sim
 
         void Damage(Entity target, float amount, int attackerOwner, Entity source, bool ranged = false)
         {
-            if (target.Dead) return;
+            if (target.Dead || Safe(target)) return;
             target.Hp -= amount;
             Emit(EventKind.Hit, target, ranged);
             if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target, false, IsAnimal(source) ? ((Unit)source).Type : 0); }
@@ -672,7 +693,7 @@ namespace Lakpura.Sim
             float bestScore = range;
             foreach (var o in Units)
             {
-                if (o.Dead || !(Hostile(u.Owner, o.Owner) || Menaces(o, u.Owner)) || HiddenFrom(u.Owner, o)) continue;
+                if (o.Dead || !(Foe(u.Owner, o) || Menaces(o, u.Owner)) || HiddenFrom(u.Owner, o)) continue;
                 if (idle && o.Sentry && o.SpotTime <= 0 && Mission != null && !Mission.Alarmed) continue;
                 float d = Dist(u, o);
                 if (d > range) continue;
@@ -682,7 +703,7 @@ namespace Lakpura.Sim
             if (best != null) return best;
             foreach (var b in Buildings)
             {
-                if (b.Dead || !Hostile(u.Owner, b.Owner) || HiddenFrom(u.Owner, b) || b.Type == BuildingType.Wall || (idle && b.Type == BuildingType.SignalFire)) continue;
+                if (b.Dead || !Foe(u.Owner, b) || HiddenFrom(u.Owner, b) || b.Type == BuildingType.Wall || (idle && b.Type == BuildingType.SignalFire)) continue;
                 float d = EdgeDist(u.X, u.Z, b);
                 if (b.Def.Damage <= 0) d += 1.5f;
                 if (d < bestScore) { bestScore = d; best = b; }

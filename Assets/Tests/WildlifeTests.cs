@@ -203,6 +203,21 @@ public class WildlifeTests
     }
 
     [Test]
+    public void AttackMove_GoesOnAfterAnElephantHasFled()
+    {
+        var sim = Quiet();
+        var elephant = Near(sim, UnitType.WildElephant, 9, -6);
+        var spears = new List<Unit>();
+        for (int i = 0; i < 6; i++) spears.Add(sim.SpawnUnit(0, UnitType.Spearman, elephant.X - 3, elephant.Z + i * 0.6f));
+        float x = elephant.X - 8, z = elephant.Z;
+        Run(sim, 20, () => elephant.Order == Order.Attack);
+        sim.CmdMove(0, spears, x, z, true);
+        Run(sim, 40);
+        Assert.IsFalse(elephant.Dead);
+        Assert.IsTrue(spears.TrueForAll(s => s.Dead || Simulation.Dist(s.X, s.Z, x, z) < 6), "they arrive");
+    }
+
+    [Test]
     public void DangerousAnimals_GiveUpTheChase()
     {
         foreach (var type in new[] { UnitType.Leopard, UnitType.Crocodile, UnitType.WildElephant })
@@ -246,8 +261,9 @@ public class WildlifeTests
             { "chapter2", new[] { new[] { 26f, 22f }, new[] { 18f, 37f }, new[] { 49f, 28f }, new[] { 38f, 52f }, new[] { 35f, 36f } } },
             { "chapter3", new[] { new[] { 18f, 15.5f }, new[] { 30f, 20f }, new[] { 44f, 12f }, new[] { 22f, 50f }, new[] { 50f, 24f }, new[] { 35.5f, 9f } } },
             { "chapter4", new[] { new[] { 37.5f, 38.5f }, new[] { 36f, 37f }, new[] { 30f, 10f }, new[] { 24f, 23f }, new[] { 43f, 37f } } },
+            { "chapter5", new[] { new[] { 45.5f, 34.5f }, new[] { 22f, 35.5f }, new[] { 29f, 41f }, new[] { 33.5f, 8f }, new[] { 24.5f, 45.5f } } },
         };
-        var expected = new Dictionary<string, string> { { "chapter1", "Crocodile 1, Deer 4" }, { "chapter2", "Leopard 1" }, { "chapter3", "Boar 2, Deer 4, WildElephant 1" }, { "chapter4", "Boar 2, Deer 5, WildElephant 1" } };
+        var expected = new Dictionary<string, string> { { "chapter1", "Crocodile 1, Deer 4" }, { "chapter2", "Leopard 1" }, { "chapter3", "Boar 2, Deer 4, WildElephant 1" }, { "chapter4", "Boar 2, Deer 5, WildElephant 1" }, { "chapter5", "Boar 2, Deer 6" } };
         foreach (var chapter in places)
         {
             var sim = MissionRunner.Start(Story.Mission(chapter.Key), null);

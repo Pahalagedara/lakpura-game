@@ -2,8 +2,8 @@ namespace Lakpura.Sim
 {
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
-    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant }
-    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital } // saved, so only ever add to the end
+    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers }
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -38,6 +38,8 @@ namespace Lakpura.Sim
         public BuildingType TrainedAt;
         public int Age;
         public bool Hero;
+        public bool Peaceful; // fights nobody, and nobody harms them
+        public int Limit;     // how many an owner can have. 0: no limit
         public string Hint; // one line for the selection panel
         public string Ability, AbilityHelp;
         public float AbilityCooldown;
@@ -60,8 +62,17 @@ namespace Lakpura.Sim
         public int Size, Age, Pop;
         public float BuildTime, Hp;
         public float Damage, Range, Cooldown; // Damage > 0 means the building shoots
+        public bool Sacred; // nobody can attack it or take it down
         public bool Fixed; // placed by a map or mission, never built by a player
         public UnitType[] Trains = new UnitType[0];
+    }
+
+    public class AgeDef
+    {
+        public string Name, News;
+        public Cost Cost;       // to get there from the age before
+        public float Time;
+        public BuildingType Needs; // must stand before the advance can begin
     }
 
     /// <summary>All balance numbers live here. Change these to tune the game.</summary>
@@ -88,7 +99,9 @@ namespace Lakpura.Sim
         public const float FarmRate = 0.55f;
         // Missions where people eat: without food, one villager after another leaves after this many seconds
         public const float HungerPatience = 10f, FoodWarning = 30f; // seconds of food left when the warning comes
-        public const float AdvanceTime = 40f;
+        public const float MonkRange = 4f, MonkHeals = 0.03f; // like the hospital, but on foot and slower
+        public const float HelpingBonus = 1.5f, HelpingTime = 15f, HelpingRange = 7f; // King Tissa's Helping Hands
+        public const float RoadDanger = 7f; // a careful guide stops when a dangerous animal is this near
         public const int QueueLimit = 5;
         public const float ForestSpeed = 1.2f; // yakkha warriors near trees
         public const float LionsCallBonus = 1.25f, LionsCallTime = 10f, LionsCallRange = 7f;
@@ -110,8 +123,12 @@ namespace Lakpura.Sim
         public const float GiveUpHealth = 0.35f, AnimalHeal = 1f;
         public const float CalmAfterChase = 8f, CalmAfterKill = 30f, CalmAfterDefeat = 90f;
         public static readonly Cost MedicineCost = new Cost(200, 0, 100); // the hospital's Strong Medicine
-        public static readonly Cost AdvanceCost = new Cost(400, 0, 150);
-        public static readonly string[] AgeNames = { "Village Age", "Kingdom Age" };
+        public static readonly AgeDef[] Ages =
+        {
+            new AgeDef { Name = "Village Age" },
+            new AgeDef { Name = "Kingdom Age", Cost = new Cost(400, 0, 150), Time = 40, Needs = BuildingType.Barracks, News = "Elephant stables and watchtowers unlocked" },
+            new AgeDef { Name = "Golden Age", Cost = new Cost(600, 0, 300), Time = 50, Needs = BuildingType.Reservoir, News = "You can build a dagoba, and monks will come" },
+        };
 
         // Indexed by UnitType.
         public static readonly UnitDef[] Units =
@@ -147,6 +164,13 @@ namespace Lakpura.Sim
                 Animal = true, Temper = 2.6f, Roam = 1.5f, Leash = 4.5f, Hint = "It attacks people near the water. Keep away from the edge" },
             new UnitDef { Name = "Wild Elephant", Plural = "Wild elephants", Hp = 260, Speed = 2.7f, Radius = 0.55f, Damage = 18, Cooldown = 2f, Range = 1.2f,
                 Animal = true, Temper = 5f, Warns = true, GivesUp = true, Unkillable = true, Hint = "It warns you before it charges. Move away in time" },
+            new UnitDef { Name = "King Tissa", Plural = "King Tissa", Hp = 250, Speed = 2.5f, Hero = true,
+                Damage = 12, Range = 1.0f, Cooldown = 1.2f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Helping Hands", AbilityHelp = "Nearby villagers work 50% faster for 15 seconds", AbilityCooldown = 60 },
+            new UnitDef { Name = "Monk", Plural = "Monks", Cost = new Cost(80, 0, 0), TrainTime = 18, Hp = 40, Speed = 2.1f, Radius = 0.25f, Range = 0.9f, Cooldown = 2f,
+                TrainedAt = BuildingType.Dagoba, Age = 2, Peaceful = true, Limit = 5, Hint = "Heals hurt people nearby. Nobody harms a monk" },
+            new UnitDef { Name = "Sapling Bearers", Plural = "Sapling bearers", Hp = 100, Speed = 1.7f, Radius = 0.8f, Range = 0.9f, Cooldown = 2f,
+                TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "They stop when a dangerous animal is near" },
         };
 
         // Indexed by BuildingType.
@@ -178,6 +202,9 @@ namespace Lakpura.Sim
             new BuildingDef { Name = "Wall", Help = "Find the gate, or break through.", Size = 1, BuildTime = 8, Hp = 500, Fixed = true },
             new BuildingDef { Name = "Hospital", Help = "Heals hurt people nearby, but not during a fight.",
                 Cost = new Cost(0, 100, 30), Size = 3, BuildTime = 20, Hp = 400 },
+            new BuildingDef { Name = "Dagoba", Help = "A sacred place. Monks come to live here.", Age = 2, Sacred = true,
+                Cost = new Cost(0, 300, 300), Size = 4, BuildTime = 160, Hp = 2000, Trains = new[] { UnitType.Monk } },
+            new BuildingDef { Name = "Rock", Help = "Older than any city.", Size = 2, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }

@@ -29,6 +29,19 @@ namespace Lakpura.Sim
         /// <summary>A wild elephant that has given up is left in peace.</summary>
         static bool DrivenOff(Entity e) { var u = e as Unit; return u != null && u.Def.Unkillable && u.Calm > 0 && u.Hp < u.MaxHp; }
 
+        /// <summary>The nearest animal that could attack someone here, or null. Ones that have just been driven off don't count.</summary>
+        internal Unit DangerNear(Entity place, float range)
+        {
+            Unit best = null;
+            foreach (var u in Units)
+            {
+                if (u.Dead || u.Def.Temper <= 0 || u.Calm > Defs.CalmAfterKill) continue;
+                float d = Dist(u, place);
+                if (d < range) { range = d; best = u; }
+            }
+            return best;
+        }
+
         // ---------------------------------------------------------------- Animals
 
         void UpdateAnimal(Unit u, float dt)
@@ -91,7 +104,7 @@ namespace Lakpura.Sim
             float best = u.Def.Temper;
             foreach (var o in Units)
             {
-                if (o.Dead || o.Owner == Wild || o.Owner == Neutral || o.VeilTime > 0) continue;
+                if (o.Dead || o.Owner == Wild || o.Owner == Neutral || o.VeilTime > 0 || Safe(o)) continue;
                 float d = Dist(u, o);
                 if (d < best && !(u.Def.Stalker && HasCompany(o))) { best = d; near = o; }
             }

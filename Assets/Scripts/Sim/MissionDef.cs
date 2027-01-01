@@ -68,7 +68,11 @@ namespace Lakpura.Sim
     }
 
     /// <summary>The unit walks to a place by itself and waits for the follower. Both are names given by Spawn.</summary>
-    [Serializable] public class GuideDef { public string unit, follower; public float x, y; }
+    [Serializable] public class GuideDef { public string unit, follower; public float x, y;
+        /// <summary>Text shown when it stops to wait. Empty: its usual name is used.</summary>
+        public string waits;
+        /// <summary>Doesn't go on while a dangerous animal is near.</summary>
+        public bool careful; }
 
     [Serializable]
     public class TaskDef
@@ -78,7 +82,7 @@ namespace Lakpura.Sim
         public ActionDef[] done = new ActionDef[0];
     }
 
-    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone, People }
+    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone, People, Age }
 
     [Serializable]
     public class TriggerDef
@@ -88,6 +92,7 @@ namespace Lakpura.Sim
         public string building;
         public string group;     // name given by Spawn to several units
         public int owner, count = 1;
+        // Age: count is 1 for the Kingdom Age and 2 for the Golden Age.
         /// <summary>A place. BuildingFinished only counts there; GroupDefeated just marks it on the map.</summary>
         public float x, y, r;
         public float seconds;
