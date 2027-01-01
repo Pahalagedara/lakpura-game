@@ -123,4 +123,7 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Nature | Cow_White, Cow_Brown | 240 | 0.40 x 1.12 x 1.43 |
 | Nature | Deer | 432 | 0.30 x 1.44 x 1.02 |
 | Nature | Boar | 228 | 0.36 x 0.76 x 1.12 |
+| Nature | Leopard | 456 | 0.25 x 0.71 x 1.61 |
+| Nature | Crocodile | 360 | 0.58 x 0.32 x 2.32 |
+| Nature | WildElephant | 324 | 0.77 x 1.52 x 2.06 |
 | Props | Seat | 108 | 0.84 x 1.23 x 0.73 |

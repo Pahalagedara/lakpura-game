@@ -27,7 +27,7 @@ namespace Lakpura.Sim
                 case Order.Attack:
                     if (u.Guarding && Dist(u.X, u.Z, u.PostX, u.PostZ) > Defs.ChaseRange) { BackToPost(u); break; }
                     var t = Get(u.TargetId);
-                    if (t == null || !(Hostile(u.Owner, t.Owner) || IsAnimal(t)) || HiddenFrom(u.Owner, t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
+                    if (t == null || !(Hostile(u.Owner, t.Owner) || IsAnimal(t)) || HiddenFrom(u.Owner, t) || DrivenOff(t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
                     else Fight(u, t, dt);
                     break;
                 case Order.Gather: UpdateGather(u, dt); break;
@@ -194,7 +194,7 @@ namespace Lakpura.Sim
             {
                 if (n.Dead || n.Kind != kind || HiddenFrom(u.Owner, n)) continue;
                 float d = Dist(u, n);
-                if (d < bestD && HasOpenSide(n)) { bestD = d; best = n; }
+                if (d < bestD && HasOpenSide(n) && !Dangerous(u.Owner, n)) { bestD = d; best = n; }
             }
             if (kind != ResKind.Food) return best;
             foreach (var b in Buildings)

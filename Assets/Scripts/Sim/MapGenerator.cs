@@ -9,7 +9,7 @@ namespace Lakpura.Sim
         public const int MapSize = 64;
         const int BaseTile = 14; // palace corner; the enemy gets the mirrored spot
 
-        public static void Generate(Simulation sim, int seed)
+        public static void Generate(Simulation sim, int seed, Difficulty difficulty = Difficulty.Normal)
         {
             var map = sim.Map;
             var rng = new Random(seed);
@@ -52,6 +52,10 @@ namespace Lakpura.Sim
             Herd(sim, rng, c + 8, c - 3, 4, UnitType.Deer);
             Herd(sim, rng, c + 21, c - 4, 4, UnitType.Deer);
             Herd(sim, rng, c + 12, c + 11, 2, UnitType.Boar);
+            // Dangerous ones keep away from both bases, and from each other
+            Lair(sim, rng, UnitType.Leopard, difficulty == Difficulty.Hard ? 2 : 1, 15f);
+            Lair(sim, rng, UnitType.Crocodile, difficulty == Difficulty.Hard ? 2 : 1, 12f);
+            Lair(sim, rng, UnitType.WildElephant, difficulty == Difficulty.Easy ? 0 : 1, 16f);
         }
 
         public static void PlaceStart(Simulation sim)
@@ -72,6 +76,41 @@ namespace Lakpura.Sim
         {
             int a = BaseTile + 1, b = n - 2 - BaseTile;
             return Math.Max(Math.Abs(x - a), Math.Abs(y - a)) > radius && Math.Max(Math.Abs(x - b), Math.Abs(y - b)) > radius;
+        }
+
+        /// <summary>Puts pairs of a dangerous animal where it would live. A map without such a place goes without.</summary>
+        static void Lair(Simulation sim, Random rng, UnitType type, int count, float away)
+        {
+            var map = sim.Map;
+            int n = map.Size;
+            for (int i = 0; i < count; i++)
+            {
+                var spots = new List<(int, int)>();
+                for (int y = 2; y < n - 2; y++) for (int x = 2; x < n - 2; x++) if (Suits(sim, type, x, y, away)) spots.Add((x, y));
+                if (spots.Count == 0) return;
+                var (sx, sy) = spots[rng.Next(spots.Count)];
+                sim.SpawnUnit(Simulation.Wild, type, sx + 0.5f, sy + 0.5f);
+                sim.SpawnUnit(Simulation.Wild, type, n - sx - 0.5f, n - sy - 0.5f);
+            }
+        }
+
+        static bool Suits(Simulation sim, UnitType type, int x, int y, float away)
+        {
+            var map = sim.Map;
+            int n = map.Size, water = 0, trees = 0, open = 0;
+            if (!map.Walkable(x, y) || !map.Walkable(n - 1 - x, n - 1 - y)) return false;
+            if (Simulation.Dist(x, y, n - 1 - x, n - 1 - y) < 9f) return false;
+            foreach (var b in sim.Buildings) if (Simulation.Dist(x + 0.5f, y + 0.5f, b.X, b.Z) < away) return false;
+            foreach (var u in sim.Units) if (u.Def.Temper > 0 && Simulation.Dist(x + 0.5f, y + 0.5f, u.X, u.Z) < 9f) return false;
+            for (int j = y - 2; j <= y + 2; j++)
+                for (int i = x - 2; i <= x + 2; i++)
+                {
+                    if (!map.InBounds(i, j)) continue;
+                    if (map.Walkable(i, j)) open++;
+                    else if (map.Tiles[map.Index(i, j)] == Ground.Water) { if (Math.Abs(i - x) + Math.Abs(j - y) <= 2) water++; }
+                    else if (map.Inside(i, j)) trees++;
+                }
+            return type == UnitType.Crocodile ? water >= 3 && open >= 8 : type == UnitType.Leopard ? trees >= 6 && open >= 9 : open >= 23;
         }
 
         static void Herd(Simulation sim, Random rng, int x, int y, int count, UnitType type)

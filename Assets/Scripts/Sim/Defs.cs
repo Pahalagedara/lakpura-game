@@ -2,7 +2,7 @@ namespace Lakpura.Sim
 {
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
-    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar }
+    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant }
     public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall }
     public enum Difficulty { Easy, Normal, Hard }
 
@@ -35,6 +35,12 @@ namespace Lakpura.Sim
         public bool Animal;
         public bool Timid;    // runs from danger instead of fighting back
         public float Meat;    // food to be had from it
+        public float Temper;  // goes for people who come this close. 0: only when hurt
+        public bool Stalker;  // only goes for people who are alone
+        public bool Warns;    // gives people time to leave first
+        public bool GivesUp;  // leaves when badly hurt
+        public bool Unkillable; // can only be driven off
+        public float Roam = Defs.AnimalRoam, Leash = Defs.AnimalLeash;
         public bool Ranged { get { return Range > 2f; } }
     }
 
@@ -79,6 +85,10 @@ namespace Lakpura.Sim
         public const float NextPreyRange = 12f;    // how far deer hunters look for the next deer
         public const float AnimalCalmSpeed = 0.35f, AnimalRoam = 3.5f, AnimalShy = 1.8f, AnimalFright = 2.5f;
         public const float AnimalLeash = 9f;       // an angry animal goes no further than this from its home
+        public const float WarnTime = 3f, TooClose = 2f;    // a wild elephant's patience
+        public const float AloneRange = 2.5f;               // company this near keeps a leopard away
+        public const float GiveUpHealth = 0.35f, AnimalHeal = 1f;
+        public const float CalmAfterChase = 8f, CalmAfterKill = 30f, CalmAfterDefeat = 90f;
         public static readonly Cost AdvanceCost = new Cost(400, 0, 150);
         public static readonly string[] AgeNames = { "Village Age", "Kingdom Age" };
 
@@ -108,8 +118,14 @@ namespace Lakpura.Sim
             new UnitDef { Name = "Pandukabhaya", Plural = "Pandukabhaya", Hp = 280, Speed = 2.5f, Hero = true,
                 Damage = 13, Range = 1.0f, Cooldown = 1.2f, Radius = 0.32f, TrainedAt = BuildingType.Palace, Hint = "Hero",
                 Ability = "Common Cause", AbilityHelp = "Heals nearby allies by 30%", AbilityCooldown = 70 },
-            new UnitDef { Name = "Spotted Deer", Plural = "Spotted deer", Hp = 15, Speed = 3.4f, Radius = 0.3f, Cooldown = 2f, Range = 0.9f, Animal = true, Timid = true, Meat = 100 },
-            new UnitDef { Name = "Wild Boar", Plural = "Wild boar", Hp = 45, Speed = 2.7f, Radius = 0.32f, Damage = 5, Cooldown = 1.4f, Range = 0.9f, Animal = true, Meat = 160 },
+            new UnitDef { Name = "Spotted Deer", Plural = "Spotted deer", Hp = 15, Speed = 3.4f, Radius = 0.3f, Cooldown = 2f, Range = 0.9f, Animal = true, Timid = true, Meat = 100, Hint = "Select villagers first, then tap it to hunt" },
+            new UnitDef { Name = "Wild Boar", Plural = "Wild boar", Hp = 45, Speed = 2.7f, Radius = 0.32f, Damage = 5, Cooldown = 1.4f, Range = 0.9f, Animal = true, Meat = 160, Hint = "Select villagers first, then tap it to hunt" },
+            new UnitDef { Name = "Leopard", Plural = "Leopards", Hp = 55, Speed = 3.5f, Radius = 0.3f, Damage = 6, Cooldown = 1.5f, Range = 0.9f,
+                Animal = true, Temper = 4.5f, Stalker = true, GivesUp = true, Roam = 2.5f, Hint = "It attacks people who are alone. Keep together" },
+            new UnitDef { Name = "Crocodile", Plural = "Crocodiles", Hp = 80, Speed = 2f, Radius = 0.4f, Damage = 10, Cooldown = 1.8f, Range = 1f,
+                Animal = true, Temper = 2.6f, Roam = 1.5f, Leash = 4.5f, Hint = "It attacks people near the water. Keep away from the edge" },
+            new UnitDef { Name = "Wild Elephant", Plural = "Wild elephants", Hp = 260, Speed = 2.7f, Radius = 0.55f, Damage = 18, Cooldown = 2f, Range = 1.2f,
+                Animal = true, Temper = 5f, Warns = true, GivesUp = true, Unkillable = true, Hint = "It warns you before it charges. Move away in time" },
         };
 
         // Indexed by BuildingType.
@@ -165,7 +181,7 @@ namespace Lakpura.Sim
             if (u == null) return 1f;
             switch (attacker)
             {
-                case UnitType.Spearman: return u.Type == UnitType.Elephant ? 2.1f : u.Type == UnitType.Horseman ? 1.8f : 1f;
+                case UnitType.Spearman: return u.Type == UnitType.Elephant || u.Type == UnitType.WildElephant ? 2.1f : u.Type == UnitType.Horseman ? 1.8f : 1f;
                 case UnitType.Archer: return u.Type == UnitType.Spearman || u.Type == UnitType.YakkhaWarrior ? 1.5f : u.Type == UnitType.Elephant ? 0.7f : 1f;
                 case UnitType.Elephant: return u.Type == UnitType.Archer ? 1.4f : 1f;
                 case UnitType.Horseman: return u.Type == UnitType.Archer ? 1.5f : 1f;

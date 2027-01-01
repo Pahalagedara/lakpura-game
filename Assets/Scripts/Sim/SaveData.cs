@@ -16,7 +16,7 @@ namespace Lakpura.Sim
         public class UnitData
         {
             public int id, owner, type, order, target, carryKind, gatherKind, prey;
-            public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost, veil, spot, max;
+            public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost, veil, spot, max, calm;
             public bool sentry, patrol, guarding;
             public float postX, postZ, px, pz, px2, pz2;
         }
@@ -78,7 +78,7 @@ namespace Lakpura.Sim
                     id = u.Id, owner = u.Owner, type = (int)u.Type, order = (int)u.Order, target = u.TargetId, carryKind = (int)u.CarryKind,
                     gatherKind = (int)u.GatherKind, prey = (int)u.Prey, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
                     carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime,
-                    veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, sentry = u.Sentry,
+                    veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, calm = u.Calm, sentry = u.Sentry,
                     guarding = u.Guarding, postX = u.PostX, postZ = u.PostZ, patrol = u.Patrol, px = u.PatrolX, pz = u.PatrolZ, px2 = u.PatrolX2, pz2 = u.PatrolZ2
                 }).ToArray(),
                 buildings = Buildings.FindAll(b => !b.Dead).ConvertAll(b => new SaveData.BuildingData
@@ -137,7 +137,7 @@ namespace Lakpura.Sim
                 u.Order = (Order)d.order; u.TargetId = d.target; u.CarryKind = (ResKind)d.carryKind; u.GatherKind = (ResKind)d.gatherKind; u.Prey = (UnitType)d.prey;
                 u.Hp = d.hp; u.DestX = d.destX; u.DestZ = d.destZ; u.FaceX = d.faceX; u.FaceZ = d.faceZ;
                 u.CarryAmount = d.carry; u.AbilityTimer = d.ability; u.BoostTime = d.boost;
-                u.VeilTime = d.veil; u.SpotTime = d.spot; u.Sentry = d.sentry;
+                u.VeilTime = d.veil; u.SpotTime = d.spot; u.Calm = d.calm; u.Sentry = d.sentry;
                 u.Guarding = d.guarding; u.PostX = d.postX; u.PostZ = d.postZ;
                 u.Patrol = d.patrol; u.PatrolX = d.px; u.PatrolZ = d.pz; u.PatrolX2 = d.px2; u.PatrolZ2 = d.pz2;
                 if (d.max > 0) u.MaxHp = d.max;

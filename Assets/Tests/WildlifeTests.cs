@@ -56,7 +56,7 @@ public class WildlifeTests
         foreach (int count in new[] { 1, 3 })
         {
             var sim = Quiet();
-            var boar = Near(sim, UnitType.Boar, 7, -5);
+            var boar = Near(sim, UnitType.Boar, 12, -6); // out of the palace's reach, which would help
             var hunters = Mine(sim, count);
             sim.CmdTarget(0, hunters, boar);
             Run(sim, 60, () => boar.Dead || hunters.TrueForAll(h => h.Dead));
@@ -116,13 +116,103 @@ public class WildlifeTests
             var sim = Simulation.NewGame(seed * 1000, Difficulty.Normal);
             int n = sim.Map.Size;
             var wild = sim.Units.FindAll(u => u.Owner == Simulation.Wild);
-            Assert.AreEqual(20, wild.Count);
+            Assert.AreEqual(20, wild.FindAll(u => u.Def.Temper <= 0).Count);
             foreach (var u in wild)
             {
                 Assert.IsTrue(wild.Exists(o => o.Type == u.Type && Simulation.Dist(o.X, o.Z, n - u.X, n - u.Z) < 0.1f), "mirrored, seed " + seed);
-                foreach (var b in sim.Buildings) if (u.Type == UnitType.Boar) Assert.Greater(Simulation.Dist(u, b), 10f, "no boar at a base");
+                foreach (var b in sim.Buildings) if (u.Type != UnitType.Deer) Assert.Greater(Simulation.Dist(u, b), 10f, "no " + u.Type + " at a base");
             }
         }
+    }
+
+    [Test]
+    public void Leopard_OnlyGoesForPeopleAlone()
+    {
+        foreach (bool company in new[] { true, false })
+        {
+            var sim = Quiet();
+            var leopard = Near(sim, UnitType.Leopard, 9, -6);
+            var who = Mine(sim, company ? 3 : 1);
+            for (int i = 0; i < who.Count; i++) { who[i].X = leopard.X - 3; who[i].Z = leopard.Z + i * 0.6f; }
+            Run(sim, 5);
+            Assert.AreEqual(!company, who.Exists(u => u.Hp < u.MaxHp), company ? "three together" : "one alone");
+        }
+    }
+
+    [Test]
+    public void Soldiers_HelpAgainstAnimals()
+    {
+        var sim = Quiet();
+        var leopard = Near(sim, UnitType.Leopard, 9, -6);
+        var who = Mine(sim, 1)[0];
+        who.X = leopard.X - 3; who.Z = leopard.Z;
+        for (int i = 0; i < 2; i++) sim.SpawnUnit(0, UnitType.Spearman, who.X - 4, who.Z + i);
+        Run(sim, 15);
+        Assert.IsTrue(!who.Dead, "the villager was saved");
+        Assert.IsTrue(leopard.Dead || leopard.Calm > 0, "the leopard was beaten or ran");
+    }
+
+    [Test]
+    public void WildElephant_WarnsFirstAndCanOnlyBeDrivenOff()
+    {
+        var sim = Quiet();
+        var elephant = Near(sim, UnitType.WildElephant, 9, -6);
+        var who = Mine(sim, 1);
+        // Leaving in time is safe
+        who[0].X = elephant.X - 4; who[0].Z = elephant.Z;
+        Run(sim, 1.5f);
+        Assert.Greater(elephant.Warning, 0, "it warns");
+        sim.CmdMove(0, who, elephant.X - 9, elephant.Z, false);
+        Run(sim, 8);
+        Assert.AreEqual(who[0].MaxHp, who[0].Hp, "it let them go");
+        // Staying is not
+        who[0].X = elephant.X - 4; who[0].Z = elephant.Z;
+        sim.CmdMove(0, who, who[0].X, who[0].Z, false);
+        Run(sim, 10, () => who[0].Hp < who[0].MaxHp);
+        Assert.Less(who[0].Hp, who[0].MaxHp, "it charged");
+        // Enough spears drive it away, but never kill it
+        var spears = new List<Unit>();
+        for (int i = 0; i < 6; i++) spears.Add(sim.SpawnUnit(0, UnitType.Spearman, elephant.X - 3, elephant.Z + i * 0.6f));
+        sim.CmdTarget(0, spears, elephant);
+        Run(sim, 40, () => elephant.Calm > 20);
+        Assert.Greater(elephant.Calm, 20, "driven off");
+        Run(sim, 20);
+        Assert.IsTrue(!elephant.Dead);
+        Assert.IsTrue(spears.TrueForAll(s => s.Order != Order.Attack), "and then left in peace");
+    }
+
+    [Test]
+    public void DangerousAnimals_GiveUpTheChase()
+    {
+        foreach (var type in new[] { UnitType.Leopard, UnitType.Crocodile, UnitType.WildElephant })
+        {
+            var sim = Quiet();
+            var animal = Near(sim, type, 9, -6);
+            var hero = sim.SpawnUnit(0, UnitType.Vijaya, animal.X - 2.2f, animal.Z); // tough enough to get away
+            Run(sim, 8, () => animal.Order == Order.Attack);
+            Assert.AreEqual(Order.Attack, animal.Order, type + " attacks");
+            sim.CmdMove(0, new List<Unit> { hero }, 32, 32, false);
+            Run(sim, 30);
+            Assert.IsTrue(!hero.Dead, "got away from the " + type);
+            Assert.Less(Simulation.Dist(animal.X, animal.Z, animal.PostX, animal.PostZ), animal.Def.Roam + 1.5f, type + " went home");
+        }
+    }
+
+    [Test]
+    public void HarderBattles_HaveMoreDanger()
+    {
+        var count = new int[3];
+        for (int d = 0; d < 3; d++)
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var sim = Simulation.NewGame(seed * 1000, (Difficulty)d);
+                var wild = sim.Units.FindAll(u => u.Def.Temper > 0);
+                count[d] += wild.Count;
+                foreach (var u in wild) foreach (var b in sim.Buildings) Assert.Greater(Simulation.Dist(u, b), 11.5f, u.Type + " near a base");
+            }
+        Debug.Log("Dangerous animals in 6 maps: " + string.Join(", ", count));
+        Assert.Greater(count[1], count[0]);
+        Assert.Greater(count[2], count[1]);
     }
 
     [Test]

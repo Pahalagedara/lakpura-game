@@ -75,6 +75,8 @@ namespace Lakpura.Sim
         internal float RepathTimer, AcquireTimer;
         internal int PathFails, GoalKey;
         internal float Fright;     // seconds an animal keeps running
+        public float Calm;         // seconds a dangerous animal leaves people alone
+        public float Warning;      // how long a wild elephant has been warning someone
 
         public UnitDef Def { get { return Defs.Of(Type); } }
         public bool IsMilitary { get { return Type != UnitType.Villager && !Def.Animal; } }
@@ -110,7 +112,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff }
 
     public struct SimEvent
     {

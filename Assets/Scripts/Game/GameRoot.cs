@@ -280,6 +280,8 @@ namespace Lakpura
                 if (!InGame) continue;
                 if (e.Kind == EventKind.BuildingDestroyed && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Crash);
                 if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the Kingdom Age");
+                if (e.Kind == EventKind.Warned) { hud.Toast("A wild elephant is warning you. Move away!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
+                if (e.Kind == EventKind.DrivenOff && InSight(e.X, e.Z)) hud.Toast("The " + Defs.Of(e.Type).Name.ToLower() + " has run away");
                 if (e.Kind == EventKind.Alarm) { hud.Toast("A guard has raised the alarm!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Owner != 0) continue;
                 switch (e.Kind)
@@ -397,6 +399,8 @@ namespace Lakpura
 
         // ---------------------------------------------------------------- Taps
 
+        static bool Big(Unit u) { return u.Type == UnitType.Elephant || u.Type == UnitType.WildElephant; }
+
         Entity Pick(Vector2 screen)
         {
             // Units by distance on screen, so small ones are still easy to hit with a thumb
@@ -406,8 +410,8 @@ namespace Lakpura
             foreach (var u in Sim.Units)
             {
                 if (!Sim.InSight(u)) continue;
-                float d = (Cam.ToScreen(u.X, u.Type == UnitType.Elephant ? 0.9f : 0.45f, u.Z) - screen).magnitude;
-                if (u.Type == UnitType.Elephant) d *= 0.6f;
+                float d = (Cam.ToScreen(u.X, Big(u) ? 0.9f : 0.45f, u.Z) - screen).magnitude;
+                if (Big(u)) d *= 0.6f;
                 if (Selection.Count > 0 && u.Owner != 0 && (HasVillagers || !u.Def.Animal)) d *= 0.7f; // favour enemies when about to command
                 if (d < bestD) { bestD = d; best = u; }
             }
@@ -462,7 +466,7 @@ namespace Lakpura
             }
             if (building != null) { SelectBuilding(building); return; }
             ClearSelection();
-            if (Simulation.IsAnimal(unit)) hud.Toast(unit.Def.Name + ". Select villagers first, then tap it to hunt");
+            if (Simulation.IsAnimal(unit)) hud.Toast(unit.Def.Name + ". " + unit.Def.Hint);
         }
 
         void Command(Entity hit, Vector3 ground)
@@ -478,7 +482,8 @@ namespace Lakpura
             }
 
             bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Simulation.Hostile(0, hit.Owner));
-            if (animal && !((Unit)hit).Def.Timid && !HasSoldiers && Selection.Count < 3) hud.Toast("Wild boar fight back. Three villagers together are safer");
+            if (animal && ((Unit)hit).Def.Temper > 0 && !HasSoldiers) hud.Toast("That's dangerous work for villagers. Send soldiers");
+            else if (animal && !((Unit)hit).Def.Timid && !HasSoldiers && Selection.Count < 3) hud.Toast("Wild boar fight back. Three villagers together are safer");
             if (hit != null && (enemy || (building != null && building.Owner == 0) || (hit is ResourceNode && HasVillagers)))
             {
                 Sim.CmdTarget(0, Selection, hit);

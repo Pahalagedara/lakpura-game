@@ -147,7 +147,7 @@ namespace Lakpura
                 var v = visuals[id];
                 visuals.Remove(id);
                 hitFlash.Remove(id);
-                if (v.E is ResourceNode || !v.E.Dead || Simulation.IsAnimal(v.E)) Object.Destroy(v.T.gameObject);
+                if (v.E is ResourceNode || !v.E.Dead || (Simulation.IsAnimal(v.E) && ((Unit)v.E).Def.Meat > 0)) Object.Destroy(v.T.gameObject);
                 else { v.DeadFor = 0; dying.Add(v); }
             }
             UpdateDying(dt);
@@ -278,7 +278,7 @@ namespace Lakpura
                 return t;
             });
             if (v.Yaw < -900f) v.Yaw = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg; // new: no turning on the spot
-            bool big = u.Type == UnitType.Elephant, seen = Sim.InSight(u) && scene == null;
+            bool big = u.Type == UnitType.Elephant || u.Type == UnitType.WildElephant, seen = Sim.InSight(u) && scene == null;
             if (v.T.gameObject.activeSelf != seen) v.T.gameObject.SetActive(seen);
             if (!seen) { v.Pos = new Vector3(u.X, 0, u.Z); return; }
 
@@ -294,6 +294,7 @@ namespace Lakpura
             float bob = 0, lean = 0, roll = 0;
             if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
             else if (u.Working) lean = (0.5f + 0.5f * Mathf.Sin(v.Phase)) * (big ? 9f : 20f);
+            if (u.Warning > 0) { roll = Mathf.Sin(Time.time * 7f) * 5f; lean = -4f; } // swaying, head up
             v.T.position = v.Pos + Vector3.up * bob;
             v.T.rotation = Quaternion.Euler(lean, v.Yaw, roll);
 
@@ -305,6 +306,12 @@ namespace Lakpura
             if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);
             var head = v.Pos + Vector3.up * (big ? 2.2f : 1.2f);
             if (u.VeilTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(120, 235, 140, 220), 14);
+            if (u.Warning > 0)
+            {
+                // Out of this ring in time and it lets you go
+                floor.Ring(new Vector3(v.Pos.x, 0.03f, v.Pos.z), u.Def.Temper, 0.09f, new Color32(255, 140, 50, 200), 48);
+                bars.Bar(head + up * 0.3f, right, up, 0.9f, 0.15f, u.Warning / Defs.WarnTime, new Color32(255, 120, 40, 255));
+            }
             if (u.Sentry && Sim.Mission != null && !Sim.Mission.Alarmed)
             {
                 // How far this guard sees, and how close to calling out

@@ -3,29 +3,58 @@ using System;
 namespace Lakpura.Sim
 {
     // Wild animals, and the villagers who hunt them. Deer run when hurt or crowded; boar turn on whoever hurt them.
+    // Leopards, crocodiles and wild elephants go for people who come too close, and give up the chase not far from home.
     public partial class Simulation
     {
         readonly Random dice = new Random(11);
 
         public static bool IsAnimal(Entity e) { var u = e as Unit; return u != null && u.Def.Animal; }
 
+        /// <summary>An animal that is attacking one of this owner's people. Soldiers and towers help without being told.</summary>
+        bool Menaces(Unit animal, int owner)
+        {
+            if (!animal.Def.Animal || animal.Order != Order.Attack) return false;
+            var victim = Get(animal.TargetId);
+            return victim != null && victim.Owner == owner;
+        }
+
+        /// <summary>Whether a dangerous animal that this owner knows of lives here. Villagers don't go there by themselves.</summary>
+        bool Dangerous(int owner, Entity place)
+        {
+            foreach (var u in Units)
+                if (u.Def.Temper > 0 && !u.Dead && Dist(place.X, place.Z, u.PostX, u.PostZ) < u.Def.Temper + u.Def.Roam && !HiddenFrom(owner, u)) return true;
+            return false;
+        }
+
+        /// <summary>A wild elephant that has given up is left in peace.</summary>
+        static bool DrivenOff(Entity e) { var u = e as Unit; return u != null && u.Def.Unkillable && u.Calm > 0 && u.Hp < u.MaxHp; }
+
         // ---------------------------------------------------------------- Animals
 
         void UpdateAnimal(Unit u, float dt)
         {
             if (u.Fright > 0) u.Fright -= dt;
+            if (u.Calm > 0) u.Calm -= dt;
+            if (!u.Def.Timid && u.Order != Order.Attack) u.Hp = Math.Min(u.MaxHp, u.Hp + Defs.AnimalHeal * dt);
             switch (u.Order)
             {
                 case Order.Attack:
                     var foe = Get(u.TargetId) as Unit;
-                    if (foe == null || foe.VeilTime > 0 || Dist(u.X, u.Z, u.PostX, u.PostZ) > Defs.AnimalLeash) { GoHome(u); return; }
+                    if (foe == null || foe.VeilTime > 0 || Dist(u.X, u.Z, u.PostX, u.PostZ) > u.Def.Leash)
+                    {
+                        u.Calm = foe == null ? Defs.CalmAfterKill : Defs.CalmAfterChase;
+                        GoHome(u);
+                        return;
+                    }
                     Fight(u, foe, dt);
                     return;
                 case Order.Move:
+                    if (Threaten(u, dt)) return;
                     if (GoTo(u, dt)) Rest(u); else Startle(u);
                     return;
                 default:
                     if (!Map.WalkableAt(u.X, u.Z)) { int tx, ty; if (Map.NearestWalkable(u.X, u.Z, out tx, out ty)) Walk(u, tx + 0.5f, ty + 0.5f); return; } // something was built here
+                    if (Threaten(u, dt)) return;
                     Startle(u);
                     if (u.Order == Order.Idle && u.AcquireTimer <= 0) Wander(u);
                     return;
@@ -42,11 +71,57 @@ namespace Lakpura.Sim
         {
             for (int i = 0; i < 6; i++)
             {
-                double a = dice.NextDouble() * Math.PI * 2, r = dice.NextDouble() * Defs.AnimalRoam;
+                double a = dice.NextDouble() * Math.PI * 2, r = dice.NextDouble() * u.Def.Roam;
                 float x = u.PostX + (float)(Math.Cos(a) * r), z = u.PostZ + (float)(Math.Sin(a) * r);
                 if (Map.WalkableAt(x, z)) { Walk(u, x, z); return; }
             }
             u.AcquireTimer = 3f;
+        }
+
+        /// <summary>A dangerous animal and the people near it. Returns true while it is busy with them.</summary>
+        bool Threaten(Unit u, float dt)
+        {
+            if (u.Def.Temper <= 0 || u.Calm > 0) { u.Warning = 0; return false; }
+            if (u.Warning <= 0)
+            {
+                if (u.RepathTimer > 0) return false;
+                u.RepathTimer = 0.3f;
+            }
+            Unit near = null;
+            float best = u.Def.Temper;
+            foreach (var o in Units)
+            {
+                if (o.Dead || o.Owner == Wild || o.Owner == Neutral || o.VeilTime > 0) continue;
+                float d = Dist(u, o);
+                if (d < best && !(u.Def.Stalker && HasCompany(o))) { best = d; near = o; }
+            }
+            if (near == null) { u.Warning = 0; return false; }
+            if (u.Def.Warns && best > Defs.TooClose && u.Warning < Defs.WarnTime)
+            {
+                if (u.Warning <= 0) { SetOrder(u, Order.Idle, 0); u.Fright = 0; if (near.Owner == 0) Emit(EventKind.Warned, u); }
+                u.Warning += dt;
+                Face(u, near);
+                return true;
+            }
+            u.Warning = 0;
+            SetOrder(u, Order.Attack, near.Id);
+            return true;
+        }
+
+        bool HasCompany(Unit u)
+        {
+            foreach (var o in Units) if (o != u && !o.Dead && o.Owner == u.Owner && Dist(o, u) < Defs.AloneRange) return true;
+            return false;
+        }
+
+        /// <summary>Badly hurt: it leaves, and doesn't come near people for a good while.</summary>
+        void GiveUp(Unit u, Entity source)
+        {
+            u.Hp = Math.Max(1f, u.Hp);
+            if (u.Calm < Defs.CalmAfterChase) Emit(EventKind.DrivenOff, u);
+            u.Calm = Defs.CalmAfterDefeat;
+            u.Warning = 0;
+            if (source != null && u.Fright <= 0) Flee(u, source.X, source.Z); else if (u.Order == Order.Attack) GoHome(u);
         }
 
         /// <summary>Timid animals move off when people come too close.</summary>
@@ -91,6 +166,7 @@ namespace Lakpura.Sim
         void AnimalDied(Unit u)
         {
             Emit(EventKind.UnitDied, u);
+            if (u.Def.Meat <= 0) return;
             int x, y;
             if (!MeatSpot(u.X, u.Z, out x, out y)) return;
             var meat = SpawnNode(ResKind.Food, x, y, u.Def.Meat);
@@ -117,7 +193,7 @@ namespace Lakpura.Sim
         void UpdateHunt(Unit u, float dt)
         {
             var prey = Get(u.TargetId) as Unit;
-            if (prey == null || !prey.Def.Animal || HiddenFrom(u.Owner, prey) || u.PathFails > 4)
+            if (prey == null || !prey.Def.Animal || HiddenFrom(u.Owner, prey) || DrivenOff(prey) || u.PathFails > 4)
             {
                 if (u.PathFails > 4 || !NextPrey(u)) Stop(u);
                 return;

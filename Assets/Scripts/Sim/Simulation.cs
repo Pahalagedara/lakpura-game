@@ -45,7 +45,7 @@ namespace Lakpura.Sim
             {
                 var sim = new Simulation();
                 MapGenerator.PlaceStart(sim);
-                MapGenerator.Generate(sim, seed + attempt * 7919);
+                MapGenerator.Generate(sim, seed + attempt * 7919, difficulty);
                 // Lakes and forests must not cut the two bases off from each other
                 var a = sim.Buildings[0]; var b = sim.Buildings[1];
                 bool connected = sim.pathfinder.Find(a.X, a.Z + 3, b.TileX, b.TileY, 3, 3, 1, new List<Vec2>());
@@ -434,7 +434,7 @@ namespace Lakpura.Sim
                     float best = d.Range;
                     foreach (var u in Units)
                     {
-                        if (u.Dead || !Hostile(b.Owner, u.Owner) || HiddenFrom(b.Owner, u)) continue;
+                        if (u.Dead || !(Hostile(b.Owner, u.Owner) || Menaces(u, b.Owner)) || HiddenFrom(b.Owner, u)) continue;
                         float dist = EdgeDist(u.X, u.Z, b);
                         if (dist < best) { best = dist; target = u; }
                     }
@@ -494,6 +494,7 @@ namespace Lakpura.Sim
             if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target, false, IsAnimal(source) ? ((Unit)source).Type : 0); }
 
             var u = target as Unit;
+            if (u != null && u.Def.Animal && u.Def.GivesUp && u.Hp <= u.MaxHp * Defs.GiveUpHealth && (u.Hp > 0 || u.Def.Unkillable)) { GiveUp(u, source); return; }
             if (target.Hp <= 0)
             {
                 target.Dead = true;
@@ -528,7 +529,7 @@ namespace Lakpura.Sim
             float bestScore = range;
             foreach (var o in Units)
             {
-                if (o.Dead || !Hostile(u.Owner, o.Owner) || HiddenFrom(u.Owner, o)) continue;
+                if (o.Dead || !(Hostile(u.Owner, o.Owner) || Menaces(o, u.Owner)) || HiddenFrom(u.Owner, o)) continue;
                 if (idle && o.Sentry && o.SpotTime <= 0 && Mission != null && !Mission.Alarmed) continue;
                 float d = Dist(u, o);
                 if (d > range) continue;
