@@ -73,7 +73,7 @@
     {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 33, "y": 30},
     {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 41, "y": 37},
     {"type": "Spawn", "unit": "Vijaya", "count": 1, "owner": 0, "x": 17, "y": 18.5, "name": "vijaya"},
-    {"type": "Spawn", "unit": "Kuveni", "count": 1, "owner": 0, "x": 18.5, "y": 19, "name": "kuveni"},
+    {"type": "Spawn", "unit": "Kuveni", "count": 1, "owner": 2, "x": 18.5, "y": 19, "name": "kuveni"},
     {"type": "Spawn", "unit": "Swordsman", "count": 8, "owner": 0, "x": 16, "y": 16},
     {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 0, "x": 16, "y": 20.5},
     {"type": "Spawn", "unit": "Villager", "count": 4, "owner": 0, "x": 14, "y": 14.5},
@@ -91,13 +91,14 @@
     {
       "id": "path",
       "objective": "ch2.step1",
+      "guide": {"unit": "kuveni", "follower": "vijaya", "x": 26, "y": 22},
       "enter": [{"type": "MoveCamera", "x": 17, "y": 18}, {"type": "ShowDialogue", "text": "path"}],
       "when": [{"type": "EnterArea", "unit": "vijaya", "x": 26, "y": 22, "r": 3}, {"type": "EnterArea", "unit": "kuveni", "x": 26, "y": 22, "r": 3}]
     },
     {
       "id": "fires",
       "objective": "ch2.step2",
-      "enter": [{"type": "ShowDialogue", "text": "fires"}],
+      "enter": [{"type": "ChangeOwner", "name": "kuveni", "owner": 0}, {"type": "ShowDialogue", "text": "fires"}],
       "when": [{"type": "BuildingDestroyed", "building": "SignalFire", "owner": 1, "count": 3}]
     },
     {"id": "guard", "objective": "ch2.step3", "enter": [{"type": "ShowDialogue", "text": "feast"}], "when": [{"type": "UnitDefeated", "unit": "leader"}]},
@@ -142,7 +143,7 @@
     },
     {
       "id": "fires",
-      "lines": [{"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.fires1"}, {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.fires2"}]
+      "lines": [{"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.fires1"}, {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.fires2"}, {"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.fires3"}]
     },
     {"id": "alarm", "lines": [{"speaker": "name.kuveni", "portrait": "Hero_Kuveni", "text": "ch2.alarm1"}]},
     {

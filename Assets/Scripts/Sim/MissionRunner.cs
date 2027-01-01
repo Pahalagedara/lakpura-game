@@ -86,6 +86,7 @@ namespace Lakpura.Sim
             foreach (var l in Def.lose) if (IsLost(l)) { Lose(l.text); return; }
             BringBackHeroes();
             if (alarmDue) { alarmDue = false; foreach (var a in Def.alarm) Do(a); }
+            Lead(Current.guide);
             float was = stepTicks * Defs.Tick, now = ++stepTicks * Defs.Tick;
             foreach (var a in Current.later) if (a.at > was && a.at <= now) Do(a);
 
@@ -125,6 +126,29 @@ namespace Lakpura.Sim
             standing = 0;
             foreach (var t in Current.when) if (t.type == "BuildingDestroyed") standing = Count(t.building, t.owner, false);
             StepsEntered++;
+        }
+
+        /// <summary>The unit that leads the way now, or null. The player can't command it.</summary>
+        public Unit Guide { get { var u = Find(Current.guide.unit); return u != null && u.Owner != 0 ? u : null; } }
+
+        /// <summary>The guide walks ahead, and stands still when the follower falls too far behind.</summary>
+        void Lead(GuideDef g)
+        {
+            var guide = Guide;
+            if (guide == null) return;
+            float left = Simulation.Dist(guide.X, guide.Z, g.x, g.y);
+            var follower = Find(g.follower);
+            float gap = follower == null ? float.MaxValue : Simulation.Dist(guide, follower);
+            bool ahead = follower != null && Simulation.Dist(follower.X, follower.Z, g.x, g.y) <= left; // no need to wait for them
+            if (guide.Order == Order.Move)
+            {
+                if (ahead || gap <= Defs.GuideWaits) return;
+                sim.Halt(guide);
+                sim.Emit(EventKind.GuideWaits, guide);
+            }
+            else if (left > 1f && (ahead || gap <= Defs.GuideGoesOn)) { sim.Send(guide, g.x, g.y); return; }
+            if (follower == null || gap < 0.1f) return;
+            guide.FaceX = (follower.X - guide.X) / gap; guide.FaceZ = (follower.Z - guide.Z) / gap;
         }
 
         public void CloseScene() { SceneId = null; }

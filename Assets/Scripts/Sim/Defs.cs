@@ -72,6 +72,7 @@ namespace Lakpura.Sim
         public const int CarryCapacity = 10;
         public const float TakeDownRefund = 0.7f; // part of the price that comes back
         public const float SightRange = 8f;
+        public const float GuideWaits = 5f, GuideGoesOn = 3f; // how far behind the follower may fall, and how near they must come again
         public const float ChaseRange = 10f; // how far soldiers without orders follow an enemy before they go back
         // How far the clouds clear, in tiles. Units see at least as far as soldiers pick fights.
         public const float UnitVision = 8f, HeroVision = 9f, BuildingVision = 5f, TowerVision = 10f;

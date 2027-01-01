@@ -155,5 +155,7 @@ namespace Lakpura.Sim
         }
 
         internal void Halt(Unit u) { ReleaseFarm(u); Stop(u); }
+
+        internal void Send(Unit u, float x, float z) { SetOrder(u, Order.Move, 0); u.DestX = x; u.DestZ = z; }
     }
 }

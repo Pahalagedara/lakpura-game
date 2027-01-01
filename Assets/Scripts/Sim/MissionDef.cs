@@ -63,7 +63,12 @@ namespace Lakpura.Sim
         /// <summary>Jobs that can be done in any order. The trigger TasksDone counts them.</summary>
         public TaskDef[] tasks = new TaskDef[0];
         public ChoiceDef[] choices = new ChoiceDef[0];
+        /// <summary>Someone who leads the way during this step.</summary>
+        public GuideDef guide = new GuideDef();
     }
+
+    /// <summary>The unit walks to a place by itself and waits for the follower. Both are names given by Spawn.</summary>
+    [Serializable] public class GuideDef { public string unit, follower; public float x, y; }
 
     [Serializable]
     public class TaskDef

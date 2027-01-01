@@ -212,6 +212,7 @@ public class MissionTests
     {
         var sim = Begin2();
         var kuveni = sim.Mission.Find("kuveni");
+        kuveni.Owner = 0; // as after the hidden path
         var group = sim.Units.FindAll(u => u.Type == UnitType.Swordsman).GetRange(0, 6);
         group.Add(kuveni);
         var fire = sim.Buildings.FindAll(b => b.Type == BuildingType.SignalFire)[outpost];
@@ -240,6 +241,36 @@ public class MissionTests
         sim.CmdTarget(0, group.GetRange(4, 3), guards[1]);
         Until(sim, () => guards.TrueForAll(g => g.Dead), 30, "guards fall");
         Assert.IsFalse(sim.Mission.Alarmed);
+    }
+
+    [Test]
+    public void Chapter2_KuveniLeadsTheWay_WaitsAndThenJoins()
+    {
+        var sim = Begin2();
+        var run = sim.Mission;
+        var kuveni = run.Find("kuveni"); var vijaya = run.Find("vijaya");
+        Assert.AreSame(kuveni, run.Guide);
+        float x = kuveni.X;
+        sim.CmdMove(0, new List<Unit> { kuveni }, 5, 5, false);
+        int waits = 0;
+        for (int i = 0; i < 20 * 20; i++) { Talk(sim); sim.Step(); waits += sim.Events.FindAll(e => e.Kind == EventKind.GuideWaits).Count; sim.Events.Clear(); }
+        Assert.Greater(kuveni.X, x + 2, "she goes ahead by herself");
+        Assert.AreEqual("path", run.Current.id);
+        Assert.AreEqual(1, waits, "waits once, without going back and forth");
+        Assert.Less(Simulation.Dist(kuveni, vijaya), Defs.GuideWaits + 0.5f);
+        Assert.IsTrue(sim.InSight(kuveni), "the player can see her");
+        Assert.Greater((vijaya.X - kuveni.X) * kuveni.FaceX + (vijaya.Z - kuveni.Z) * kuveni.FaceZ, 0, "looks back");
+
+        string json = JsonUtility.ToJson(sim.Save());
+        sim = Simulation.Load(JsonUtility.FromJson<SaveData>(json), Story.Mission("chapter2"));
+        run = sim.Mission; kuveni = run.Find("kuveni"); vijaya = run.Find("vijaya");
+        Assert.AreSame(kuveni, run.Guide, "still leads after loading");
+        sim.CmdMove(0, new List<Unit> { vijaya }, 26, 22, false);
+        Until(sim, () => run.Current.id == "fires", 40, "both reach the clearing");
+        Assert.AreEqual(0, kuveni.Owner);
+        Assert.IsNull(run.Guide);
+        sim.CmdMove(0, new List<Unit> { kuveni }, 24, 24, false);
+        Until(sim, () => Simulation.Dist(kuveni.X, kuveni.Z, 24, 24) < 1, 10, "obeys the player");
     }
 
     [Test]
@@ -584,11 +615,11 @@ public class MissionTests
                 Vector3 p; float yaw, moving;
                 Cutscene.Where(def, a, def.length, out p, out yaw, out moving);
                 Assert.AreEqual(0, moving, a.id + " is still moving at the end");
-                bool same = sim.Units.Exists(u => u.Owner == 0 && Catalog.UnitModel(u.Type, 0) == a.model && Simulation.Dist(u.X, u.Z, p.x, p.z) < 0.05f)
+                bool same = sim.Units.Exists(u => (u.Owner == 0 || u == sim.Mission.Guide) && Catalog.UnitModel(u.Type, 0) == a.model && Simulation.Dist(u.X, u.Z, p.x, p.z) < 0.05f)
                     || sim.Buildings.Exists(b => b.Owner == 0 && Catalog.BuildingModel(b.Type, 0) == a.model && Simulation.Dist(b.X, b.Z, p.x, p.z) < 0.05f);
                 Assert.IsTrue(same, a.id + " ends at " + p + ", where nobody like that stands");
             }
-            Assert.AreEqual(sim.Units.FindAll(u => u.Owner == 0).Count + (def.keepBuildings ? 0 : sim.Buildings.FindAll(b => b.Owner == 0).Count), onStage, "everybody is in the scene");
+            Assert.AreEqual(sim.Units.FindAll(u => u.Owner == 0 || u == sim.Mission.Guide).Count + (def.keepBuildings ? 0 : sim.Buildings.FindAll(b => b.Owner == 0).Count), onStage, "everybody is in the scene");
             var last = Cutscene.View(def, def.length);
             Assert.AreEqual(21f, last.distance); Assert.AreEqual(48f, last.pitch); Assert.AreEqual(45f, last.yaw);
         }

@@ -292,6 +292,7 @@ namespace Lakpura
                 if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the Kingdom Age");
                 if (e.Kind == EventKind.Warned) { hud.Toast("A wild elephant is warning you. Move away!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.DrivenOff && InSight(e.X, e.Z)) hud.Toast("The " + Defs.Of(e.Type).Name.ToLower() + " has run away");
+                if (e.Kind == EventKind.GuideWaits) hud.Toast(Defs.Of(e.Type).Name + " is waiting for you");
                 if (e.Kind == EventKind.Alarm) { hud.Toast("A guard has raised the alarm!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Owner != 0) continue;
                 switch (e.Kind)
@@ -478,6 +479,7 @@ namespace Lakpura
             }
             if (building != null) { SelectBuilding(building); return; }
             ClearSelection();
+            if (unit != null && Sim.Mission != null && unit == Sim.Mission.Guide) hud.Toast(unit.Def.Name + " leads the way. Follow with your soldiers");
             if (Simulation.IsAnimal(unit)) hud.Toast(unit.Def.Name + ". " + unit.Def.Hint);
         }
 
