@@ -93,17 +93,21 @@ public class Chapter5Tests
         var sim = Begin();
         var log = new System.Text.StringBuilder("Chapter 5: ");
         string step = "", events = "";
+        float behind = 0;
         for (int i = 0; i < 20 * 1800 && sim.Winner < 0; i++)
         {
             Talk(sim);
             if (sim.Mission.Current.id != step) { step = sim.Mission.Current.id; log.Append(step + " at " + (int)sim.Time + " s; "); }
             if (i % 20 == 0) Play(sim);
             sim.Step();
+            if (sim.Mission.Guide != null && sim.Mission.Find("sanghamitta") != null) behind = Mathf.Max(behind, Simulation.Dist(sim.Mission.Find("sanghamitta"), sim.Mission.Guide));
             foreach (var e in sim.Events) if (e.Kind == EventKind.GuideAfraid || e.Kind == EventKind.DrivenOff || e.Kind == EventKind.GuideWaits || (e.Kind == EventKind.UnitDied && e.Owner == 0)) events += e.Kind + " " + (e.By != 0 ? e.By : e.Type) + " at " + (int)sim.Time + "; ";
             sim.Events.Clear();
         }
         Debug.Log(log + "end at " + (int)sim.Time + " s. " + events);
         Assert.AreEqual(0, sim.Winner, log.ToString() + events);
+        Assert.Greater(behind, 0f); Assert.Less(behind, 6f, "Sanghamitta walks with the sapling");
+        foreach (var m in All(sim, UnitType.Monk)) Assert.Less(Simulation.Dist(m.X, m.Z, 22, 35.5f), 16f, "the monks came to the city too");
         Assert.IsTrue(events.Contains("GuideAfraid Leopard"), "the bearers meet a leopard: " + events);
         Assert.IsTrue(events.Contains("GuideAfraid WildElephant"), "and an elephant: " + events);
         Assert.IsNotNull(sim.Buildings.Find(b => b.Title == "Abhaya Wewa")); Assert.IsNotNull(sim.Buildings.Find(b => b.Title == "Tissa Wewa"));
@@ -180,6 +184,38 @@ public class Chapter5Tests
         var villager = sim.SpawnUnit(0, UnitType.Villager, monk.X, monk.Z - 1);
         Run(sim, 12);
         Assert.IsTrue(villager.Dead, "but others are still attacked");
+    }
+
+    [Test]
+    public void AnimalsNearAMonk_AreAtPeace()
+    {
+        var sim = Field();
+        var farm = Put(sim, 0, BuildingType.Farm, 32, 32);
+        float x = farm.X, z = farm.Z;
+        var monk = sim.SpawnUnit(0, UnitType.Monk, x, z);
+        var deer = sim.SpawnUnit(Simulation.Wild, UnitType.Deer, x + 2.5f, z);
+        var soldier = sim.SpawnUnit(0, UnitType.Archer, x - 1, z);
+        var hunter = sim.SpawnUnit(0, UnitType.Villager, x, z - 1);
+        sim.CmdTarget(0, new List<Unit> { soldier, hunter }, deer);
+        Assert.AreEqual(Order.Idle, soldier.Order); Assert.AreEqual(Order.Idle, hunter.Order);
+
+        // The hunt was already on when the monk came
+        monk.Dead = true;
+        sim.CmdTarget(0, new List<Unit> { soldier, hunter }, deer);
+        Assert.AreEqual(Order.Attack, soldier.Order); Assert.AreEqual(Order.Hunt, hunter.Order);
+        sim.SpawnUnit(0, UnitType.Monk, deer.X, deer.Z);
+        sim.Step();
+        Assert.AreEqual(Order.Idle, soldier.Order); Assert.AreNotEqual(Order.Hunt, hunter.Order);
+        Run(sim, 1);
+        Assert.AreEqual(deer.MaxHp, deer.Hp);
+
+        // And a leopard leaves a lonely villager alone
+        soldier.Dead = deer.Dead = true;
+        var leopard = sim.SpawnUnit(Simulation.Wild, UnitType.Leopard, hunter.X + 1, hunter.Z);
+        sim.SpawnUnit(0, UnitType.Monk, hunter.X, hunter.Z);
+        Run(sim, 5);
+        Assert.AreEqual(hunter.MaxHp, hunter.Hp);
+        Assert.AreNotEqual(Order.Attack, leopard.Order);
     }
 
     [Test]

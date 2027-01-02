@@ -173,6 +173,14 @@ public class MissionTests
     }
 
     static Simulation Begin2() { var s = MissionRunner.Start(Story.Mission("chapter2"), null); Talk(s); return s; }
+    [Test]
+    public void EachChapter_LeadsToTheNext()
+    {
+        for (int i = 0; i + 1 < Story.Chapters.Length; i++) Assert.AreEqual(Story.Chapters[i + 1], Story.After(Story.Chapters[i]));
+        Assert.IsNull(Story.After(Story.Chapters[Story.Chapters.Length - 1]));
+        Assert.IsNull(Story.After("nothing"));
+    }
+
     static List<Unit> Army(Simulation sim) { return sim.Units.FindAll(u => !u.Dead && u.Owner == 0 && u.IsMilitary); }
 
     [Test]

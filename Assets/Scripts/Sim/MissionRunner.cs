@@ -87,6 +87,7 @@ namespace Lakpura.Sim
             BringBackHeroes();
             if (alarmDue) { alarmDue = false; foreach (var a in Def.alarm) Do(a); }
             Lead(Current.guide);
+            KeepCompany(Current.guide);
             float was = stepTicks * Defs.Tick, now = ++stepTicks * Defs.Tick;
             foreach (var a in Current.later) if (a.at > was && a.at <= now) Do(a);
 
@@ -150,6 +151,22 @@ namespace Lakpura.Sim
             else if (danger == null && left > 1f && (ahead || gap <= Defs.GuideGoesOn)) { sim.Send(guide, g.x, g.y); return; }
             if (follower == null || gap < 0.1f) return;
             guide.FaceX = (follower.X - guide.X) / gap; guide.FaceZ = (follower.Z - guide.Z) / gap;
+        }
+
+        /// <summary>The guide's friends come along by themselves, and stop a little way from them.</summary>
+        void KeepCompany(GuideDef g)
+        {
+            var guide = Guide;
+            if (guide == null) return;
+            foreach (string name in g.company)
+            {
+                var u = Find(name);
+                if (u == null || u.Order != Order.Idle) continue;
+                float gap = Simulation.Dist(u, guide);
+                if (gap <= Defs.CompanyGap) continue;
+                float part = Defs.CompanyStops / gap;
+                sim.Send(u, guide.X + (u.X - guide.X) * part, guide.Z + (u.Z - guide.Z) * part);
+            }
         }
 
         public void CloseScene() { SceneId = null; }

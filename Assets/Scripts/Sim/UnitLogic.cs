@@ -29,7 +29,7 @@ namespace Lakpura.Sim
                 case Order.Attack:
                     if (u.Guarding && Dist(u.X, u.Z, u.PostX, u.PostZ) > Defs.ChaseRange) { BackToPost(u); break; }
                     var t = Get(u.TargetId);
-                    if (t == null || !(Foe(u.Owner, t) || IsAnimal(t)) || HiddenFrom(u.Owner, t) || DrivenOff(t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
+                    if (t == null || !(Foe(u.Owner, t) || IsAnimal(t)) || HiddenFrom(u.Owner, t) || LeftAlone(t)) { if (u.Guarding) NextFoe(u); else Stop(u); }
                     else Fight(u, t, dt);
                     break;
                 case Order.Gather: UpdateGather(u, dt); break;
@@ -91,7 +91,7 @@ namespace Lakpura.Sim
         void UpdateAttackMove(Unit u, float dt)
         {
             var target = Get(u.TargetId);
-            if (target != null && (HiddenFrom(u.Owner, target) || DrivenOff(target))) target = null;
+            if (target != null && (HiddenFrom(u.Owner, target) || LeftAlone(target))) target = null;
             if (u.AcquireTimer <= 0)
             {
                 u.AcquireTimer = 0.5f;

@@ -13,7 +13,7 @@ namespace Lakpura
         class ActionButton
         {
             public Button Button;
-            public Image Back;
+            public Image Back, Inside, Strip; // Inside leaves only a rim of Back; Strip is the dark ground under the cost
             public RawImage Icon;
             public Text Name, Cost;
             public Action Click;
@@ -24,9 +24,9 @@ namespace Lakpura
         readonly Canvas canvas;
         readonly RectTransform safe, game;
         readonly Text[] stock = new Text[3];
-        readonly Text population, age, toast, title, details, idleText, endTitle, endStats;
+        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats;
         readonly Image toastBox, info, actions, boxSelect, progressBack, progressFill, boxButton;
-        readonly GameObject menu, pause, end, closeButton, exit;
+        readonly GameObject menu, pause, end, chapterWon, closeButton, exit;
         readonly Button idleButton;
         readonly Minimap minimap;
         public readonly StoryUi Story;
@@ -130,6 +130,7 @@ namespace Lakpura
             pause = BuildDialog("Paused", out _, out _, ("Resume", UiKit.Good, () => root.SetPaused(false)), ("Restart", UiKit.Button, root.Restart), (root.Sfx.ModeName, UiKit.Button, NextSound), ("Quit to menu", UiKit.Button, root.ShowMenu));
             foreach (var t in pause.GetComponentsInChildren<Text>(true)) if (t.text == root.Sfx.ModeName) soundLabel = t;
             end = BuildDialog("", out endTitle, out endStats, ("Play again", UiKit.Good, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
+            chapterWon = BuildDialog("", out wonTitle, out wonStats, ("Next chapter", UiKit.Good, root.StartNextChapter), ("Play again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             exit = BuildDialog("Leave the game?", out _, out _, ("Stay", UiKit.Good, () => ShowExit(false)), ("Exit game", UiKit.Button, root.Quit));
             FitSafeArea();
         }
@@ -139,11 +140,15 @@ namespace Lakpura
             var a = new ActionButton();
             a.Button = UiKit.MakeButton(parent, "", 18, UiKit.Button, () => { if (a.Click != null) a.Click(); });
             a.Back = (Image)a.Button.targetGraphic;
+            a.Inside = UiKit.Box(a.Button.transform, "Inside", UiKit.Button, false);
+            UiKit.Fill(a.Inside, 4);
             a.Icon = UiKit.Picture(a.Button.transform, null);
-            UiKit.Place(a.Icon, 0.5f, 1, 0, -2, 58, 58);
+            UiKit.Place(a.Icon, 0.5f, 1, 0, -4, 54, 54);
             a.Name = UiKit.Label(a.Button.transform, "", 15, TextAnchor.MiddleCenter, UiKit.Ink, true);
-            a.Cost = UiKit.Label(a.Button.transform, "", 14, TextAnchor.MiddleCenter, UiKit.Muted);
-            UiKit.Place(a.Cost, 0.5f, 0, 0, 3, ButtonSize, 17);
+            a.Strip = UiKit.Box(a.Button.transform, "Cost", new Color(0.10f, 0.07f, 0.05f, 0.85f), false);
+            UiKit.Place(a.Strip, 0.5f, 0, 0, 4, ButtonSize - 8, 20);
+            a.Cost = UiKit.Label(a.Strip.transform, "", 14, TextAnchor.MiddleCenter, UiKit.Muted, true);
+            UiKit.Fill(a.Cost);
             return a;
         }
 
@@ -244,6 +249,7 @@ namespace Lakpura
             menu.SetActive(screen == menu);
             pause.SetActive(screen == pause);
             end.SetActive(screen == end);
+            chapterWon.SetActive(screen == chapterWon);
             exit.SetActive(screen == exit);
         }
 
@@ -277,12 +283,14 @@ namespace Lakpura
         public void ShowEnd(bool won)
         {
             var p = root.Sim.Players[0];
-            endTitle.text = won ? "Victory!" : "Defeat";
-            endTitle.color = won ? UiKit.Accent : UiKit.Ink;
-            endStats.text = Clock(root.Sim.Time) + "   |   " + p.Kills + " defeated   |   " + p.Losses + " lost\n" + (int)p.Gathered + " resources gathered";
+            bool goesOn = won && root.NextChapter != null; // the story has another chapter
+            Text heading = goesOn ? wonTitle : endTitle, stats = goesOn ? wonStats : endStats;
+            heading.text = won ? "Victory!" : "Defeat";
+            heading.color = won ? UiKit.Accent : UiKit.Ink;
+            stats.text = Clock(root.Sim.Time) + "   |   " + p.Kills + " defeated   |   " + p.Losses + " lost\n" + (int)p.Gathered + " resources gathered";
             var m = root.Sim.Mission;
-            if (m != null) endStats.text = Texts.Get(won ? m.Def.win : m.LoseText) + "\n" + Clock(root.Sim.Time) + "   |   " + (int)p.Gathered + " resources gathered";
-            Show(end);
+            if (m != null) stats.text = Texts.Get(won ? m.Def.win : m.LoseText) + "\n" + Clock(root.Sim.Time) + "   |   " + (int)p.Gathered + " resources gathered";
+            Show(goesOn ? chapterWon : end);
         }
 
         static string Clock(float t) { return (int)t / 60 + ":" + ((int)t % 60).ToString("00"); }
@@ -340,8 +348,8 @@ namespace Lakpura
             {
                 if (b.Click == null) continue;
                 bool ok = b.Ready == null || b.Ready();
-                b.Icon.color = b.Name.color = ok ? Color.white : new Color(1, 1, 1, 0.4f);
-                b.Cost.color = ok ? UiKit.Muted : new Color(1f, 0.5f, 0.4f);
+                b.Icon.color = b.Name.color = ok ? Color.white : new Color(1, 1, 1, 0.55f);
+                b.Cost.color = ok ? UiKit.Ink : new Color(1f, 0.62f, 0.52f); // both easy to read on the dark strip
             }
         }
 
@@ -431,13 +439,18 @@ namespace Lakpura
             a.Click = click;
             a.Ready = ready;
             a.Name.text = name;
-            a.Name.fontSize = icon == null ? 17 : name.Length > 12 ? 12 : 15;
+            a.Name.fontSize = a.Name.fontSizeMax = icon == null ? 17 : 15;
+            a.Name.fontSizeMin = 10;
+            a.Name.enableAutoSizing = icon != null; // long names shrink to stay on one line
+            a.Name.textWrappingMode = icon != null ? TMPro.TextWrappingModes.NoWrap : TMPro.TextWrappingModes.Normal;
             a.Cost.text = cost;
             a.Back.color = color;
+            a.Inside.gameObject.SetActive(icon != null && color == UiKit.Accent); // special ones have a golden rim
+            a.Strip.gameObject.SetActive(cost.Length > 0);
             a.Icon.texture = icon;
             a.Icon.gameObject.SetActive(icon != null);
-            if (icon != null) UiKit.Place(a.Name, 0.5f, 0, 0, 20, ButtonSize, 20);
-            else UiKit.Fill(a.Name, 4);
+            if (icon != null) UiKit.Place(a.Name, 0.5f, 0, 0, 24, ButtonSize - 8, 18);
+            else { UiKit.Fill(a.Name, 4); if (cost.Length > 0) a.Name.rectTransform.offsetMin = new Vector2(4, 24); }
         }
 
         int sureOf; // the building that one more tap takes down

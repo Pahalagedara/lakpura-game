@@ -38,6 +38,8 @@ namespace Lakpura
         public float Walk = 0.96f, Run = 0.96f;
         /// <summary>Runs whenever it moves in a battle.</summary>
         public bool Gallops;
+        /// <summary>In a cut scene its steps fit the ground it covers, and it begins and ends standing with its head up.</summary>
+        public bool Paced;
         /// <summary>Where an elephant's trunk starts, and how long it is.</summary>
         public float TrunkTop = 1f, TrunkFront = 0.97f, TrunkLength = 0.9f;
         public float StandSeconds = 2.5f;
@@ -78,6 +80,8 @@ namespace Lakpura
                 case "SaplingBearers": return SaplingBearers();
                 case "Horseman": return Horseman();
                 case "WarElephant": return WarElephant();
+                case "Cow_White":
+                case "Cow_Brown": return Cow();
                 case "Deer": return Deer();
                 case "Boar": return Boar();
                 case "Leopard": return Leopard();
@@ -493,6 +497,40 @@ namespace Lakpura
                 p = new Pose();
                 p[Head] = new Turn(-118 * d + (d > 0.9f ? 3 * S(6 * t) : 0), 18 * S(2 * t) * (1 - d)); p[Tail] = new Turn(0, 25 * S(5 * t));
                 p[FrontL] = new Turn(9 * d); p[FrontR] = new Turn(-7 * d); p[Body] = new Turn(-3 * d);
+                return p;
+            };
+            return r;
+        }
+
+        /// <summary>Only seen in cut scenes so far.</summary>
+        static Rig Cow()
+        {
+            var r = Legs(new Rig(19), 0.12f, 0.46f, -0.38f, 0.24f, new[] { 0, 4 }, new[] { 1, 5 }, new[] { 2, 6 }, new[] { 3, 7 })
+                .Add(Body, None, 0, 0.46f, 0, 10, 14).Add(Head, Body, 0, 0.72f, 0.34f, 11, 12, 13, 17, 18).Add(Tail, Body, 0, 0.71f, -0.50f, 8, 9)
+                .Add(EarL, Head, -0.09f, 0.85f, 0.54f, 15).Add(EarR, Head, 0.09f, 0.85f, 0.54f, 16);
+            r.Paced = true;
+            r.Walk = 0.72f; r.Run = 1.1f; r.StandSeconds = 8; r.StandFrames = 96;
+            r.Pose = (clip, t) =>
+            {
+                Pose p;
+                float flick;
+                if (clip == Clip.Run || clip == Clip.Walk)
+                {
+                    p = Trot(t, clip == Clip.Run ? 34 : 22); // the head nods with the steps
+                    p[Head] = new Turn(-6 + 4 * S(2 * t)); p[Tail] = new Turn(-4, roll: 12 * S(t));
+                    flick = 5 * S(2 * t);
+                }
+                else
+                {
+                    float d = Ease((t - 0.10f) / 0.14f) * (1 - Ease((t - 0.64f) / 0.14f)); // grazes, then looks around and chews
+                    float look = Mathf.Repeat(t - 0.78f, 1) / 0.32f, around = look < 1 ? S(look) : 0;
+                    p = new Pose();
+                    p[Head] = new Turn(-60 * d + 4 * d * S(8 * t), 14 * around * (1 - d), -0.12f * d, 0.05f * d); p[Body] = new Turn(-3 * d, 0, 0.004f * S(2 * t));
+                    p[FrontL] = new Turn(8 * d); p[FrontR] = new Turn(-6 * d);
+                    p[Tail] = new Turn(-5, roll: 24 * S(4 * t));
+                    flick = 24 * Mathf.Max(0, S(6 * t)) * Mathf.Max(0, S(t + 0.1f));
+                }
+                p[EarL] = new Turn(0, roll: -flick); p[EarR] = new Turn(0, roll: flick);
                 return p;
             };
             return r;

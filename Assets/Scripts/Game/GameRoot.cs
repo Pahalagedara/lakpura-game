@@ -203,6 +203,10 @@ namespace Lakpura
 
         public void Restart() { if (Sim.Mission != null) StartMission(Sim.Mission.Def.id); else StartGame(difficulty); }
 
+        /// <summary>The chapter after the one being played, or null.</summary>
+        public string NextChapter { get { return Sim.Mission != null ? Story.After(Sim.Mission.Def.id) : null; } }
+        public void StartNextChapter() { if (NextChapter != null) StartMission(NextChapter); }
+
         void FollowMission()
         {
             var m = Sim.Mission;
@@ -415,14 +419,13 @@ namespace Lakpura
                 found.Add(u);
                 soldiers |= u.IsMilitary;
             }
-            if (soldiers) found.RemoveAll(u => u.IsWorker); // soldiers win over villagers caught in the box
+            if (soldiers) found.RemoveAll(u => !u.IsMilitary); // soldiers win over villagers and monks caught in the box
             if (found.Count > 0) Select(found);
         }
 
         public void SelectArmy()
         {
             var army = Sim.Units.FindAll(u => u.Owner == 0 && u.IsMilitary);
-            if (army.Count > 0) army.AddRange(Sim.Units.FindAll(u => u.Owner == 0 && u.Type == UnitType.Monk)); // they look after the soldiers
             if (army.Count == 0) { hud.Toast("No soldiers yet. Build a barracks first"); return; }
             Select(army);
         }
@@ -526,6 +529,8 @@ namespace Lakpura
                 if (building.Type == BuildingType.Hospital && building.Done) useful |= Selection.Exists(u => u.Hp < u.MaxHp); // off to be healed
                 if (!useful) { SelectBuilding(building); return; }
             }
+
+            if ((HasSoldiers || HasVillagers) && Sim.AtPeace(hit)) { AttackMove = false; hud.Refresh(); Fail("Nobody harms an animal near a monk"); return; }
 
             bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Simulation.Foe(0, hit));
             if (animal && !HasSoldiers && !HasVillagers) { }

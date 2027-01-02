@@ -72,7 +72,9 @@ namespace Lakpura.Sim
         /// <summary>Text shown when it stops to wait. Empty: its usual name is used.</summary>
         public string waits;
         /// <summary>Doesn't go on while a dangerous animal is near.</summary>
-        public bool careful; }
+        public bool careful;
+        /// <summary>Names of people who walk along with the guide when they have nothing else to do.</summary>
+        public string[] company = new string[0]; }
 
     [Serializable]
     public class TaskDef

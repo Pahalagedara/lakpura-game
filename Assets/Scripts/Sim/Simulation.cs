@@ -233,7 +233,7 @@ namespace Lakpura.Sim
         /// <summary>What tapping a target means: gather it, build it, repair it or attack it.</summary>
         public void CmdTarget(int owner, List<Unit> units, Entity target)
         {
-            if (target == null || target.Dead) return;
+            if (target == null || target.Dead || AtPeace(target)) return;
             var others = new List<Unit>();
             foreach (var u in units)
             {
@@ -651,7 +651,7 @@ namespace Lakpura.Sim
 
         void Damage(Entity target, float amount, int attackerOwner, Entity source, bool ranged = false)
         {
-            if (target.Dead || Safe(target)) return;
+            if (target.Dead || Safe(target) || AtPeace(target)) return; // an arrow may still be on its way
             target.Hp -= amount;
             Emit(EventKind.Hit, target, ranged);
             if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target, false, IsAnimal(source) ? ((Unit)source).Type : 0); }

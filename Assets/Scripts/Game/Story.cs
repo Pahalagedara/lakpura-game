@@ -53,6 +53,13 @@ namespace Lakpura
             return JsonUtility.FromJson<MissionDef>(file.text);
         }
 
+        /// <summary>The chapter that follows, or null after the last one.</summary>
+        public static string After(string id)
+        {
+            int i = Array.IndexOf(Chapters, id);
+            return i >= 0 && i + 1 < Chapters.Length ? Chapters[i + 1] : null;
+        }
+
         static Campaign LoadCampaign() { return Read<Campaign>(CampaignPath) ?? new Campaign(); }
 
         public static bool Unlocked(int chapter) { return chapter == 0 || LoadCampaign().finished.Contains(Chapters[chapter - 1]); }

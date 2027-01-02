@@ -195,7 +195,8 @@ namespace Lakpura
                     var rig = puppets[i].Rig;
                     // Dancers keep the beat, each a little behind the one in front
                     shapes[i].sharedMesh = a.ring != 0 ? puppets[i].At(Clip.Dance, t / 1.5f + i * 0.14f)
-                        : puppets[i].At(steps ? Clip.Walk : Clip.Stand, t / (steps ? 0.44f * rig.Walk : rig.StandSeconds) + i * 0.37f);
+                        : puppets[i].At(steps ? Clip.Walk : Clip.Stand, rig.Paced ? steps ? Walked(a, t) / rig.Walk : Resting(a, i, t, rig.StandSeconds)
+                            : t / (steps ? 0.44f * rig.Walk : rig.StandSeconds) + i * 0.37f);
                 }
                 bodies[i].SetPositionAndRotation(p, Quaternion.Euler(lean, yaw, roll));
                 if (lights[i] != null) lights[i].intensity = 2.6f * (1f + 0.12f * Mathf.Sin(t * 9f + i) + 0.08f * Mathf.Sin(t * 23f + i));
@@ -345,6 +346,29 @@ namespace Lakpura
                 pos = Vector3.Lerp(pos, to, k) + Vector3.up * (m.hop * 4f * k * (1f - k));
                 moving = end < 0 ? 1f : a.floats ? Mathf.Clamp01(1f - end) : 0f;
             }
+        }
+
+        /// <summary>How far an actor has walked by now.</summary>
+        public static float Walked(ActorDef a, float t)
+        {
+            float x = a.x, y = a.y, sum = 0;
+            foreach (var m in a.moves)
+            {
+                if (t < m.t) break;
+                sum += Mathf.Sqrt((m.x - x) * (m.x - x) + (m.y - y) * (m.y - y)) * Mathf.Clamp01((t - m.t) / m.seconds);
+                x = m.x; y = m.y;
+            }
+            return sum;
+        }
+
+        /// <summary>Where an animal is in its standing movement: at the beginning whenever it sets off or stops. Each has its own pace.</summary>
+        static float Resting(ActorDef a, int index, float t, float seconds)
+        {
+            seconds *= 0.85f + 0.11f * (index % 4);
+            if (a.moves.Length == 0) return t / seconds + index * 0.37f;
+            float since = a.moves[0].t;
+            foreach (var m in a.moves) if (t >= m.t + m.seconds) since = m.t + m.seconds;
+            return (t - since) / seconds;
         }
 
         public static ViewDef View(CutsceneDef def, float t)

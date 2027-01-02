@@ -84,6 +84,7 @@ namespace Lakpura.Sim
         public const float TakeDownRefund = 0.7f; // part of the price that comes back
         public const float SightRange = 8f;
         public const float GuideWaits = 5f, GuideGoesOn = 3f; // how far behind the follower may fall, and how near they must come again
+        public const float CompanyGap = 2.5f, CompanyStops = 1.4f; // the guide's friends set off when this far away, and stop this near
         public const float ChaseRange = 10f; // how far soldiers without orders follow an enemy before they go back
         // How far the clouds clear, in tiles. Units see at least as far as soldiers pick fights.
         public const float UnitVision = 8f, HeroVision = 9f, BuildingVision = 5f, TowerVision = 10f;
@@ -99,7 +100,7 @@ namespace Lakpura.Sim
         public const float FarmRate = 0.55f;
         // Missions where people eat: without food, one villager after another leaves after this many seconds
         public const float HungerPatience = 10f, FoodWarning = 30f; // seconds of food left when the warning comes
-        public const float MonkRange = 4f, MonkHeals = 0.03f; // like the hospital, but on foot and slower
+        public const float MonkRange = 4f, MonkHeals = 0.03f; // like the hospital, but on foot and slower. Animals in this range are at peace
         public const float HelpingBonus = 1.5f, HelpingTime = 15f, HelpingRange = 7f; // King Tissa's Helping Hands
         public const float RoadDanger = 7f; // a careful guide stops when a dangerous animal is this near
         public const int QueueLimit = 5;

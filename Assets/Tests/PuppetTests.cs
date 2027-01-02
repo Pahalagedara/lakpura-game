@@ -6,7 +6,7 @@ public class PuppetTests
 {
     [Test]
     public void EveryPose_StaysWholeAndOnTheGround([Values("Villager_Blue", "Villager_Red", "Spearman_Blue", "Spearman_Red", "Swordsman_Blue", "Swordsman_Red",
-        "Archer_Blue", "Archer_Red", "Horseman_Blue", "Horseman_Red", "WarElephant_Blue", "WarElephant_Red", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Monk", "SaplingBearers", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant")] string model)
+        "Archer_Blue", "Archer_Red", "Horseman_Blue", "Horseman_Red", "WarElephant_Blue", "WarElephant_Red", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Monk", "SaplingBearers", "Cow_White", "Cow_Brown", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant")] string model)
     {
         var puppet = Puppet.Get(model);
         var still = Catalog.Get.Model(model).bounds;
@@ -28,6 +28,17 @@ public class PuppetTests
     {
         foreach (Lakpura.Sim.UnitType type in System.Enum.GetValues(typeof(Lakpura.Sim.UnitType)))
             for (int owner = 0; owner < 2; owner++) Assert.IsNotNull(Puppet.Get(Catalog.UnitModel(type, owner)), type.ToString());
+    }
+
+    [Test]
+    public void Cow_GrazesAndWalks()
+    {
+        var puppet = Puppet.Get("Cow_White");
+        float up = puppet.At(Clip.Stand, 0).bounds.max.y, down = puppet.At(Clip.Stand, 0.45f).bounds.max.y;
+        Assert.Less(down, up - 0.1f, "the horns go down with the head");
+        Assert.AreNotSame(puppet.At(Clip.Walk, 0.25f), puppet.At(Clip.Walk, 0.75f));
+        var a = new ActorDef { x = 1, y = 1, moves = new[] { new MoveDef { t = 2, seconds = 4, x = 1, y = 5 } } };
+        Assert.AreEqual(0, Cutscene.Walked(a, 1)); Assert.AreEqual(2, Cutscene.Walked(a, 4), 0.001f); Assert.AreEqual(4, Cutscene.Walked(a, 9), 0.001f);
     }
 
     [Test]

@@ -29,7 +29,17 @@ namespace Lakpura.Sim
         /// <summary>A wild elephant that has given up is left in peace.</summary>
         static bool DrivenOff(Entity e) { var u = e as Unit; return u != null && u.Def.Unkillable && u.Calm > 0 && u.Hp < u.MaxHp; }
 
-        /// <summary>The nearest animal that could attack someone here, or null. Ones that have just been driven off don't count.</summary>
+        /// <summary>An animal close to a monk, no matter whose monk it is. Nobody hurts it, and it hurts nobody.</summary>
+        public bool AtPeace(Entity e)
+        {
+            if (!IsAnimal(e)) return false;
+            foreach (var u in Units) if (u.Type == UnitType.Monk && !u.Dead && Dist(u, e) <= Defs.MonkRange) return true;
+            return false;
+        }
+
+        bool LeftAlone(Entity e) { return DrivenOff(e) || AtPeace(e); }
+
+        /// <summary>The nearest animal that could attack someone here, or null. Ones that have just been driven off or are near a monk don't count.</summary>
         internal Unit DangerNear(Entity place, float range)
         {
             Unit best = null;
@@ -37,7 +47,7 @@ namespace Lakpura.Sim
             {
                 if (u.Dead || u.Def.Temper <= 0 || u.Calm > Defs.CalmAfterKill) continue;
                 float d = Dist(u, place);
-                if (d < range) { range = d; best = u; }
+                if (d < range && !AtPeace(u)) { range = d; best = u; }
             }
             return best;
         }
@@ -53,7 +63,7 @@ namespace Lakpura.Sim
             {
                 case Order.Attack:
                     var foe = Get(u.TargetId) as Unit;
-                    if (foe == null || foe.VeilTime > 0 || Dist(u.X, u.Z, u.PostX, u.PostZ) > u.Def.Leash)
+                    if (foe == null || foe.VeilTime > 0 || AtPeace(u) || Dist(u.X, u.Z, u.PostX, u.PostZ) > u.Def.Leash)
                     {
                         u.Calm = foe == null ? Defs.CalmAfterKill : Defs.CalmAfterChase;
                         GoHome(u);
@@ -100,6 +110,7 @@ namespace Lakpura.Sim
                 if (u.RepathTimer > 0) return false;
                 u.RepathTimer = 0.3f;
             }
+            if (AtPeace(u)) { u.Warning = 0; return false; }
             Unit near = null;
             float best = u.Def.Temper;
             foreach (var o in Units)
@@ -206,7 +217,7 @@ namespace Lakpura.Sim
         void UpdateHunt(Unit u, float dt)
         {
             var prey = Get(u.TargetId) as Unit;
-            if (prey == null || !prey.Def.Animal || HiddenFrom(u.Owner, prey) || DrivenOff(prey) || u.PathFails > 4)
+            if (prey == null || !prey.Def.Animal || HiddenFrom(u.Owner, prey) || LeftAlone(prey) || u.PathFails > 4)
             {
                 if (u.PathFails > 4 || !NextPrey(u)) Stop(u);
                 return;
@@ -234,7 +245,7 @@ namespace Lakpura.Sim
             Unit best = null;
             foreach (var o in Units)
             {
-                if (o.Dead || o.Type != type || HiddenFrom(u.Owner, o)) continue;
+                if (o.Dead || o.Type != type || HiddenFrom(u.Owner, o) || AtPeace(o)) continue;
                 float d = Dist(u, o);
                 if (d < range) { range = d; best = o; }
             }
