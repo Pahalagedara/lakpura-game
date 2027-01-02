@@ -46,6 +46,7 @@ namespace Lakpura.Sim
         bool HiddenFrom(int owner, Entity e)
         {
             var u = e as Unit;
+            if (Duel != null && !Duelist(e)) return true; // the kings see only each other
             if (u != null && u.VeilTime > 0 && u.Owner != owner) return true;
             if (!Fog || owner != 0) return false;
             var b = e as Building;
@@ -66,6 +67,7 @@ namespace Lakpura.Sim
             var last = visible; visible = before; before = last;
             Array.Clear(visible, 0, visible.Length);
             foreach (var u in Units) if (!u.Dead && u.Owner == 0) Clear(u.X, u.Z, u.Def.Hero ? Defs.HeroVision : Defs.UnitVision);
+            if (Duel != null) Clear(Duel.X, Duel.Z, Duel.R + 4f);
             foreach (var b in Buildings)
                 if (!b.Dead && b.Owner == 0) Clear(b.X, b.Z, b.Size * 0.5f + (b.Type == BuildingType.Watchtower && b.Done ? Defs.TowerVision : Defs.BuildingVision));
             foreach (var b in Buildings)

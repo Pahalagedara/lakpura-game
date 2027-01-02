@@ -296,6 +296,7 @@ namespace Lakpura.Sim
         public bool CanPlace(BuildingType type, int tx, int ty, int owner = -1, bool turned = false)
         {
             var d = Defs.Of(type);
+            if (owner == 0 && Mission != null && Mission.Def.arena.r > 0 && RectDist(Mission.Def.arena.x, Mission.Def.arena.y, tx, ty, d.Width(turned), d.Depth(turned)) < Mission.Def.arena.r + 2f) return false; // kept free for the duel
             for (int y = ty; y < ty + d.Depth(turned); y++)
                 for (int x = tx; x < tx + d.Width(turned); x++)
                     if (!(Map.Buildable(x, y) || ((type == BuildingType.Gate || type == BuildingType.Watchtower) && WallAt(owner, x, y) != null)) || (owner == 0 && !Seen(x, y))) return false;
@@ -496,6 +497,22 @@ namespace Lakpura.Sim
             {
                 foreach (var u in Units) if (!u.Dead && u.Owner == owner && u.IsWorker && Dist(u, hero) <= Defs.HelpingRange) u.BoostTime = Defs.HelpingTime;
             }
+            else if (hero.Type == UnitType.Dutugemunu)
+            {
+                var near = Units.FindAll(u => !u.Dead && u != hero && u.Owner == owner && u.IsMilitary && u.Tower == 0 && Dist(u, hero) <= Defs.ChampionsRange);
+                near.Sort((a, b) => Dist(a, hero).CompareTo(Dist(b, hero)));
+                for (int i = 0; i < near.Count && i < Defs.Champions; i++) near[i].GuardTime = Defs.ChampionsTime;
+            }
+            else if (hero.Type == UnitType.Elara)
+            {
+                foreach (var u in Units) if (!u.Dead && Foe(owner, u) && Dist(u, hero) <= Defs.BellRange) u.ListenTime = Defs.BellTime;
+            }
+            else if (hero.Type == UnitType.Kandula) hero.BoostTime = Defs.GateBreakerTime;
+            else if (hero.Type == UnitType.DutugemunuMounted || hero.Type == UnitType.ElaraMounted)
+            {
+                string why = StartCharge(hero);
+                if (why != null) return why;
+            }
             else foreach (var u in Units)
                 if (!u.Dead && u.Owner == owner && u.IsMilitary && Dist(u, hero) <= Defs.LionsCallRange) u.BoostTime = Defs.LionsCallTime;
             hero.AbilityTimer = hero.Def.AbilityCooldown;
@@ -520,6 +537,13 @@ namespace Lakpura.Sim
             Time += dt;
             alertTimer -= dt;
 
+            if (Duel != null)
+            {
+                StepDuel(dt);
+                UpdateVision(dt);
+                if (Mission != null) Mission.Step(dt);
+                return;
+            }
             foreach (var ai in AIs) ai.Step(dt);
             for (int i = 0; i < Units.Count; i++) if (!Units[i].Dead) UpdateUnit(Units[i], dt);
             Separate(dt);
@@ -747,11 +771,13 @@ namespace Lakpura.Sim
         void Damage(Entity target, float amount, int attackerOwner, Entity source, bool ranged = false)
         {
             if (target.Dead || Safe(target) || AtPeace(target)) return; // an arrow may still be on its way
+            var u = target as Unit;
+            if (u != null && u.GuardTime > 0) amount *= Defs.ChampionsGuard;
             target.Hp -= amount;
             Emit(EventKind.Hit, target, ranged);
+            if (Duel != null) { if (target.Hp <= (target.Id == Duel.Foe ? Duel.FoeStops : 0)) EndDuel(u); return; } // nobody dies in front of everyone
             if (target.Owner == 0 && alertTimer <= 0) { alertTimer = 12f; Emit(EventKind.UnderAttack, target, false, IsAnimal(source) ? ((Unit)source).Type : 0); }
 
-            var u = target as Unit;
             if (u != null) u.HurtTime = Defs.HealDelay;
             if (u != null && u.Def.Animal && u.Def.GivesUp && u.Hp <= u.MaxHp * Defs.GiveUpHealth && (u.Hp > 0 || u.Def.Unkillable)) { GiveUp(u, source); return; }
             if (target.Hp <= 0)

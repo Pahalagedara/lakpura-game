@@ -201,7 +201,7 @@ namespace Lakpura
             UpdateDying(dt);
 
             clouds.Update(dt);
-            if (scene != null) { scene.DrawFloor(floor); scene.DrawRain(bars, right); } else DrawGoal();
+            if (scene != null) { scene.DrawFloor(floor); scene.DrawRain(bars, right); } else { DrawGoal(); DrawDuel(); }
             if (pingTime > 0)
             {
                 pingTime -= dt;
@@ -209,6 +209,23 @@ namespace Lakpura
             }
             floor.End();
             bars.End();
+        }
+
+        /// <summary>The ring of the duel, and the line along which the other king is about to charge.</summary>
+        void DrawDuel()
+        {
+            var d = Sim.Duel;
+            if (d == null) return;
+            floor.Ring(new Vector3(d.X, 0.028f, d.Z), d.R, 0.12f, new Color32(255, 220, 90, 170), 56);
+            if (d.Now != Duel.Part.Warn && d.Now != Duel.Part.Charge) return;
+            var foe = Sim.Get(d.Foe);
+            Vector3 along = new Vector3(d.DirX, 0, d.DirZ), side = new Vector3(d.DirZ, 0, -d.DirX) * Defs.ChargeWidth, from = new Vector3(foe.X, 0.032f, foe.Z);
+            float length = d.Now == Duel.Part.Charge ? d.Left : Defs.ChargeLength, full = d.Now == Duel.Part.Charge ? 1f : 1f - d.Left / Defs.DuelWarns;
+            while (length > 0.5f && ((from + along * length) - new Vector3(d.X, 0.032f, d.Z)).magnitude > d.R) length -= 0.25f;
+            var to = from + along * length;
+            floor.Quad(from - side, to - side, to + side, from + side, new Color32(255, 90, 50, 70));
+            var reach = from + along * (length * full);
+            floor.Quad(from - side, reach - side, reach + side, from + side, new Color32(255, 70, 40, 90)); // fills up, and then he comes
         }
 
         /// <summary>A pulsing ring where the mission wants someone to go.</summary>
@@ -404,7 +421,7 @@ namespace Lakpura
                 v.Shape = v.T.GetComponentInChildren<MeshFilter>();
             }
             if (v.Yaw < -900f) v.Yaw = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg; // new: no turning on the spot
-            bool big = u.Type == UnitType.Elephant || u.Type == UnitType.WildElephant, seen = Sim.InSight(u) && scene == null;
+            bool big = u.Def.Big, seen = Sim.InSight(u) && scene == null;
             if (v.T.gameObject.activeSelf != seen) v.T.gameObject.SetActive(seen);
             if (!seen) { v.Pos = new Vector3(u.X, 0, u.Z); return; }
 
@@ -425,7 +442,7 @@ namespace Lakpura
                 var rig = v.Puppet.Rig;
                 var clip = !u.Moving ? u.Working ? Clip.Work : Clip.Stand
                     : loaded ? u.CarryKind == ResKind.Food ? Clip.CarryFood : u.CarryKind == ResKind.Wood ? Clip.CarryWood : Clip.CarryGold
-                    : (u.Def.Animal && !u.Wandering) || rig.Gallops ? Clip.Run : Clip.Walk;
+                    : (u.Def.Animal && !u.Wandering) || rig.Gallops || Sim.Charging(u) ? Clip.Run : Clip.Walk;
                 // A soldier's or animal's blow lands when it hurts, a villager's stroke when the working sound is heard
                 if (clip == Clip.Work) turn = rig.Strike + (u.IsMilitary || u.Def.Animal ? 1f - Mathf.Clamp01(u.Cooldown / u.Def.Cooldown) : turn - 0.25f);
                 else if (clip == Clip.Stand) turn = Time.time / rig.StandSeconds + u.Id * 0.37f;
@@ -434,7 +451,8 @@ namespace Lakpura
             }
             else if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
             else if (u.Working) lean = (0.5f + 0.5f * Mathf.Sin(v.Phase)) * (big ? 9f : 20f);
-            if (u.Warning > 0) { roll = Mathf.Sin(Time.time * 7f) * 5f; lean = -4f; } // swaying, head up
+            var duel = Sim.Duel != null && u.Id == Sim.Duel.Foe ? Sim.Duel : null;
+            if (u.Warning > 0 || (duel != null && duel.Now == Duel.Part.Warn)) { roll = Mathf.Sin(Time.time * 7f) * 5f; lean = -4f; } // swaying, head up
             if (u.Tower != 0) { StandOnTower(v, u); return; }
             if (v.T.localScale.x != 1f) v.T.localScale = Vector3.one; // down again
             v.T.position = v.Pos + Vector3.up * bob;
@@ -447,7 +465,7 @@ namespace Lakpura
             if (u.Def.Hero && !selected) floor.Ring(new Vector3(v.Pos.x, 0.032f, v.Pos.z), r * 1.25f, 0.05f, new Color32(255, 205, 70, 200), 14);
             if (u.BoostTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(255, 190, 60, 220), 14);
             if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);
-            var head = v.Pos + Vector3.up * (big ? 2.2f : 1.2f);
+            var head = v.Pos + Vector3.up * (u.Type >= UnitType.DutugemunuMounted ? 2.6f : big ? 2.2f : 1.2f);
             if (u.VeilTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(120, 235, 140, 220), 14);
             if (u.Warning > 0)
             {
@@ -461,6 +479,15 @@ namespace Lakpura
                 floor.Ring(new Vector3(v.Pos.x, 0.03f, v.Pos.z), Defs.SentrySight, 0.07f, new Color32(255, 110, 80, 130), 48);
                 if (u.SpotTime > 0) bars.Bar(head + up * 0.3f, right, up, 0.9f, 0.15f, u.SpotTime / Defs.SentryDelay, new Color32(255, 90, 50, 255));
             }
+            if (u.GuardTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.06f, new Color32(120, 190, 255, 230), 14);
+            if (u.ListenTime > 0) bars.Bar(head + up * 0.28f, right, up, 0.5f, 0.1f, u.ListenTime / Defs.BellTime, new Color32(255, 215, 90, 255));
+            if (duel != null && duel.Now == Duel.Part.Dazed)
+                for (int i = 0; i < 4; i++) // stars around his head
+                {
+                    float a = Time.time * 4f + i * Mathf.PI * 0.5f;
+                    bars.Cross(head + new Vector3(Mathf.Cos(a) * 0.55f, 0.35f, Mathf.Sin(a) * 0.55f), right, up, 0.13f, new Color32(255, 225, 80, 255));
+                }
+            if (Sim.Duelist(u)) { bars.Bar(head + up * 0.62f, right, up, 1.7f, 0.17f, u.Hp / u.MaxHp, HealthColor(u.Hp / u.MaxHp)); return; }
             if (u.Healing && u.Owner == 0) bars.Cross(head + up * (0.22f + 0.05f * Mathf.Sin(Time.time * 4f + u.Id)), right, up, 0.13f, new Color32(110, 235, 130, 255));
             if (selected || u.Healing || Flashing(u.Id)) bars.Bar(head, right, up, big ? 0.9f : 0.55f, 0.09f, u.Hp / u.MaxHp, HealthColor(u.Hp / u.MaxHp));
             if (loaded && (v.Puppet == null || !u.Moving))

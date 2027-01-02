@@ -6,7 +6,7 @@ public class PuppetTests
 {
     [Test]
     public void EveryPose_StaysWholeAndOnTheGround([Values("Villager_Blue", "Villager_Red", "Spearman_Blue", "Spearman_Red", "Swordsman_Blue", "Swordsman_Red",
-        "Archer_Blue", "Archer_Red", "Horseman_Blue", "Horseman_Red", "WarElephant_Blue", "WarElephant_Red", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Monk", "SaplingBearers", "Cow_White", "Cow_Brown", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant")] string model)
+        "Archer_Blue", "Archer_Red", "Horseman_Blue", "Horseman_Red", "WarElephant_Blue", "WarElephant_Red", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Hero_DutugemunuMounted", "Hero_ElaraMounted", "Monk", "SaplingBearers", "Cow_White", "Cow_Brown", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant")] string model)
     {
         var puppet = Puppet.Get(model);
         var still = Catalog.Get.Model(model).bounds;
@@ -52,7 +52,7 @@ public class PuppetTests
     }
 
     [Test]
-    public void Blows_ReachFarthestWhenTheyLand([Values("Spearman_Blue", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Horseman_Blue", "WarElephant_Blue", "Boar", "Leopard", "Crocodile", "WildElephant")] string model)
+    public void Blows_ReachFarthestWhenTheyLand([Values("Spearman_Blue", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Hero_DutugemunuMounted", "Hero_ElaraMounted", "Horseman_Blue", "WarElephant_Blue", "Boar", "Leopard", "Crocodile", "WildElephant")] string model)
     {
         var puppet = Puppet.Get(model);
         float landed = puppet.At(Clip.Work, puppet.Rig.Strike + 0.01f).bounds.max.z, drawn = puppet.At(Clip.Work, 0.46f).bounds.max.z;

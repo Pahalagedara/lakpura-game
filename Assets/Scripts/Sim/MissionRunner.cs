@@ -48,6 +48,9 @@ namespace Lakpura.Sim
         int standing;       // buildings to destroy that stood when the step began
         int chosen = -1;
         string jump;
+        int duelResult;     // 1: the player's king won, 2: the other one
+
+        internal void DuelEnded(bool won) { duelResult = won ? 1 : 2; Flags["duel_won"] = won ? 1 : 0; }
 
         public StepDef Current { get { return Def.steps[StepIndex]; } }
         public DialogueDef Dialogue { get { return dialogues.Count > 0 ? Def.Dialogue(dialogues[0]) : null; } }
@@ -221,6 +224,7 @@ namespace Lakpura.Sim
         bool IsLost(LoseDef l)
         {
             if (l.type == "UnitDefeated") return Defeated(l.unit);
+            if (l.type == "DuelLost") return duelResult == 2;
             if (l.type == "FewPeople") return sim.Drought && sim.People(0) < l.count;
             if (l.type == "NoPalace") return !sim.HasFinished(0, BuildingType.Palace);
             if (l.type == "NoHome" && sim.HasFinished(0, BuildingType.Palace)) return false; // it can train new villagers
@@ -271,6 +275,7 @@ namespace Lakpura.Sim
                 case TriggerType.GroupDefeated: return GroupDefeated(t.group);
                 case TriggerType.TasksDone: return CountTasks() >= t.count;
                 case TriggerType.Age: return sim.Players[t.owner].Age >= t.count;
+                case TriggerType.DuelOver: return duelResult != 0;
                 case TriggerType.People: return sim.People(t.owner) >= t.count;
                 case TriggerType.DialogueEnded: return dialogues.Count == 0;
                 default: return chosen >= 0;
@@ -307,7 +312,7 @@ namespace Lakpura.Sim
                 else if (t.type == "HoldTime") Add(list, "Time", (int)held, (int)t.seconds);
                 else if (t.type == "Age") Add(list, "Age" + t.count, sim.Players[t.owner].Age >= t.count ? 1 : 0, 1);
                 else if (t.type == "People") Add(list, "People", sim.People(t.owner), t.count);
-                else if (t.type == "TasksDone") Add(list, "Tasks", CountTasks(), t.count);
+                else if (t.type == "TasksDone") Add(list, Current.counts, CountTasks(), t.count);
             }
         }
 
@@ -366,6 +371,7 @@ namespace Lakpura.Sim
                         if (!string.IsNullOrEmpty(a.group)) Named[a.group + "#" + i] = u.Id;
                         if (a.hp > 0) u.Hp = u.MaxHp = a.hp;
                         if (!string.IsNullOrEmpty(a.name)) Named[a.name] = u.Id;
+                        if (!string.IsNullOrEmpty(a.tower)) { u.Tower = Named[a.tower]; var top = sim.Get(u.Tower); u.PostX = u.X; u.PostZ = u.Z; u.X = top.X; u.Z = top.Z; }
                         made.Add(u);
                     }
                     if (a.send) sim.CmdMove(a.owner, made, a.toX, a.toY, true);
@@ -387,6 +393,11 @@ namespace Lakpura.Sim
                 case ActionType.GatherBonus: sim.GatherBonus = a.value / 100f; return;
                 case ActionType.PlayScene: SceneId = a.text; return;
                 case ActionType.SetFlag: Flags[a.flag] = a.value; return;
+                case ActionType.AddToFlag: Flags.TryGetValue(a.flag, out flag); Flags[a.flag] = flag + a.value; return;
+                case ActionType.Duel:
+                    duelResult = 0;
+                    sim.StartDuel(Names.Parse<UnitType>(a.list[0]), Names.Parse<UnitType>(a.list[1]), a.x, a.y, a.r, a.hp);
+                    return;
                 case ActionType.GiveResources: sim.Players[a.owner].Refund(new Cost(a.food, a.wood, a.gold)); return;
                 case ActionType.MoveCamera: CameraWaiting = true; CameraX = a.x; CameraZ = a.y; return;
                 case ActionType.SetObjective: Objective = a.text; return;
@@ -433,6 +444,7 @@ namespace Lakpura.Sim
             s.standing = standing;
             s.stepTicks = stepTicks;
             s.alarmed = Alarmed;
+            s.duelResult = duelResult;
             s.tasks = new string[tasksDone.Count];
             tasksDone.CopyTo(s.tasks);
             s.fallen = SaveData.Pack(fallen);
@@ -445,7 +457,7 @@ namespace Lakpura.Sim
         internal static void Load(Simulation sim, MissionDef def, SaveData s)
         {
             if (def.id != s.mission || s.step < 0 || s.step >= def.steps.Length) throw new ArgumentException("The save belongs to another mission");
-            var run = new MissionRunner(sim, def) { StepIndex = s.step, Objective = s.objective, held = s.held, standing = s.standing, stepTicks = s.stepTicks, Alarmed = s.alarmed };
+            var run = new MissionRunner(sim, def) { StepIndex = s.step, Objective = s.objective, held = s.held, standing = s.standing, stepTicks = s.stepTicks, Alarmed = s.alarmed, duelResult = s.duelResult };
             foreach (string d in s.dialogues) if (def.Dialogue(d) != null) run.dialogues.Add(d); // an update may have removed one
             if (!string.IsNullOrEmpty(s.scene)) run.SceneId = s.scene;
             SaveData.Unpack(s.flags, run.Flags);

@@ -71,6 +71,8 @@ namespace Lakpura.Sim
         public float AbilityTimer; // seconds until a hero can use the ability again
         public float BoostTime;    // seconds of Lion's Call left
         public float VeilTime;     // seconds of Forest Veil left
+        public float GuardTime;    // seconds of Ten Champions left
+        public float ListenTime;   // seconds until it stops listening to the Bell of Justice
         public bool Sentry;        // raises the alarm in a mission
         public bool Healing;       // a hospital is taking care of it
         internal float HurtTime;   // seconds until care can begin
@@ -135,7 +137,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit }
 
     public struct SimEvent
     {

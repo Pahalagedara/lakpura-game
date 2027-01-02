@@ -23,6 +23,15 @@ namespace Lakpura
         readonly List<Progress> parts = new List<Progress>();
         readonly StringBuilder sb = new StringBuilder();
         DialogueDef shown;
+        readonly GameObject sides;
+        readonly Text sidesTitle;
+        readonly Button[] sideCards = new Button[2];
+        readonly Text[] sideNames = new Text[2], sideTexts = new Text[2], sideWon = new Text[2];
+        readonly RawImage[] sidePictures = new RawImage[2];
+        MissionDef sidesOf;
+
+        /// <summary>The player is asked which side to play.</summary>
+        public bool ChoosingSide { get { return sides.activeSelf; } }
         int lineIndex;
 
         /// <summary>A dialogue or a choice is on screen.</summary>
@@ -94,11 +103,53 @@ namespace Lakpura
             endingLine = UiKit.Label(last.transform, "", 27, TextAnchor.UpperCenter, UiKit.Ink);
             UiKit.Place(endingLine, 0.5f, 0.5f, 0, -185, 860, 130);
             UiKit.Place(UiKit.Label(last.transform, "Tap to go on", 16, TextAnchor.LowerRight, UiKit.Muted), 1, 0, -220, 214, 200, 24);
+
+            // Which side to play: two large cards
+            var two = UiKit.Box(safe, "Sides", new Color(0.08f, 0.06f, 0.05f, 0.97f));
+            UiKit.Fill(two, -200);
+            sides = two.gameObject;
+            sidesTitle = UiKit.Label(two.transform, "", 46, TextAnchor.MiddleCenter, UiKit.Ink, true);
+            UiKit.Place(sidesTitle, 0.5f, 0.5f, 0, 290, 900, 60);
+            UiKit.Place(UiKit.Label(two.transform, "Whose side will you take? You can play the other one later", 21, TextAnchor.MiddleCenter, UiKit.Muted), 0.5f, 0.5f, 0, 242, 900, 30);
+            for (int i = 0; i < 2; i++)
+            {
+                int k = i;
+                var card = sideCards[i] = UiKit.MakeButton(two.transform, "", 10, UiKit.Button, () => { var m = sidesOf.sides[k].mission; HideSides(); root.StartMission(m); });
+                UiKit.Place(card, 0.5f, 0.5f, i == 0 ? -235 : 235, -40, 440, 500);
+                sidePictures[i] = UiKit.Picture(card.transform, null);
+                UiKit.Place(sidePictures[i], 0.5f, 1, 0, -14, 230, 230);
+                sideNames[i] = UiKit.Label(card.transform, "", 32, TextAnchor.MiddleCenter, UiKit.Accent, true);
+                UiKit.Place(sideNames[i], 0.5f, 1, 0, -250, 400, 42);
+                sideTexts[i] = UiKit.Label(card.transform, "", 21, TextAnchor.UpperCenter, UiKit.Ink);
+                UiKit.Place(sideTexts[i], 0.5f, 1, 0, -300, 396, 150);
+                sideWon[i] = UiKit.Label(card.transform, "You have played this side", 17, TextAnchor.MiddleCenter, new Color(0.62f, 0.9f, 0.52f));
+                UiKit.Place(sideWon[i], 0.5f, 0, 0, 10, 400, 26);
+            }
+            UiKit.Place(UiKit.MakeButton(two.transform, "Back", 20, new Color(0.20f, 0.16f, 0.13f, 1f), HideSides), 0, 1, 224, -224, 110, 68);
             HideAll();
         }
 
+        public void ShowSides(MissionDef chapter)
+        {
+            sidesOf = chapter;
+            sidesTitle.text = Texts.Get(chapter.title);
+            for (int i = 0; i < 2; i++)
+            {
+                var s = chapter.sides[i];
+                sidePictures[i].texture = Catalog.Get.Icon(s.portrait);
+                sideNames[i].text = Texts.Get(s.name);
+                sideTexts[i].text = Texts.Get(s.text);
+                sideWon[i].gameObject.SetActive(Lakpura.Story.Won(s.mission));
+            }
+            sides.transform.SetAsLastSibling(); // above the menu and the victory screen
+            sides.SetActive(true);
+        }
+
+        public void HideSides() { sides.SetActive(false); }
+
         public void HideAll()
         {
+            sides.SetActive(false);
             ending.SetActive(false);
             intro.SetActive(false);
             talk.SetActive(false);

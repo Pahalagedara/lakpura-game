@@ -2,8 +2,8 @@ namespace Lakpura.Sim
 {
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
-    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers }
-    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate } // saved, so only ever add to the end
+    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers, Dutugemunu, Elara, Kandula, DutugemunuMounted, ElaraMounted }
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate, Bell } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -38,6 +38,7 @@ namespace Lakpura.Sim
         public BuildingType TrainedAt;
         public int Age;
         public bool Hero;
+        public bool Big;      // an elephant
         public bool Peaceful; // fights nobody, and nobody harms them
         public int Limit;     // how many an owner can have. 0: no limit
         public string Hint; // one line for the selection panel
@@ -122,6 +123,14 @@ namespace Lakpura.Sim
         public const float SentrySight = 5f, SentryDelay = 3f;
         public const float CommonCauseRange = 7f, CommonCauseHeal = 0.3f;
         public const float HeroReturnTime = 45f;
+        public const float ChampionsTime = 12f, ChampionsRange = 7f, ChampionsGuard = 0.5f; // Dutugemunu's Ten Champions: part of the damage that still hurts
+        public const int Champions = 10;
+        public const float BellTime = 5f, BellRange = 6f;            // Elara's Bell of Justice
+        public const float GateBreakerTime = 10f, GateBreakerBonus = 2f; // Kandula
+        // The duel of the kings. The other king fights, backs off, warns, and then charges along a line that can be stepped out of.
+        public const float DuelFights = 6f, DuelBacksOff = 3.5f, DuelWarns = 1.7f, DuelDazed = 3.5f;
+        public const float ChargeSpeed = 7.5f, ChargeWidth = 1.35f, ChargeLength = 9f, FoeCharge = 75f, OwnCharge = 45f, DazedHurt = 2f;
+        public const int Spectators = 12; // on each side
         // Hunting. Villagers throw from a distance, and then carry the meat home like anything else.
         public const float HuntRange = 4f, HuntDamage = 5f, HuntCooldown = 1.5f, MeatRate = 3f;
         public const int MeatLoad = 25;            // a hunter's full load, instead of CarryCapacity
@@ -149,7 +158,7 @@ namespace Lakpura.Sim
                 Damage = 7, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Barracks, Hint = "Strong against horsemen and elephants" },
             new UnitDef { Name = "Archer", Plural = "Archers", Cost = new Cost(0, 30, 35), TrainTime = 13, Hp = 38, Speed = 2.4f,
                 Damage = 6, Range = 5.5f, Cooldown = 1.6f, Radius = 0.25f, TrainedAt = BuildingType.Barracks, Hint = "Strong against spearmen" },
-            new UnitDef { Name = "War Elephant", Plural = "War elephants", Cost = new Cost(90, 0, 70), TrainTime = 22, Hp = 190, Speed = 1.9f,
+            new UnitDef { Name = "War Elephant", Plural = "War elephants", Cost = new Cost(90, 0, 70), TrainTime = 22, Hp = 190, Speed = 1.9f, Big = true,
                 Damage = 14, Range = 1.3f, Cooldown = 1.7f, Radius = 0.55f, TrainedAt = BuildingType.ElephantStable, Hint = "Breaks gates and buildings. Strong against archers" },
             new UnitDef { Name = "Swordsman", Plural = "Swordsmen", Cost = new Cost(50, 0, 25), TrainTime = 13, Hp = 75, Speed = 2.2f,
                 Damage = 9, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Barracks, Age = 1, Hint = "Strong against spearmen" },
@@ -172,7 +181,7 @@ namespace Lakpura.Sim
                 Animal = true, Temper = 4.5f, Stalker = true, GivesUp = true, Roam = 2.5f, Hint = "It attacks people who are alone. Keep together" },
             new UnitDef { Name = "Crocodile", Plural = "Crocodiles", Hp = 80, Speed = 2f, Radius = 0.4f, Damage = 10, Cooldown = 1.8f, Range = 1f,
                 Animal = true, Temper = 2.6f, Roam = 1.5f, Leash = 4.5f, Hint = "It attacks people near the water. Keep away from the edge" },
-            new UnitDef { Name = "Wild Elephant", Plural = "Wild elephants", Hp = 260, Speed = 2.7f, Radius = 0.55f, Damage = 18, Cooldown = 2f, Range = 1.2f,
+            new UnitDef { Name = "Wild Elephant", Plural = "Wild elephants", Hp = 260, Speed = 2.7f, Radius = 0.55f, Big = true, Damage = 18, Cooldown = 2f, Range = 1.2f,
                 Animal = true, Temper = 5f, Warns = true, GivesUp = true, Unkillable = true, Hint = "It warns you before it charges. Move away in time" },
             new UnitDef { Name = "King Tissa", Plural = "King Tissa", Hp = 250, Speed = 2.5f, Hero = true,
                 Damage = 12, Range = 1.0f, Cooldown = 1.2f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "Hero",
@@ -181,6 +190,21 @@ namespace Lakpura.Sim
                 TrainedAt = BuildingType.Dagoba, Age = 2, Peaceful = true, Limit = 5, Hint = "Heals hurt people nearby. Nobody harms a monk" },
             new UnitDef { Name = "Sapling Bearers", Plural = "Sapling bearers", Hp = 100, Speed = 1.7f, Radius = 0.8f, Range = 0.9f, Cooldown = 2f,
                 TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "They stop when a dangerous animal is near" },
+            new UnitDef { Name = "Dutugemunu", Plural = "Dutugemunu", Hp = 290, Speed = 2.5f, Hero = true,
+                Damage = 15, Range = 1.3f, Cooldown = 1.3f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Ten Champions", AbilityHelp = "The 10 nearest soldiers take half the damage for 12 seconds", AbilityCooldown = 60 },
+            new UnitDef { Name = "King Elara", Plural = "King Elara", Hp = 290, Speed = 2.3f, Hero = true,
+                Damage = 13, Range = 1.0f, Cooldown = 1.2f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Bell of Justice", AbilityHelp = "Enemies nearby stop and listen for 5 seconds", AbilityCooldown = 60 },
+            new UnitDef { Name = "Kandula", Plural = "Kandula", Hp = 420, Speed = 2.1f, Hero = true, Big = true,
+                Damage = 18, Range = 1.4f, Cooldown = 1.7f, Radius = 0.6f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Gate Breaker", AbilityHelp = "Hits gates and buildings twice as hard for 10 seconds", AbilityCooldown = 50 },
+            new UnitDef { Name = "Dutugemunu", Plural = "Dutugemunu", Hp = 700, Speed = 2.4f, Hero = true, Big = true,
+                Damage = 16, Range = 1.5f, Cooldown = 1.6f, Radius = 0.6f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Charge", AbilityHelp = "Runs at the other king. Best when he is dizzy", AbilityCooldown = 12 },
+            new UnitDef { Name = "King Elara", Plural = "King Elara", Hp = 700, Speed = 2.4f, Hero = true, Big = true,
+                Damage = 16, Range = 1.5f, Cooldown = 1.6f, Radius = 0.6f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Charge", AbilityHelp = "Runs at the other king. Best when he is dizzy", AbilityCooldown = 12 },
         };
 
         // Indexed by BuildingType.
@@ -218,6 +242,7 @@ namespace Lakpura.Sim
             new BuildingDef { Name = "Rock", Help = "Older than any city.", Size = 2, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true },
             new BuildingDef { Name = "Gate", Help = "Opens for your people and stays shut for enemies.", Age = 1,
                 Cost = new Cost(0, 60, 20), Size = 3, Deep = 1, BuildTime = 15, Hp = 900 },
+            new BuildingDef { Name = "Bell of Justice", Help = "Anyone who was wronged may ring it, and the king must come.", Size = 1, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }
@@ -228,9 +253,13 @@ namespace Lakpura.Sim
             return k == ResKind.Food ? 0.75f : k == ResKind.Wood ? 0.65f : 0.55f;
         }
 
+        /// <summary>Heroes on elephants, and Kandula, count as war elephants.</summary>
+        static UnitType Kind(UnitType t) { return t == UnitType.Kandula || t == UnitType.DutugemunuMounted || t == UnitType.ElaraMounted ? UnitType.Elephant : t; }
+
         /// <summary>Counters: spearman beats horseman and elephant, both of those beat archer, archer and swordsman beat spearman.</summary>
         public static float Multiplier(UnitType attacker, Entity target)
         {
+            attacker = Kind(attacker);
             if (target is Building)
             {
                 if (((Building)target).Type == BuildingType.Gate) return attacker == UnitType.Elephant ? 3.5f : attacker == UnitType.Archer ? 0.1f : 0.5f;
@@ -243,10 +272,11 @@ namespace Lakpura.Sim
             }
             var u = target as Unit;
             if (u == null) return 1f;
+            var kind = Kind(u.Type);
             switch (attacker)
             {
-                case UnitType.Spearman: return u.Type == UnitType.Elephant || u.Type == UnitType.WildElephant ? 2.1f : u.Type == UnitType.Horseman ? 1.8f : 1f;
-                case UnitType.Archer: return u.Type == UnitType.Spearman || u.Type == UnitType.YakkhaWarrior ? 1.5f : u.Type == UnitType.Elephant ? 0.7f : 1f;
+                case UnitType.Spearman: return kind == UnitType.Elephant || u.Type == UnitType.WildElephant ? 2.1f : u.Type == UnitType.Horseman ? 1.8f : 1f;
+                case UnitType.Archer: return u.Type == UnitType.Spearman || u.Type == UnitType.YakkhaWarrior ? 1.5f : kind == UnitType.Elephant ? 0.7f : 1f;
                 case UnitType.Elephant: return u.Type == UnitType.Archer ? 1.4f : 1f;
                 case UnitType.Horseman: return u.Type == UnitType.Archer ? 1.5f : 1f;
                 case UnitType.Swordsman:

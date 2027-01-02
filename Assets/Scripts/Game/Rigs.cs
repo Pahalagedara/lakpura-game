@@ -79,6 +79,8 @@ namespace Lakpura
                 case "Hero_Dutugemunu": return Dutugemunu();
                 case "Hero_Elara": return Elara();
                 case "Hero_Kandula": return Kandula();
+                case "Hero_DutugemunuMounted": return DutugemunuMounted();
+                case "Hero_ElaraMounted": return ElaraMounted();
                 case "Monk": return Monk();
                 case "SaplingBearers": return SaplingBearers();
                 case "Horseman": return Horseman();
@@ -658,6 +660,71 @@ namespace Lakpura
             r.Walk = 1.2f; r.Run = 1.6f; r.StandSeconds = 5; r.StandFrames = 48;
             r.Pose = ElephantPose;
             return r;
+        }
+
+        static Rig DutugemunuMounted()
+        {
+            var r = Mounted(new[] { 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 43 }, new[] { 23, 24, 25, 26, 27, 30, 31, 32, 38, 39, 40 }, new[] { 33, 34, 35, 36, 44, 45, 46, 47, 48, 51, 52, 55, 56, 57 },
+                new[] { 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69 }, new[] { 53, 54 }, new[] { 49, 50 }, new[] { 41, 42 })
+                .Add(Tool, ArmTool, -0.28f, 1.722f, 0.13f, 37, 70, 71, 72, 73);
+            r.Pose = (clip, t) =>
+            {
+                var p = RiderPose(clip, t);
+                if (clip == Clip.Work)
+                {
+                    float b = Lift(t), h = Hit(t); // the spear comes down and goes forward
+                    p[ArmTool] = new Turn(-25 * b + 34 * h); p[Tool] = new Turn(-30 * b - 78 * h, 0, 0, -0.05f * b + 0.10f * h);
+                }
+                else if (clip == Clip.Run) { p[ArmTool] = new Turn(6); p[Tool] = new Turn(-82 + 3 * S(2 * t), 0, 0, -0.1f); } // levelled for the charge
+                return p;
+            };
+            return r;
+        }
+
+        static Rig ElaraMounted()
+        {
+            var r = Mounted(new[] { 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 42 }, new[] { 23, 24, 25, 26, 27, 30, 31, 32, 37, 38, 39 }, new[] { 33, 34, 35, 36, 43, 44, 45, 46, 47, 48, 49, 50, 53, 55 },
+                new[] { 60, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73 }, new[] { 57, 58, 61 }, new[] { 51, 52, 59 }, new[] { 40, 41 })
+                .Add(Tool, ArmTool, -0.28f, 1.689f, 0.164f, 54, 56);
+            r.Pose = (clip, t) =>
+            {
+                var p = RiderPose(clip, t);
+                if (clip == Clip.Work) { float b = Lift(t), h = Hit(t); p[ArmTool] = new Turn(95 * b + 30 * h, -14 * b + 16 * h); p[Tool] = new Turn(30 * b - 62 * h); }
+                else if (clip == Clip.Run) { p[ArmTool] = new Turn(38); p[Tool] = new Turn(-50 + 3 * S(2 * t)); }
+                return p;
+            };
+            return r;
+        }
+
+        /// <summary>A king on an elephant as large as Kandula.</summary>
+        static Rig Mounted(int[] body, int[] head, int[] rider, int[] riderHead, int[] armTool, int[] armFree, int[] cape)
+        {
+            var r = Legs(new Rig(74), 0.246f, 0.63f, -0.36f, 0.336f, new[] { 0, 4 }, new[] { 1, 5 }, new[] { 2, 6 }, new[] { 3, 7 })
+                .Add(Body, None, 0, 0.63f, 0, body).Add(Head, Body, 0, 1.19f, 0.56f, head)
+                .Add(Tail, Body, 0, 1.12f, -0.56f, 9, 11).Add(Trunk, Head, 0, 1.12f, 1.01f, 8, 12).Add(EarL, Head, -0.224f, 1.23f, 0.63f, 28).Add(EarR, Head, 0.224f, 1.23f, 0.63f, 29)
+                .Add(Rider, Body, 0, 1.476f, -0.06f, rider).Add(RiderHead, Rider, 0, 1.913f, -0.06f, riderHead)
+                .Add(ArmTool, Rider, -0.20f, 1.868f, -0.06f, armTool).Add(ArmFree, Rider, 0.20f, 1.868f, -0.06f, armFree).Add(Cape, Rider, 0, 1.89f, -0.19f, cape);
+            r.TrunkTop = 1.15f; r.TrunkFront = 1.03f; r.TrunkLength = 0.9f;
+            r.Walk = 1.2f; r.Run = 1.6f; r.StandSeconds = 5; r.StandFrames = 48;
+            return r;
+        }
+
+        static Pose RiderPose(Clip clip, float t)
+        {
+            float s = S(t);
+            var p = ElephantPose(clip, t);
+            if (clip == Clip.Work)
+            {
+                float b = Lift(t), h = Hit(t);
+                p[Rider] = new Turn(4 * b - 12 * h, -12 * b + 14 * h); p[RiderHead] = new Turn(5 * h, 10 * b - 12 * h); p[ArmFree] = new Turn(20 * b - 16 * h); p[Cape] = new Turn(-6 - 18 * h);
+            }
+            else if (clip == Clip.Stand) { p[Rider] = new Turn(-1.2f * s, roll: -1f * s); p[RiderHead] = new Turn(0, 14 * s); p[ArmTool] = new Turn(2 * s); p[Cape] = new Turn(-2 - 2 * s); }
+            else
+            {
+                float k = clip == Clip.Run ? 1 : 0;
+                p[Rider] = new Turn(-10 * k + 3 * S(2 * t), roll: -2.5f * s); p[RiderHead] = new Turn(8 * k, roll: 2 * s); p[ArmFree] = new Turn(30 * k); p[Cape] = new Turn(-8 - 26 * k - 5 * S(2 * t));
+            }
+            return p;
         }
 
         static Pose ElephantPose(Clip clip, float t)

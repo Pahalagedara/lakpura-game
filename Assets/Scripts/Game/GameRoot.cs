@@ -182,6 +182,7 @@ namespace Lakpura
         public void StartMission(string id)
         {
             var def = Story.Mission(id);
+            if (def.sides.Length > 0) { hud.Story.ShowSides(def); return; } // it starts once a side is chosen
             OpenMission(MissionRunner.Start(def, Story.Flags()), 0);
             PlayScene(def.opening);
             hud.Story.ShowIntro(def); // the scene waits behind it
@@ -204,10 +205,11 @@ namespace Lakpura
             hud.ShowGame();
         }
 
-        public void Restart() { if (Sim.Mission != null) StartMission(Sim.Mission.Def.id); else StartGame(difficulty); }
+        /// <summary>After winning a chapter with two sides, the player can choose again.</summary>
+        public void Restart() { if (Sim.Mission != null) StartMission(ended && Sim.Winner == 0 ? Story.ChapterOf(Sim.Mission.Def) : Sim.Mission.Def.id); else StartGame(difficulty); }
 
         /// <summary>The chapter after the one being played, or null.</summary>
-        public string NextChapter { get { return Sim.Mission != null ? Story.After(Sim.Mission.Def.id) : null; } }
+        public string NextChapter { get { return Sim.Mission != null ? Story.After(Story.ChapterOf(Sim.Mission.Def)) : null; } }
         public void StartNextChapter() { if (NextChapter != null) StartMission(NextChapter); }
 
         void FollowMission()
@@ -222,6 +224,20 @@ namespace Lakpura
             hud.Refresh(); // the step may have unlocked buildings
             if (!first) Sfx.Play(Sound.Done);
             foreach (var t in m.Current.when) if (t.r > 0) hud.PingMinimap(t.x, t.y);
+        }
+
+        bool dueling;
+
+        /// <summary>The player takes over the king as soon as the duel begins.</summary>
+        void FollowDuel()
+        {
+            bool now = Sim.Duel != null;
+            if (now == dueling) return;
+            dueling = now;
+            if (!now || !InGame) return;
+            Select(new List<Unit> { (Unit)Sim.Get(Sim.Duel.Mine) });
+            Cam.LookAt(Sim.Duel.X, Sim.Duel.Z);
+            Cam.Zoom(0.95f);
         }
 
         public void SetPaused(bool p)
@@ -253,6 +269,7 @@ namespace Lakpura
 
             if (Scene == null && (dry > 0 || Sim.Drought)) SetDry(dry = Mathf.MoveTowards(dry, Sim.Drought ? 1f : 0f, dt / 4f));
             FollowMission();
+            FollowDuel();
             if (Scene == null && InGame && !Paused && !ended && Sim.Mission != null) PlayScene(Sim.Mission.SceneId);
             if (Scene != null && !Paused && !hud.Story.IntroOpen)
             {
@@ -296,6 +313,7 @@ namespace Lakpura
 
         void Back()
         {
+            if (hud.Story.ChoosingSide) { hud.Story.HideSides(); return; }
             if (!InGame) { hud.MenuBack(); return; }
             if (ended) return;
             if (Scene != null && !Paused && !hud.Story.IntroOpen) { EndScene(); return; }
@@ -326,6 +344,9 @@ namespace Lakpura
                     hud.Toast(string.IsNullOrEmpty(waits) ? Defs.Of(e.Type).Name + " is waiting for you" : Texts.Get(waits));
                 }
                 if (e.Kind == EventKind.GuideAfraid) { hud.Toast("They've stopped. Drive the " + Defs.Of(e.By).Name.ToLower() + " away first"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
+                if (e.Kind == EventKind.DuelWarns) { hud.Toast("He is about to charge! Tap the ground to step aside"); Sfx.Play(Sound.Alarm); }
+                if (e.Kind == EventKind.DuelMissed) { hud.Toast("He missed, and he's dizzy. Charge now!"); Sfx.Play(Sound.Ready); }
+                if (e.Kind == EventKind.DuelHit) Sfx.Play(Sound.Crash);
                 if (e.Kind == EventKind.Alarm) { hud.Toast("A guard has raised the alarm!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Owner != 0) continue;
                 switch (e.Kind)
@@ -448,7 +469,7 @@ namespace Lakpura
 
         // ---------------------------------------------------------------- Taps
 
-        static bool Big(Unit u) { return u.Type == UnitType.Elephant || u.Type == UnitType.WildElephant; }
+        static bool Big(Unit u) { return u.Def.Big; }
 
         Entity Pick(Vector2 screen)
         {

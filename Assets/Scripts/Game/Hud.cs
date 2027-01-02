@@ -33,10 +33,10 @@ namespace Lakpura
         readonly Canvas canvas;
         readonly RectTransform safe, game;
         readonly Text[] stock = new Text[3];
-        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats;
+        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats, lostStats;
         readonly Image toastBox, info, actions, progressBack, progressFill;
         readonly CircleGraphic circle;
-        readonly GameObject menu, pause, end, chapterWon, closeButton, exit;
+        readonly GameObject menu, pause, end, chapterWon, missionLost, closeButton, exit;
         readonly RoundButton select, idle;
         readonly Minimap minimap;
         public readonly StoryUi Story;
@@ -152,6 +152,7 @@ namespace Lakpura
             menu = BuildMenu();
             pause = BuildDialog("Paused", out _, out _, ("Resume", UiKit.Good, () => root.SetPaused(false)), ("Restart", UiKit.Button, root.Restart), (root.Sfx.ModeName, UiKit.Button, NextSound), ("Quit to menu", UiKit.Button, root.ShowMenu));
             foreach (var t in pause.GetComponentsInChildren<Text>(true)) if (t.text == root.Sfx.ModeName) soundLabel = t;
+            missionLost = BuildDialog("Defeat", out _, out lostStats, ("Try this part again", UiKit.Good, root.ContinueMission), ("Start again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             end = BuildDialog("", out endTitle, out endStats, ("Play again", UiKit.Good, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             chapterWon = BuildDialog("", out wonTitle, out wonStats, ("Next chapter", UiKit.Good, root.StartNextChapter), ("Play again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             exit = BuildDialog("Leave the game?", out _, out _, ("Stay", UiKit.Good, () => ShowExit(false)), ("Exit game", UiKit.Button, root.Quit));
@@ -299,6 +300,7 @@ namespace Lakpura
             pause.SetActive(screen == pause);
             end.SetActive(screen == end);
             chapterWon.SetActive(screen == chapterWon);
+            missionLost.SetActive(screen == missionLost);
             exit.SetActive(screen == exit);
         }
 
@@ -332,14 +334,15 @@ namespace Lakpura
         public void ShowEnd(bool won)
         {
             var p = root.Sim.Players[0];
+            bool again = !won && root.Sim.Mission != null && Lakpura.Story.HasSave; // from the step where it was lost
             bool goesOn = won && root.NextChapter != null; // the story has another chapter
-            Text heading = goesOn ? wonTitle : endTitle, stats = goesOn ? wonStats : endStats;
+            Text heading = goesOn ? wonTitle : endTitle, stats = again ? lostStats : goesOn ? wonStats : endStats;
             heading.text = won ? "Victory!" : "Defeat";
             heading.color = won ? UiKit.Accent : UiKit.Ink;
             stats.text = Clock(root.Sim.Time) + "   |   " + p.Kills + " defeated   |   " + p.Losses + " lost\n" + (int)p.Gathered + " resources gathered";
             var m = root.Sim.Mission;
             if (m != null) stats.text = Texts.Get(won ? m.Def.win : m.LoseText) + "\n" + Clock(root.Sim.Time) + "   |   " + (int)p.Gathered + " resources gathered";
-            Show(goesOn ? chapterWon : end);
+            Show(again ? missionLost : goesOn ? chapterWon : end);
         }
 
         static string Clock(float t) { return (int)t / 60 + ":" + ((int)t % 60).ToString("00"); }
@@ -571,7 +574,7 @@ namespace Lakpura
             }
             else if (root.HasSoldiers)
             {
-                Add("Attack\nmove", null, "", root.AttackMove ? UiKit.Accent : UiKit.Bad, null, () =>
+                if (root.Sim.Duel == null) Add("Attack\nmove", null, "", root.AttackMove ? UiKit.Accent : UiKit.Bad, null, () =>
                 {
                     root.AttackMove = !root.AttackMove;
                     if (root.AttackMove) Toast("Tap where to go. They'll fight anything on the way");
@@ -583,7 +586,7 @@ namespace Lakpura
                     var hero = u;
                     Add(u.Def.Ability, Catalog.UnitIcon(u.Type), (int)u.Def.AbilityCooldown + " s", UiKit.Accent, () => hero.AbilityTimer <= 0, () => root.UseAbility(hero));
                 }
-                Add("Stop", null, "", UiKit.Button, null, root.StopUnits);
+                if (root.Sim.Duel == null) Add("Stop", null, "", UiKit.Button, null, root.StopUnits);
             }
 
             actions.gameObject.SetActive(used > 0);

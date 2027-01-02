@@ -13,6 +13,7 @@ namespace Lakpura.Sim
             if (u.AbilityTimer > 0) u.AbilityTimer -= dt;
             if (u.BoostTime > 0) u.BoostTime -= dt;
             if (u.VeilTime > 0) u.VeilTime -= dt;
+            if (u.GuardTime > 0) u.GuardTime -= dt;
             if (u.Sentry && Mission != null) KeepWatch(u, dt);
             if (u.HurtTime > 0) u.HurtTime -= dt;
             u.Healing = false;
@@ -20,6 +21,7 @@ namespace Lakpura.Sim
             u.Working = false;
 
             if (u.Def.Animal) { UpdateAnimal(u, dt); return; }
+            if (u.ListenTime > 0) { u.ListenTime -= dt; return; }
             if (u.Tower != 0) { ShootFromTower(u); return; }
 
             switch (u.Order)
@@ -157,7 +159,8 @@ namespace Lakpura.Sim
             u.Working = true;
             if (u.Cooldown > 0) return;
             u.Cooldown = d.Cooldown;
-            float dmg = d.Damage * Defs.Multiplier(u.Type, target) * (u.BoostTime > 0 ? Defs.LionsCallBonus : 1f) * (u.VeilTime > 0 ? Defs.AmbushBonus : 1f);
+            float dmg = d.Damage * Defs.Multiplier(u.Type, target) * (u.BoostTime <= 0 ? 1f : u.Type != UnitType.Kandula ? Defs.LionsCallBonus : target is Building ? Defs.GateBreakerBonus : 1f) * (u.VeilTime > 0 ? Defs.AmbushBonus : 1f);
+            if (Duel != null && target.Id == Duel.Foe && Duel.Now == Duel.Part.Dazed) dmg *= Defs.DazedHurt;
             u.VeilTime = 0; // striking gives them away
             if (d.Ranged) Shoot(u, target, dmg); else Damage(target, dmg, u.Owner, u);
         }

@@ -80,6 +80,11 @@ namespace Lakpura
                 case UnitType.Kuveni: return "Hero_Kuveni";
                 case UnitType.Pandukabhaya: return "Hero_Pandukabhaya";
                 case UnitType.Tissa: return "Hero_Tissa";
+                case UnitType.Dutugemunu:
+                case UnitType.Elara:
+                case UnitType.Kandula:
+                case UnitType.DutugemunuMounted:
+                case UnitType.ElaraMounted: return "Hero_" + t;
                 case UnitType.Monk:
                 case UnitType.SaplingBearers:
                 case UnitType.YakkhaWarrior:
@@ -105,6 +110,7 @@ namespace Lakpura
                 case BuildingType.Gate: return "Gate" + Team(owner);
                 case BuildingType.Dagoba: return "Dagoba";
                 case BuildingType.Rock: return "Boulder";
+                case BuildingType.Bell: return "BellOfJustice";
                 default: return t + Team(owner);
             }
         }

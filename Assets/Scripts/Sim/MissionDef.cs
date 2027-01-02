@@ -18,6 +18,12 @@ namespace Lakpura.Sim
         public StepDef[] steps = new StepDef[0];
         public LoseDef[] lose = new LoseDef[0];
         public bool night;
+        /// <summary>The chapter this belongs to, if it's one of its sides.</summary>
+        public string chapter;
+        /// <summary>A chapter that can be played from more than one side has these, and nothing else to play.</summary>
+        public SideDef[] sides = new SideDef[0];
+        /// <summary>Ground that is kept free for a duel later on.</summary>
+        public ArenaDef arena = new ArenaDef();
         /// <summary>Cut scene shown after the intro (Resources/Cutscenes).</summary>
         public string opening;
         /// <summary>Done once, when a sentry raises the alarm.</summary>
@@ -48,6 +54,9 @@ namespace Lakpura.Sim
         public float amount = 100;
     }
 
+    [Serializable] public class SideDef { public string mission, name, text, portrait; }
+    [Serializable] public class ArenaDef { public float x, y, r; }
+
     [Serializable]
     public class StepDef
     {
@@ -62,6 +71,8 @@ namespace Lakpura.Sim
         public ActionDef[] done = new ActionDef[0];
         /// <summary>Jobs that can be done in any order. The trigger TasksDone counts them.</summary>
         public TaskDef[] tasks = new TaskDef[0];
+        /// <summary>What the finished jobs are called, such as Forts for the text progress.Forts.</summary>
+        public string counts = "Tasks";
         public ChoiceDef[] choices = new ChoiceDef[0];
         /// <summary>Someone who leads the way during this step.</summary>
         public GuideDef guide = new GuideDef();
@@ -84,7 +95,7 @@ namespace Lakpura.Sim
         public ActionDef[] done = new ActionDef[0];
     }
 
-    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone, People, Age }
+    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone, People, Age, DuelOver }
 
     [Serializable]
     public class TriggerDef
@@ -103,7 +114,7 @@ namespace Lakpura.Sim
         public bool gathered;
     }
 
-    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown, PlayScene, Drought, Appetite, GatherBonus }
+    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown, PlayScene, Drought, Appetite, GatherBonus, AddToFlag, Duel }
 
     [Serializable]
     public class ActionDef
@@ -124,6 +135,8 @@ namespace Lakpura.Sim
         public bool patrol;
         /// <summary>Spawn: a gate that stands along y instead of x.</summary>
         public bool turned;
+        /// <summary>Spawn: the archers stand on top of the watchtower with this name.</summary>
+        public string tower;
         /// <summary>Spawn: name for all of these units together.</summary>
         public string group;
         /// <summary>Only do this if the flag has the value.</summary>
@@ -136,13 +149,13 @@ namespace Lakpura.Sim
         public float toX, toY;
         public float x, y, r;
         public int food, wood, gold;
+        // Duel: list holds the player's unit type and the other king's, x, y and r the place, and hp the health at which the other king gives up.
         public string[] list = new string[0];
     }
 
     [Serializable] public class ChoiceDef { public string text, flag, next; public int value = 1; }
 
-    /// <summary>Type: UnitDefeated (with unit), NoVillagers, NoPalace
-    /// NoHome (no villagers, and no palace to train more) or FewPeople (fewer than count during a drought).</summary>
+    /// <summary>Type: UnitDefeated (with unit), NoVillagers, NoPalace, DuelLost, NoHome (no villagers, and no palace to train more) or FewPeople (fewer than count during a drought).</summary>
     [Serializable] public class LoseDef { public string type, unit, text; public int count; }
 
     [Serializable] public class DialogueDef { public string id; public LineDef[] lines = new LineDef[0]; }

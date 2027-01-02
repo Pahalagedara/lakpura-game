@@ -19,6 +19,7 @@ namespace Lakpura.Sim
             public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost, veil, spot, max, calm;
             public bool sentry, patrol, guarding;
             public int tower;
+            public float guardTime, listen;
             public float postX, postZ, px, pz, px2, pz2;
         }
         [Serializable]
@@ -38,7 +39,9 @@ namespace Lakpura.Sim
         public string[] dialogues = new string[0], tasks = new string[0];
         public int[] extraUnits = new int[0];
         public Pair[] flags = new Pair[0], named = new Pair[0], fallen = new Pair[0];
-        public bool alarmed, drought;
+        public bool alarmed, drought, dueling;
+        public Duel duel = new Duel();
+        public int duelResult;
         public float appetite, hunger, gatherBonus;
         public int[] tiles, allowed;
         public string explored; // one 0 or 1 per tile
@@ -66,6 +69,7 @@ namespace Lakpura.Sim
             var s = new SaveData
             {
                 drought = Drought, appetite = Appetite, hunger = hunger, gatherBonus = GatherBonus,
+                dueling = Duel != null, duel = Duel ?? new Duel(),
                 nextId = nextId, time = Time, limited = Allowed != null,
                 tiles = Array.ConvertAll(Map.Tiles, t => (int)t), explored = PackExplored(),
                 players = Array.ConvertAll(Players, p => new SaveData.PlayerData
@@ -82,7 +86,7 @@ namespace Lakpura.Sim
                     id = u.Id, owner = u.Owner, type = (int)u.Type, order = (int)u.Order, target = u.TargetId, carryKind = (int)u.CarryKind,
                     gatherKind = (int)u.GatherKind, prey = (int)u.Prey, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
                     carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime,
-                    veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, calm = u.Calm, sentry = u.Sentry, tower = u.Tower,
+                    veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, calm = u.Calm, sentry = u.Sentry, tower = u.Tower, guardTime = u.GuardTime, listen = u.ListenTime,
                     guarding = u.Guarding, postX = u.PostX, postZ = u.PostZ, patrol = u.Patrol, px = u.PatrolX, pz = u.PatrolZ, px2 = u.PatrolX2, pz2 = u.PatrolZ2
                 }).ToArray(),
                 buildings = Buildings.FindAll(b => !b.Dead).ConvertAll(b => new SaveData.BuildingData
@@ -147,9 +151,11 @@ namespace Lakpura.Sim
                 u.Guarding = d.guarding; u.PostX = d.postX; u.PostZ = d.postZ;
                 u.Patrol = d.patrol; u.PatrolX = d.px; u.PatrolZ = d.pz; u.PatrolX2 = d.px2; u.PatrolZ2 = d.pz2;
                 if (d.max > 0) u.MaxHp = d.max;
+                u.GuardTime = d.guardTime; u.ListenTime = d.listen;
                 if (d.tower != 0) { u.Tower = d.tower; u.X = d.x; u.Z = d.z; }
             }
             sim.nextId = s.nextId;
+            if (s.dueling) sim.Duel = s.duel;
             if (s.limited) { sim.Allowed = new HashSet<BuildingType>(); foreach (int t in s.allowed) sim.Allowed.Add((BuildingType)t); }
             foreach (int t in s.extraUnits) sim.ExtraUnits.Add((UnitType)t);
             MissionRunner.Load(sim, def, s);

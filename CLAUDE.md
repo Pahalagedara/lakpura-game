@@ -124,6 +124,10 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Units | Hero_Dutugemunu | 506 | 0.60 x 1.60 x 0.46 |
 | Units | Hero_Elara | 538 | 0.64 x 1.33 x 0.67 |
 | Units | Hero_Kandula | 840 | 1.12 x 1.51 x 2.33 |
+| Units | Hero_DutugemunuMounted | 1378 | 1.12 x 2.93 x 2.33 |
+| Units | Hero_ElaraMounted | 1434 | 1.12 x 2.63 x 2.33 |
+| Buildings | BellOfJustice | 236 | 1.12 x 1.60 x 0.62 |
+| Buildings | ElaraTomb | 554 | 3.33 x 1.80 x 3.68 |
 | Units | SaplingBearers | 725 | 0.72 x 1.70 x 2.00 |
 | Props | BoSapling | 207 | 0.62 x 1.16 x 0.54 |
 | Units | YakkhaWarrior | 366 | 0.68 x 1.14 x 0.64 |

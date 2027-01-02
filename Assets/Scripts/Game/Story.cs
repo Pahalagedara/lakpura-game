@@ -60,6 +60,24 @@ namespace Lakpura
             return i >= 0 && i + 1 < Chapters.Length ? Chapters[i + 1] : null;
         }
 
+        /// <summary>The chapter a mission belongs to: itself, unless it's one side of a chapter.</summary>
+        public static string ChapterOf(MissionDef m) { return string.IsNullOrEmpty(m.chapter) ? m.id : m.chapter; }
+
+        /// <summary>Everything that can be played, with both sides of the chapters that have them.</summary>
+        public static List<string> Missions()
+        {
+            var list = new List<string>();
+            foreach (string id in Chapters)
+            {
+                var m = Mission(id);
+                if (m.sides.Length == 0) list.Add(id); else foreach (var s in m.sides) list.Add(s.mission);
+            }
+            return list;
+        }
+
+        /// <summary>Whether a mission, or one side of a chapter, has been won.</summary>
+        public static bool Won(string mission) { return LoadCampaign().finished.Contains(mission); }
+
         static Campaign LoadCampaign() { return Read<Campaign>(CampaignPath) ?? new Campaign(); }
 
         public static bool Unlocked(int chapter) { return chapter == 0 || LoadCampaign().finished.Contains(Chapters[chapter - 1]); }
@@ -76,7 +94,7 @@ namespace Lakpura
         public static void Finish(MissionRunner run)
         {
             var c = LoadCampaign();
-            if (!c.finished.Contains(run.Def.id)) c.finished.Add(run.Def.id);
+            foreach (string id in new[] { run.Def.id, ChapterOf(run.Def) }) if (!c.finished.Contains(id)) c.finished.Add(id);
             c.flags = SaveData.Pack(run.Flags);
             Write(CampaignPath, JsonUtility.ToJson(c));
             DeleteSave();
@@ -85,7 +103,16 @@ namespace Lakpura
         public static void Save(Simulation sim) { Write(SavePath, JsonUtility.ToJson(sim.Save())); }
         public static bool HasSave { get { return File.Exists(SavePath); } }
         /// <summary>Number of the saved chapter, counted from 0. -1: none.</summary>
-        public static int SavedChapter { get { var s = Read<SaveData>(SavePath); return s == null ? -1 : Array.IndexOf(Chapters, s.mission); } }
+        public static int SavedChapter
+        {
+            get
+            {
+                var s = Read<SaveData>(SavePath);
+                if (s == null) return -1;
+                int i = Array.IndexOf(Chapters, s.mission);
+                return i >= 0 || Resources.Load<TextAsset>("Missions/" + s.mission) == null ? i : Array.IndexOf(Chapters, ChapterOf(Mission(s.mission)));
+            }
+        }
         public static void DeleteSave() { try { File.Delete(SavePath); } catch (IOException e) { Debug.LogWarning(e.Message); } }
 
         /// <summary>The saved mission, or null if there is none or it can't be read any more.</summary>

@@ -34,12 +34,12 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 Finish each step before the next.
 
 1. [x] Walls and gates that the player can build, walls block by block. A mission has to list `Wall` and `Gate` in `allow`; `turned` on a `Spawn` stands a gate along y
-2. [x] Siege: war elephants break gates, soldiers on watchtowers shoot over walls. Only the player's archers climb by themselves so far; a mission can't put the enemy's archers on towers yet
-3. [x] Hero models: Dutugemunu, Elara and the elephant Kandula. Blender file and script: `D:\Project\Graphics\Assets\lakpura`. The duel in step 7 still needs both kings on elephants
+2. [x] Siege: war elephants break gates, soldiers on watchtowers shoot over walls. Only the player's archers climb by themselves ; a mission puts archers on a tower with `tower` on a `Spawn`
+3. [x] Hero models: Dutugemunu, Elara and the elephant Kandula. Blender file and script: `D:\Project\Graphics\Assets\lakpura`. Also both kings on elephants, the bell of justice and Elara's tomb (`kings_duel.py`)
 4. [ ] Side choice before the mission, remembered by the campaign
 5. [ ] Dutugemunu's mission: march north, take Vijithapura, duel
 6. [ ] Elara's mission: three disputes to judge, hold the city, duel
-7. [ ] The duel on elephants
+7. [x] The duel on elephants: step out of the other king's charge, then charge while he is dizzy
 8. [ ] The shared ending at Elara's tomb
 9. [ ] Tests that play both sides to the end
 

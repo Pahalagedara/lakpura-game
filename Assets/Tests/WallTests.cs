@@ -186,14 +186,18 @@ public class WallTests
 
     // ---------------------------------------------------------------- Siege
 
-    static float TimeToBreak(UnitType type, int count)
+    static float TimeToBreak(UnitType type, int count, bool ability = false)
     {
         var gate = sim.SpawnBuilding(0, BuildingType.Gate, C, C, true);
         var army = new List<Unit>();
         for (int i = 0; i < count; i++) army.Add(sim.SpawnUnit(1, type, C + i, C - 3));
         sim.CmdTarget(1, army, gate);
         float time = 0;
-        for (; time < 300 && !gate.Dead; time += Defs.Tick) sim.Step();
+        for (; time < 300 && !gate.Dead; time += Defs.Tick)
+        {
+            if (ability && army[0].Working) sim.CmdAbility(1, army[0]);
+            sim.Step();
+        }
         foreach (var u in army) u.Dead = true;
         sim.Step();
         return time;
@@ -205,6 +209,14 @@ public class WallTests
         float elephants = TimeToBreak(UnitType.Elephant, 2), swords = TimeToBreak(UnitType.Swordsman, 2);
         Assert.Less(elephants, 30);
         Assert.Greater(swords, elephants * 3);
+    }
+
+    [Test]
+    public void KandulaBreaksAGateAlone_AndFasterWithGateBreaker()
+    {
+        float with = TimeToBreak(UnitType.Kandula, 1, true), without = TimeToBreak(UnitType.Kandula, 1);
+        Assert.Less(without, 40);
+        Assert.Less(with, without * 0.75f);
     }
 
     static Building Tower(int x, int y) { return sim.SpawnBuilding(0, BuildingType.Watchtower, x, y, true); }
