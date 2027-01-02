@@ -16,6 +16,8 @@ Keep names, art, music and story original. Don't copy those of Age of Empires or
 - **Universal Render Pipeline (URP).** Don't use the Built-In pipeline or surface shaders. They are deprecated, and Unity 7 removes them.
 - **Input System package**, with `EnhancedTouch` for tap, drag and pinch. Don't use `UnityEngine.Input`; it is deprecated.
 - **UI:** uGUI with TextMeshPro. Make a TMP font asset from `Fonts/AbhayaLibre-*.ttf` that includes the Sinhala range (U+0D80 to U+0DFF), and check that joined letters and vowel signs display correctly.
+- **Languages:** English and Sinhala. Story texts are in `Resources/Text/story.json` by key (`Texts.Get`). Buttons, names and messages are in `Resources/Text/ui.json`, looked up by their English words (`Texts.Ui`), with `{0}` for the parts that change. Every new English text needs its Sinhala there; `SinhalaTests` fails without it.
+- **Sinhala letters** only join correctly with TextMeshPro's `enableAdvancedText`, which `UiKit.Label` switches on. Write ක්‍ර, ක්‍ය and the like with the zero-width joiner (U+200D).
 - **Android:** IL2CPP, ARM64.
 - Use the `NamedBuildTarget` versions of `PlayerSettings` methods.
 - If you copy code from the starter game, port its input code (`TouchControls.cs`, and the Escape key in `GameRoot.cs`) to the Input System. Its `Sim` folder is plain C# and needs no changes.
@@ -66,6 +68,7 @@ Keep game rules in plain C# classes, separate from MonoBehaviours, and all balan
 
 ## Asset rules
 
+- **Blender files:** save all Blender work for this project (`.blend` files and the Python scripts that make models) in `D:\Project\Graphics\Assets\lakpura`, not in the Unity project. Only the exported models go into `Assets/Lakpura`.
 - 1 Unity unit = 1 map tile. Models stand on y = 0 and are centred on x and z. Units face +Z.
 - `_Blue` is the player, `_Red` the enemy. Models without a suffix are neutral.
 - Models are single static meshes with no skeleton. Animate them by moving the transform (bob, lean, tilt), or replace them with rigged characters.

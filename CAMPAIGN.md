@@ -15,6 +15,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 - [x] **Chapter 3, The Herdsman Prince:** mission with 4 villages and the choice about Abhaya, opening, ending scene, ending pictures
 - [x] **Chapter 4, The First Wewa:** city and drought mission, opening, ending scene, ending pictures
 - [x] **Chapter 5, The Hill of Mihintale:** build and escort mission, three scenes, ending pictures
+- [x] **Sinhala and English:** the whole game in both, chosen in the settings
 - [x] **Chapter 6, Two Kings:** two missions with a choice of side, walls and siege, three cases to judge, the duel on elephants, two openings, shared ending scene, ending pictures
 - [x] Mission system: steps, choices that carry over to later chapters, guides, saving
 - [x] Painted story map of the island, with real places and history notes
@@ -67,7 +68,8 @@ Read the ground rules again before writing this chapter. The war is about a thro
 
 - [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, the yakkha chiefs, and all of chapter 6: both intros, the three cases, and where Vijithapura and the tomb stood
 - [ ] Someone who knows Buddhism well reads chapter 5
-- [ ] Sinhala and Tamil story texts, written or checked by native speakers. All 391 are still empty, so the story is only in English
+- [ ] A native speaker reads all Sinhala texts (391 in `story.json`, and those in `ui.json`). They were written in simple spoken Sinhala for children, and nobody has checked them yet
+- [ ] Tamil texts. All are still empty, so they would show in English, and the settings have no Tamil button yet
 - [ ] App icon
 - [ ] Signing key for the store, kept safe and outside git
 - [ ] App bundle (AAB) for Google Play

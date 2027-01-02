@@ -40,7 +40,7 @@ namespace Lakpura
             {
                 var at = OnMap(t.lon, t.lat);
                 UiKit.Place(UiKit.Disc(island.transform, t.name, UiKit.Ink), 0.5f, 0.5f, at.x, at.y, 9, 9);
-                float wide = t.name.Length * 9 + 16;
+                float wide = Texts.Ui(t.name).Length * 9 + 16;
                 var tile = UiKit.Box(island.transform, t.name + " name", new Color(0.13f, 0.10f, 0.08f, 0.78f), false);
                 UiKit.Place(tile, 0.5f, 0.5f, at.x + (t.up > 0 ? 0 : (t.left ? -1 : 1) * (wide * 0.5f + 8)), at.y + t.up, wide, 24);
                 UiKit.Fill(UiKit.Label(tile.transform, t.name, 16, TextAnchor.MiddleCenter, UiKit.Ink, true));
@@ -135,7 +135,7 @@ namespace Lakpura
             today.text = Texts.Get(places[i].key + ".today");
             history.text = Texts.Get(places[i].key + ".history");
             play.interactable = Open(i);
-            note.text = !Open(i) ? "Finish chapter " + i + " first" : saved >= 0 ? "This starts from the beginning and replaces your saved game" : "";
+            note.text = Texts.Ui(!Open(i) ? "Finish chapter " + i + " first" : saved >= 0 ? "This starts from the beginning and replaces your saved game" : "");
         }
     }
 }

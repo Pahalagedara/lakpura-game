@@ -121,8 +121,10 @@ namespace Lakpura
         {
             var t = Group(parent, "Label").gameObject.AddComponent<TextMeshProUGUI>();
             t.font = Catalog.Get.font;
-            t.text = text;
+            t.enableAdvancedText = Texts.NeedsShaping(text);
+            t.text = Texts.Ui(text);
             t.fontSize = size;
+            if (Texts.Language != "en") { t.enableAutoSizing = true; t.fontSizeMax = size * 1.2f; t.fontSizeMin = Mathf.Min(size, Mathf.Max(12f, size * 0.6f)); } // Sinhala letters are smaller, and its words longer: as large as fits the box
             t.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
             t.alignment = Align(align);
             t.color = color;

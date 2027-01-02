@@ -33,6 +33,7 @@ namespace Lakpura
         /// <summary>The player is asked which side to play.</summary>
         public bool ChoosingSide { get { return sides.activeSelf; } }
         int lineIndex;
+        float tasksHeight;
 
         /// <summary>A dialogue or a choice is on screen.</summary>
         public bool Talking { get { return talk.activeSelf || choice.gameObject.activeSelf; } }
@@ -49,6 +50,8 @@ namespace Lakpura
             UiKit.Place(goal, 0, 1, 12, -7, 316, 50);
             tasks = UiKit.Label(objective.transform, "", 16, TextAnchor.UpperLeft, UiKit.Ink);
             UiKit.Place(tasks, 0, 1, 12, -58, 320, 120);
+            tasks.enableAutoSizing = false; // the panel grows with the list instead
+            if (Texts.Language != "en") tasks.fontSize = 18;
             progress = UiKit.Label(objective.transform, "", 18, TextAnchor.LowerLeft, UiKit.Accent, true);
             UiKit.Place(progress, 0, 0, 12, 6, 316, 24);
 
@@ -245,9 +248,13 @@ namespace Lakpura
 
             var list = run.Current.tasks;
             sb.Length = 0;
-            foreach (var t in list) sb.Append(run.TaskDone(t) ? "<color=#8FD07A>- " : "- ").Append(Texts.Get(t.objective)).Append(run.TaskDone(t) ? " (done)</color>\n" : "\n");
-            Set(tasks, sb.ToString());
-            float height = 92f + (list.Length > 0 ? list.Length * 21f + 6f : 0f);
+            foreach (var t in list) sb.Append(run.TaskDone(t) ? "<color=#8FD07A>- " : "- ").Append(Texts.Get(t.objective)).Append(run.TaskDone(t) ? " (" + Texts.Ui("done") + ")</color>\n" : "\n");
+            if (tasks.text != sb.ToString())
+            {
+                tasks.text = sb.ToString();
+                tasksHeight = list.Length > 0 ? tasks.GetPreferredValues(tasks.text.TrimEnd('\n'), 320f, 1000f).y + 8f : 0f; // long ones take two lines
+            }
+            float height = 92f + tasksHeight;
             if (objective.rectTransform.sizeDelta.y != height) objective.rectTransform.sizeDelta = new Vector2(340f, height);
         }
 

@@ -41,8 +41,8 @@ namespace Lakpura
         readonly Minimap minimap;
         public readonly StoryUi Story;
         readonly CutsceneUi sceneUi;
-        Button continueButton, storyButton, battleButton, exitButton;
-        Image mainPage, storyPage, battlePage;
+        Button continueButton, storyButton, battleButton, exitButton, settingsButton;
+        Image mainPage, storyPage, settingsPage;
         StoryMap storyMap;
         Text soundLabel;
         readonly CanvasGroup infoGroup, actionsGroup;
@@ -143,7 +143,7 @@ namespace Lakpura
             actionsGroup = actions.gameObject.AddComponent<CanvasGroup>();
 
             toastBox = UiKit.Box(safe, "Toast", UiKit.Panel, false);
-            UiKit.Place(toastBox, 0.5f, 1, 0, -72, 560, 44);
+            UiKit.Place(toastBox, 0.5f, 1, 0, -72, 560, Texts.Language == "en" ? 44 : 62);
             toast = UiKit.Label(toastBox.transform, "", 20, TextAnchor.MiddleCenter, UiKit.Ink);
             UiKit.Fill(toast, 4);
             toastBox.gameObject.SetActive(false);
@@ -151,7 +151,7 @@ namespace Lakpura
             Story = new StoryUi(root, safe, game);
             menu = BuildMenu();
             pause = BuildDialog("Paused", out _, out _, ("Resume", UiKit.Good, () => root.SetPaused(false)), ("Restart", UiKit.Button, root.Restart), (root.Sfx.ModeName, UiKit.Button, NextSound), ("Quit to menu", UiKit.Button, root.ShowMenu));
-            foreach (var t in pause.GetComponentsInChildren<Text>(true)) if (t.text == root.Sfx.ModeName) soundLabel = t;
+            foreach (var t in pause.GetComponentsInChildren<Text>(true)) if (t.text == Texts.Ui(root.Sfx.ModeName)) soundLabel = t;
             missionLost = BuildDialog("Defeat", out _, out lostStats, ("Try this part again", UiKit.Good, root.ContinueMission), ("Start again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             end = BuildDialog("", out endTitle, out endStats, ("Play again", UiKit.Good, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             chapterWon = BuildDialog("", out wonTitle, out wonStats, ("Next chapter", UiKit.Good, root.StartNextChapter), ("Play again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
@@ -204,7 +204,7 @@ namespace Lakpura
 
         const int MenuWidth = 560;
 
-        /// <summary>The main menu is three pages: where to go, which chapter, how hard a battle.</summary>
+        /// <summary>The main menu is three pages: where to go, which chapter, the settings.</summary>
         GameObject BuildMenu()
         {
             var back = UiKit.Box(safe, "Menu", new Color(0.08f, 0.06f, 0.05f, 0.62f));
@@ -214,36 +214,58 @@ namespace Lakpura
             UiKit.Place(UiKit.Label(mainPage.transform, "LAKPURA", 58, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -18, 500, 70);
             continueButton = Choice(mainPage.transform, "Continue", "", UiKit.Good, root.ContinueMission);
             storyButton = Choice(mainPage.transform, "Story", "Play the chapters in order", UiKit.Button, () => ShowPage(storyPage));
-            battleButton = Choice(mainPage.transform, "Single battle", "One battle against the computer", UiKit.Button, () => ShowPage(battlePage));
+            battleButton = Choice(mainPage.transform, "Single battle", "", UiKit.Button, root.StartBattle);
 #if !UNITY_IOS // iPhone apps don't close themselves
             exitButton = UiKit.MakeButton(mainPage.transform, "Exit game", 20, new Color(0.20f, 0.16f, 0.13f, 1f), () => ShowExit(true));
 #endif
 
+            settingsButton = UiKit.MakeButton(mainPage.transform, "Settings", 20, new Color(0.20f, 0.16f, 0.13f, 1f), () => ShowPage(settingsPage));
+
             storyMap = new StoryMap(back.transform, () => ShowPage(mainPage), root.StartMission);
             storyPage = storyMap.Page;
 
-            battlePage = SubPage(back.transform, "Single battle", 3, out var battleNote);
-            battleNote.text = "Destroy the enemy palace to win. Choose how hard it is";
-            string[] names = { "Easy", "Normal", "Hard" };
+            settingsPage = SubPage(back.transform, "Settings", 410);
+            // Each language is called by its own name, so that anyone can find the way back
+            string[] codes = { "en", "si" }, languages = { "English", "සිංහල" };
+            Setting(settingsPage.transform, "Language", -100, languages, i => root.SetLanguage(codes[i]))(Mathf.Max(0, Array.IndexOf(codes, Texts.Language)));
+
             string[] about = { "A slow enemy. Best for your first battle", "A stronger enemy and wild elephants", "A fast enemy, big attacks, more wild animals" };
-            Color[] colors = { UiKit.Good, UiKit.Button, UiKit.Bad };
-            for (int i = 0; i < 3; i++)
-            {
-                var d = (Difficulty)i;
-                PlaceChoice(Choice(battlePage.transform, names[i], about[i], colors[i], () => root.StartGame(d)), i);
-            }
+            Text note = null;
+            Action<int> mark = null;
+            Action<int> choose = i => { mark(i); note.text = Texts.Ui(about[i]); };
+            mark = Setting(settingsPage.transform, "Difficulty of single battles", -240, LevelNames, i => { root.SetDifficulty((Difficulty)i); choose(i); ShowBattleLevel(); });
+            note = UiKit.Label(settingsPage.transform, "", 18, TextAnchor.MiddleCenter, UiKit.Muted);
+            UiKit.Place(note, 0.5f, 1, 0, -362, MenuWidth - 32, 32);
+            choose((int)root.Difficulty);
             return back.gameObject;
         }
 
-        /// <summary>A page with a heading, a line of explanation and a way back.</summary>
-        Image SubPage(Transform parent, string heading, int choices, out Text note)
+        static readonly string[] LevelNames = { "Easy", "Normal", "Hard" };
+
+        void ShowBattleLevel() { About(battleButton, "Destroy the enemy palace to win. Difficulty: " + LevelNames[(int)root.Difficulty]); }
+
+        /// <summary>A heading with buttons side by side, of which one is chosen. Returns what marks the chosen one.</summary>
+        static Action<int> Setting(Transform page, string heading, float y, string[] names, Action<int> choose)
+        {
+            UiKit.Place(UiKit.Label(page, heading, 20, TextAnchor.MiddleLeft, UiKit.Ink, true), 0.5f, 1, 0, y, 500, 32);
+            var all = new Button[names.Length];
+            float wide = (500f - 10f * (names.Length - 1)) / names.Length;
+            for (int i = 0; i < names.Length; i++)
+            {
+                int k = i;
+                all[i] = UiKit.MakeButton(page, names[i], 22, UiKit.Button, () => choose(k));
+                UiKit.Place(all[i], 0.5f, 1, -250f + wide * 0.5f + i * (wide + 10f), y - 40, wide, 72);
+            }
+            return chosen => { for (int i = 0; i < all.Length; i++) all[i].targetGraphic.color = i == chosen ? UiKit.Good : UiKit.Button; };
+        }
+
+        /// <summary>A page with a heading and a way back.</summary>
+        Image SubPage(Transform parent, string heading, float height)
         {
             var page = UiKit.Box(parent, heading + " page", UiKit.Panel);
-            UiKit.Place(page, 0.5f, 0.5f, 0, 0, MenuWidth, 132 + choices * 104);
+            UiKit.Place(page, 0.5f, 0.5f, 0, 0, MenuWidth, height);
             UiKit.Place(UiKit.MakeButton(page.transform, "Back", 20, new Color(0.20f, 0.16f, 0.13f, 1f), () => ShowPage(mainPage)), 0, 1, 16, -14, 110, 68);
             UiKit.Place(UiKit.Label(page.transform, heading, 38, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -18, 290, 60);
-            note = UiKit.Label(page.transform, "", 18, TextAnchor.MiddleCenter, UiKit.Muted);
-            UiKit.Place(note, 0.5f, 1, 0, -86, MenuWidth - 32, 28);
             return page;
         }
 
@@ -257,16 +279,16 @@ namespace Lakpura
             return b;
         }
 
-        static void PlaceChoice(Button b, int row) { UiKit.Place(b, 0.5f, 1, 0, -122 - row * 104, 500, 92); }
-
-        static void About(Button b, string text) { b.GetComponentsInChildren<Text>(true)[1].text = text; }
+        static void About(Button b, string text) { b.GetComponentsInChildren<Text>(true)[1].text = Texts.Ui(text); }
 
         void ShowPage(Image page)
         {
             mainPage.gameObject.SetActive(page == mainPage);
             storyPage.gameObject.SetActive(page == storyPage);
-            battlePage.gameObject.SetActive(page == battlePage);
+            settingsPage.gameObject.SetActive(page == settingsPage);
         }
+
+        public void ShowSettings() { ShowPage(settingsPage); }
 
         /// <summary>Android's back button in the menu: to the first page, and from there out of the game.</summary>
         public void MenuBack()
@@ -294,6 +316,9 @@ namespace Lakpura
             return back.gameObject;
         }
 
+        /// <summary>Takes the screens away, to make them again in another language.</summary>
+        public void Destroy() { UnityEngine.Object.Destroy(canvas.gameObject); }
+
         void Show(GameObject screen)
         {
             menu.SetActive(screen == menu);
@@ -314,9 +339,11 @@ namespace Lakpura
             if (saved >= 0) About(continueButton, "Chapter " + (saved + 1) + ": " + Texts.Get(Lakpura.Story.Mission(Lakpura.Story.Chapters[saved]).title));
             foreach (var b in new[] { continueButton, storyButton, battleButton })
                 if (b != continueButton || any) UiKit.Place(b, 0.5f, 1, 0, -100 - row++ * 104, 500, 92);
-            if (exitButton != null) UiKit.Place(exitButton, 0.5f, 1, 0, -112 - row * 104, 200, 68);
-            UiKit.Place(mainPage, 0.5f, 0.5f, 0, 0, MenuWidth, (exitButton != null ? 200 : 116) + row * 104);
+            UiKit.Place(settingsButton, 0.5f, 1, exitButton != null ? -128 : 0, -112 - row * 104, 244, 68);
+            if (exitButton != null) UiKit.Place(exitButton, 0.5f, 1, 128, -112 - row * 104, 244, 68);
+            UiKit.Place(mainPage, 0.5f, 0.5f, 0, 0, MenuWidth, 200 + row * 104);
 
+            ShowBattleLevel();
             storyMap.Refresh(saved);
             ShowPage(mainPage);
             Show(menu);
@@ -337,11 +364,11 @@ namespace Lakpura
             bool again = !won && root.Sim.Mission != null && Lakpura.Story.HasSave; // from the step where it was lost
             bool goesOn = won && root.NextChapter != null; // the story has another chapter
             Text heading = goesOn ? wonTitle : endTitle, stats = again ? lostStats : goesOn ? wonStats : endStats;
-            heading.text = won ? "Victory!" : "Defeat";
+            heading.text = Texts.Ui(won ? "Victory!" : "Defeat");
             heading.color = won ? UiKit.Accent : UiKit.Ink;
-            stats.text = Clock(root.Sim.Time) + "   |   " + p.Kills + " defeated   |   " + p.Losses + " lost\n" + (int)p.Gathered + " resources gathered";
+            stats.text = Texts.Ui(Clock(root.Sim.Time) + "   |   " + p.Kills + " defeated   |   " + p.Losses + " lost\n" + (int)p.Gathered + " resources gathered");
             var m = root.Sim.Mission;
-            if (m != null) stats.text = Texts.Get(won ? m.Def.win : m.LoseText) + "\n" + Clock(root.Sim.Time) + "   |   " + (int)p.Gathered + " resources gathered";
+            if (m != null) stats.text = Texts.Get(won ? m.Def.win : m.LoseText) + "\n" + Texts.Ui(Clock(root.Sim.Time) + "   |   " + (int)p.Gathered + " resources gathered");
             Show(again ? missionLost : goesOn ? chapterWon : end);
         }
 
@@ -349,7 +376,7 @@ namespace Lakpura
 
         public void Toast(string message)
         {
-            toast.text = message;
+            toast.text = Texts.Ui(message);
             toastTime = 3.5f;
             toastBox.gameObject.SetActive(true);
         }
@@ -359,7 +386,7 @@ namespace Lakpura
         /// <summary>Call when the selection or what it can do has changed.</summary>
         public void Refresh() { dirty = true; }
 
-        void NextSound() { root.Sfx.NextMode(); soundLabel.text = root.Sfx.ModeName; }
+        void NextSound() { root.Sfx.NextMode(); soundLabel.text = Texts.Ui(root.Sfx.ModeName); }
 
         void ToggleCircle()
         {
@@ -413,7 +440,7 @@ namespace Lakpura
             }
         }
 
-        static void Set(Text t, string s) { if (t.text != s) t.text = s; }
+        static void Set(Text t, string s) { s = Texts.Ui(s); if (t.text != s) t.text = s; }
 
         void DrawCircle()
         {
@@ -500,12 +527,12 @@ namespace Lakpura
             var a = buttons[used++];
             a.Click = click;
             a.Ready = ready;
-            a.Name.text = name;
-            a.Name.fontSize = a.Name.fontSizeMax = icon == null ? 17 : 15;
+            a.Name.text = Texts.Ui(name);
+            a.Name.fontSize = a.Name.fontSizeMax = (icon == null ? 17 : 15) * (Texts.Language != "en" ? 1.2f : 1f);
             a.Name.fontSizeMin = 10;
-            a.Name.enableAutoSizing = icon != null; // long names shrink to stay on one line
+            a.Name.enableAutoSizing = icon != null || Texts.Language != "en"; // long names shrink to stay on one line
             a.Name.textWrappingMode = icon != null ? TMPro.TextWrappingModes.NoWrap : TMPro.TextWrappingModes.Normal;
-            a.Cost.text = cost;
+            a.Cost.text = Texts.Ui(cost);
             a.Back.color = color;
             a.Inside.gameObject.SetActive(icon != null && color == UiKit.Accent); // special ones have a golden rim
             a.Strip.gameObject.SetActive(cost.Length > 0);

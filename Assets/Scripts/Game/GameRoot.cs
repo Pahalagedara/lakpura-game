@@ -34,7 +34,8 @@ namespace Lakpura
         readonly List<Tile> wall = new List<Tile>(), stroke = new List<Tile>(); // the blocks laid out so far, and those the finger just went over
         int wallDrawn;
 
-        Difficulty difficulty = Difficulty.Normal;
+        /// <summary>Of single battles. Remembered between games.</summary>
+        public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
         float accumulator, lastTapTime;
         UnitType lastTapType;
         bool ended;
@@ -68,8 +69,20 @@ namespace Lakpura
             UiKit.Clicked = () => Sfx.Play(Sound.Tap);
             Cam = new CameraRig();
             Controls = new TouchControls(this);
+            Texts.LoadLanguage();
+            Difficulty = (Difficulty)Mathf.Clamp(PlayerPrefs.GetInt("difficulty", (int)Difficulty.Normal), 0, 2);
             hud = new Hud(this);
             ShowMenu();
+        }
+
+        /// <summary>"en" or "si". From the settings, which stay open.</summary>
+        public void SetLanguage(string to)
+        {
+            Texts.SaveLanguage(to);
+            hud.Destroy();
+            hud = new Hud(this);
+            hud.ShowMenu();
+            hud.ShowSettings();
         }
 
         // ---------------------------------------------------------------- Flow
@@ -77,7 +90,7 @@ namespace Lakpura
         void Load(bool demo)
         {
             int seed = Random.Range(1, 1000000);
-            var sim = Simulation.NewGame(seed, demo ? Difficulty.Normal : difficulty);
+            var sim = Simulation.NewGame(seed, demo ? Difficulty.Normal : Difficulty);
             if (demo) sim.AIs.Add(new EnemyAI(sim, 0, Difficulty.Normal)); else sim.EnableFog();
             Use(sim, seed);
         }
@@ -170,9 +183,16 @@ namespace Lakpura
             hud.ShowMenu();
         }
 
-        public void StartGame(Difficulty d)
+        public void SetDifficulty(Difficulty d)
         {
-            difficulty = d;
+            Difficulty = d;
+            PlayerPrefs.SetInt("difficulty", (int)d);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>A single battle, as hard as the settings say.</summary>
+        public void StartBattle()
+        {
             InGame = true;
             Load(false);
             hud.ShowGame();
@@ -206,7 +226,7 @@ namespace Lakpura
         }
 
         /// <summary>After winning a chapter with two sides, the player can choose again.</summary>
-        public void Restart() { if (Sim.Mission != null) StartMission(ended && Sim.Winner == 0 ? Story.ChapterOf(Sim.Mission.Def) : Sim.Mission.Def.id); else StartGame(difficulty); }
+        public void Restart() { if (Sim.Mission != null) StartMission(ended && Sim.Winner == 0 ? Story.ChapterOf(Sim.Mission.Def) : Sim.Mission.Def.id); else StartBattle(); }
 
         /// <summary>The chapter after the one being played, or null.</summary>
         public string NextChapter { get { return Sim.Mission != null ? Story.After(Story.ChapterOf(Sim.Mission.Def)) : null; } }

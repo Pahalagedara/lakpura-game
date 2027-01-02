@@ -1,26 +1,89 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using Lakpura.Sim;
 using UnityEngine;
 
 namespace Lakpura
 {
-    /// <summary>The text table. Empty translations fall back to English.</summary>
+    /// <summary>The text tables. Story texts have a key. Texts of the screens are looked up by their English words. Empty translations fall back to English.</summary>
     public static class Texts
     {
         [Serializable] class Entry { public string key = "", en = "", si = "", ta = ""; }
         [Serializable] class Table { public Entry[] entries = new Entry[0]; }
 
         /// <summary>"en", "si" or "ta".</summary>
-        public static string Language = "en";
-        static Dictionary<string, Entry> byKey;
+        public static string Language { get { return language; } set { language = value; known.Clear(); } }
+        static string language = "en";
+        static Dictionary<string, Entry> byKey, byEnglish;
+        static readonly List<KeyValuePair<Regex, Entry>> patterns = new List<KeyValuePair<Regex, Entry>>(); // texts with {0} in them, the most exact first
+        static readonly Dictionary<string, string> known = new Dictionary<string, string>(); // what Ui has worked out before
+        static readonly Regex price = new Regex(@"^\+?\d+[FWG]( \d+[FWG])*$"), counted = new Regex(@"^(\d+) ([^\d,]+)$"), list = new Regex(@"^\d+ [^\d,]+(, \d+ [^\d,]+)+$");
+
+        /// <summary>Sinhala letters join and change places, which only the advanced text generator can draw.</summary>
+        public static bool NeedsShaping(string s)
+        {
+            if (language != "en") return true;
+            foreach (char c in s) if (c >= '\u0B80' && c <= '\u0DFF') return true;
+            return false;
+        }
+
+        public static void LoadLanguage()
+        {
+            string device = System.Globalization.CultureInfo.CurrentCulture.TwoLetterISOLanguageName;
+            Language = PlayerPrefs.GetString("language", device == "si" ? "si" : "en");
+        }
+
+        public static void SaveLanguage(string to) { Language = to; PlayerPrefs.SetString("language", to); PlayerPrefs.Save(); }
 
         static void Load()
         {
             byKey = new Dictionary<string, Entry>();
+            byEnglish = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+            patterns.Clear();
             foreach (var file in Resources.LoadAll<TextAsset>("Text"))
-                foreach (var e in JsonUtility.FromJson<Table>(file.text).entries) byKey.Add(e.key, e);
+                foreach (var e in JsonUtility.FromJson<Table>(file.text).entries)
+                {
+                    if (!string.IsNullOrEmpty(e.key)) { byKey.Add(e.key, e); continue; }
+                    byEnglish.Add(e.en, e);
+                    if (e.en.Contains("{0}")) patterns.Add(new KeyValuePair<Regex, Entry>(new Regex("^" + Regex.Replace(Regex.Escape(e.en), @"\\\{\d}", "(.+?)") + "$"), e));
+                }
+            patterns.Sort((a, b) => b.Value.en.Length.CompareTo(a.Value.en.Length));
+        }
+
+        static string In(Entry e) { string s = language == "si" ? e.si : language == "ta" ? e.ta : e.en; return string.IsNullOrEmpty(s) ? e.en : s; }
+
+        /// <summary>A button, name or message in the player's language. It also finds the pieces of a put-together one, such as "Needs the Kingdom Age".</summary>
+        public static string Ui(string english)
+        {
+            if (language == "en" || string.IsNullOrEmpty(english)) return english;
+            if (byKey == null) Load();
+            if (known.TryGetValue(english, out string s)) return s;
+            if (known.Count > 1000) known.Clear(); // numbers make many of them
+            return known[english] = Translate(english);
+        }
+
+        /// <summary>Whether a text of the screens is in the table, for the tests.</summary>
+        public static bool HasUi(string english) { if (byKey == null) Load(); return byEnglish.ContainsKey(english); }
+
+        static string Translate(string s)
+        {
+            if (byEnglish.TryGetValue(s, out var e)) return In(e);
+            if (s.Contains("\n")) return string.Join("\n", Array.ConvertAll(s.Split('\n'), Ui));
+            if (price.IsMatch(s)) return language == "si" ? s.Replace("F", "ආ").Replace("W", "දැ").Replace("G", "ර") : s;
+            if (list.IsMatch(s)) return string.Join(", ", Array.ConvertAll(s.Split(new[] { ", " }, StringSplitOptions.None), Ui));
+            var m = counted.Match(s);
+            if (m.Success && byEnglish.TryGetValue(m.Groups[2].Value, out e)) return In(e) + " " + m.Groups[1].Value;
+            foreach (var p in patterns)
+            {
+                m = p.Key.Match(s);
+                if (!m.Success) continue;
+                string made = In(p.Value);
+                for (int i = 1; i < m.Groups.Count; i++) made = made.Replace("{" + (i - 1) + "}", Ui(m.Groups[i].Value));
+                return made;
+            }
+            return s; // a number, or a story text that is in the right language already
         }
 
         public static bool Has(string key) { if (byKey == null) Load(); return key != null && byKey.ContainsKey(key); }
@@ -29,9 +92,7 @@ namespace Lakpura
         {
             if (string.IsNullOrEmpty(key)) return "";
             if (!Has(key)) return key; // shows up on screen, so a missing text is easy to spot
-            var e = byKey[key];
-            string s = Language == "si" ? e.si : Language == "ta" ? e.ta : e.en;
-            return string.IsNullOrEmpty(s) ? e.en : s;
+            return In(byKey[key]);
         }
     }
 
