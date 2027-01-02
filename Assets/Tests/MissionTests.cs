@@ -594,6 +594,7 @@ public class MissionTests
     {
         var all = Story.Missions();
         foreach (string id in Story.Chapters) if (!all.Contains(id)) all.Add(id);
+        all.AddRange(Story.Lessons);
         foreach (string id in all)
         {
             var m = Story.Mission(id);

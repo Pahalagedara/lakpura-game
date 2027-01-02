@@ -54,7 +54,7 @@ public class SinhalaTests
             foreach (string line in File.ReadAllLines("Assets/Scripts/" + file + ".cs"))
             {
                 if (file.StartsWith("Sim") && !line.Contains("return \"")) continue;
-                string code = Regex.Replace(line, @"(Group|Box|Disc|Plain|GameObject|Load<\w+>)\([^""]*""[^""]*""|^\s*///.*|//.*$", "");
+                string code = Regex.Replace(line, @"(Group|Box|Disc|Plain|GameObject|Did|Load<\w+>)\([^""]*""[^""]*""|^\s*///.*|//.*$", "");
                 foreach (Match m in Regex.Matches(code, "\"((?:[^\"\\\\]|\\\\.)*)\""))
                     foreach (string part in m.Groups[1].Value.Replace("\\n", "\n").Split('\n'))
                         if (Regex.IsMatch(part, "[A-Za-z]{3}") && !part.Contains("<") && !table.Contains(part.Trim().ToLower())) missing.Add(file + ": " + part);

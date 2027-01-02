@@ -403,6 +403,9 @@ namespace Lakpura
             return p.x > 0 && p.y > 0 && p.x < Screen.width && p.y < Screen.height;
         }
 
+        /// <summary>Tells a lesson what the player did, one of MissionRunner.Acts.</summary>
+        public void Did(string act) { if (InGame && Sim.Mission != null) Sim.Mission.Act(act); }
+
         // ---------------------------------------------------------------- Selection
 
         public bool IsSelected(int id) { return selectedIds.Contains(id); }
@@ -427,6 +430,7 @@ namespace Lakpura
             foreach (var u in units) { Selection.Add(u); selectedIds.Add(u.Id); }
             hud.Refresh();
             if (units.Count > 0) Sfx.Play(Sound.Select);
+            if (HasVillagers) Did("SelectVillager");
         }
 
         void SelectBuilding(Building b)
@@ -464,6 +468,7 @@ namespace Lakpura
             }
             if (soldiers) found.RemoveAll(u => !u.IsMilitary); // soldiers win over villagers and monks caught in the circle
             if (found.Count > 0) Select(found);
+            if (found.Count > 1) Did("SelectCircle");
         }
 
         public void SelectArmy()
@@ -595,6 +600,7 @@ namespace Lakpura
                 Sim.CmdMove(0, Selection, ground.x, ground.z, AttackMove);
                 View.Ping(ground.x, ground.z, AttackMove ? new Color32(255, 80, 60, 255) : new Color32(150, 255, 130, 255));
             }
+            if (AttackMove) Did("AttackMove");
             AttackMove = false;
             hud.Refresh();
             Sfx.Play(Sound.Order);

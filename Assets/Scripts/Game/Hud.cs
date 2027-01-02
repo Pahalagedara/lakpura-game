@@ -12,6 +12,7 @@ namespace Lakpura
     {
         class ActionButton
         {
+            public string Key = ""; // its English name on one line
             public Button Button;
             public Image Back, Inside, Strip; // Inside leaves only a rim of Back; Strip is the dark ground under the cost
             public RawImage Icon;
@@ -33,16 +34,18 @@ namespace Lakpura
         readonly Canvas canvas;
         readonly RectTransform safe, game;
         readonly Text[] stock = new Text[3];
-        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats, lostStats;
+        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, lessonTitle, lessonStats, wonTitle, wonStats, lostStats;
         readonly Image toastBox, info, actions, progressBack, progressFill;
         readonly CircleGraphic circle;
-        readonly GameObject menu, pause, end, chapterWon, missionLost, closeButton, exit;
-        readonly RoundButton select, idle;
+        readonly GameObject menu, pause, end, chapterWon, lessonWon, missionLost, closeButton, exit;
+        readonly RoundButton select, idle, armyButton;
+        readonly ArrowGraphic arrow; // shows which button to press in a lesson
         readonly Minimap minimap;
         public readonly StoryUi Story;
         readonly CutsceneUi sceneUi;
-        Button continueButton, storyButton, battleButton, exitButton, settingsButton;
-        Image mainPage, storyPage, settingsPage;
+        Button continueButton, storyButton, battleButton, learnButton, exitButton, settingsButton;
+        Image mainPage, storyPage, settingsPage, learnPage;
+        readonly Button[] lessons = new Button[Lakpura.Story.Lessons.Length];
         StoryMap storyMap;
         Text soundLabel;
         readonly CanvasGroup infoGroup, actionsGroup;
@@ -87,7 +90,7 @@ namespace Lakpura
             var menuButton = MakeRound("Menu", 80, 1, 1, -54, -50, () => root.SetPaused(true));
             for (int i = 0; i < 3; i++) UiKit.Place(UiKit.Box(menuButton.Inside, "Bar", UiKit.Ink, false), 0.5f, 0.5f, 0, 18 - i * 12, 34, 7);
 
-            var army = MakeRound("Army", 80, 1, 1, -146, -50, root.SelectArmy);
+            var army = armyButton = MakeRound("Army", 80, 1, 1, -146, -50, root.SelectArmy);
             AddPicture(army, UnitType.Elephant, 0, 5, 76);
 
             idle = MakeRound("Idle", 80, 1, 1, -238, -50, root.SelectIdle);
@@ -148,6 +151,11 @@ namespace Lakpura
             UiKit.Fill(toast, 4);
             toastBox.gameObject.SetActive(false);
 
+            arrow = UiKit.Group(game, "Arrow").gameObject.AddComponent<ArrowGraphic>();
+            arrow.color = new Color(1f, 0.84f, 0.3f);
+            arrow.raycastTarget = false;
+            UiKit.Place(arrow, 0.5f, 0.5f, 0, 0, 46, 58);
+
             Story = new StoryUi(root, safe, game);
             menu = BuildMenu();
             pause = BuildDialog("Paused", out _, out _, ("Resume", UiKit.Good, () => root.SetPaused(false)), ("Restart", UiKit.Button, root.Restart), (root.Sfx.ModeName, UiKit.Button, NextSound), ("Quit to menu", UiKit.Button, root.ShowMenu));
@@ -155,6 +163,7 @@ namespace Lakpura
             missionLost = BuildDialog("Defeat", out _, out lostStats, ("Try this part again", UiKit.Good, root.ContinueMission), ("Start again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             end = BuildDialog("", out endTitle, out endStats, ("Play again", UiKit.Good, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             chapterWon = BuildDialog("", out wonTitle, out wonStats, ("Next chapter", UiKit.Good, root.StartNextChapter), ("Play again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
+            lessonWon = BuildDialog("", out lessonTitle, out lessonStats, ("Next lesson", UiKit.Good, root.StartNextChapter), ("Play again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             exit = BuildDialog("Leave the game?", out _, out _, ("Stay", UiKit.Good, () => ShowExit(false)), ("Exit game", UiKit.Button, root.Quit));
             FitSafeArea();
         }
@@ -204,7 +213,7 @@ namespace Lakpura
 
         const int MenuWidth = 560;
 
-        /// <summary>The main menu is three pages: where to go, which chapter, the settings.</summary>
+        /// <summary>The main menu is four pages: where to go, which chapter, the lessons, the settings.</summary>
         GameObject BuildMenu()
         {
             var back = UiKit.Box(safe, "Menu", new Color(0.08f, 0.06f, 0.05f, 0.62f));
@@ -215,6 +224,7 @@ namespace Lakpura
             continueButton = Choice(mainPage.transform, "Continue", "", UiKit.Good, root.ContinueMission);
             storyButton = Choice(mainPage.transform, "Story", "Play the chapters in order", UiKit.Button, () => ShowPage(storyPage));
             battleButton = Choice(mainPage.transform, "Single battle", "", UiKit.Button, root.StartBattle);
+            learnButton = Choice(mainPage.transform, "Learn to play", "Three short lessons", UiKit.Button, () => ShowPage(learnPage));
 #if !UNITY_IOS // iPhone apps don't close themselves
             exitButton = UiKit.MakeButton(mainPage.transform, "Exit game", 20, new Color(0.20f, 0.16f, 0.13f, 1f), () => ShowExit(true));
 #endif
@@ -223,6 +233,14 @@ namespace Lakpura
 
             storyMap = new StoryMap(back.transform, () => ShowPage(mainPage), root.StartMission);
             storyPage = storyMap.Page;
+
+            learnPage = SubPage(back.transform, "Learn to play", 110 + lessons.Length * 104);
+            for (int i = 0; i < lessons.Length; i++)
+            {
+                string id = Lakpura.Story.Lessons[i];
+                lessons[i] = Choice(learnPage.transform, Texts.Get(Lakpura.Story.Mission(id).title), "", UiKit.Button, () => root.StartMission(id));
+                UiKit.Place(lessons[i], 0.5f, 1, 0, -100 - i * 104, 500, 92);
+            }
 
             settingsPage = SubPage(back.transform, "Settings", 410);
             // Each language is called by its own name, so that anyone can find the way back
@@ -286,6 +304,7 @@ namespace Lakpura
             mainPage.gameObject.SetActive(page == mainPage);
             storyPage.gameObject.SetActive(page == storyPage);
             settingsPage.gameObject.SetActive(page == settingsPage);
+            learnPage.gameObject.SetActive(page == learnPage);
         }
 
         public void ShowSettings() { ShowPage(settingsPage); }
@@ -325,6 +344,7 @@ namespace Lakpura
             pause.SetActive(screen == pause);
             end.SetActive(screen == end);
             chapterWon.SetActive(screen == chapterWon);
+            lessonWon.SetActive(screen == lessonWon);
             missionLost.SetActive(screen == missionLost);
             exit.SetActive(screen == exit);
         }
@@ -337,12 +357,22 @@ namespace Lakpura
             bool any = Lakpura.Story.HasSave;
             continueButton.gameObject.SetActive(any);
             if (saved >= 0) About(continueButton, "Chapter " + (saved + 1) + ": " + Texts.Get(Lakpura.Story.Mission(Lakpura.Story.Chapters[saved]).title));
-            foreach (var b in new[] { continueButton, storyButton, battleButton })
+            // Someone who has never played is shown the lessons first
+            bool isNew = Lakpura.Story.NewPlayer;
+            learnButton.targetGraphic.color = isNew ? UiKit.Good : UiKit.Button;
+            foreach (var b in isNew ? new[] { continueButton, learnButton, storyButton, battleButton } : new[] { continueButton, storyButton, battleButton, learnButton })
                 if (b != continueButton || any) UiKit.Place(b, 0.5f, 1, 0, -100 - row++ * 104, 500, 92);
             UiKit.Place(settingsButton, 0.5f, 1, exitButton != null ? -128 : 0, -112 - row * 104, 244, 68);
             if (exitButton != null) UiKit.Place(exitButton, 0.5f, 1, 128, -112 - row * 104, 244, 68);
             UiKit.Place(mainPage, 0.5f, 0.5f, 0, 0, MenuWidth, 200 + row * 104);
 
+            string[] about = { "Gather, hunt, build and farm", "Choose, move, fight and heal", "Soldiers, walls, gates and towers" };
+            for (int i = 0; i < lessons.Length; i++)
+            {
+                bool done = Lakpura.Story.Won(Lakpura.Story.Lessons[i]);
+                lessons[i].targetGraphic.color = done ? UiKit.Good : UiKit.Button;
+                About(lessons[i], done ? "Done. You can play it again" : about[i]);
+            }
             ShowBattleLevel();
             storyMap.Refresh(saved);
             ShowPage(mainPage);
@@ -361,15 +391,16 @@ namespace Lakpura
         public void ShowEnd(bool won)
         {
             var p = root.Sim.Players[0];
-            bool again = !won && root.Sim.Mission != null && Lakpura.Story.HasSave; // from the step where it was lost
+            bool lesson = root.Sim.Mission != null && Lakpura.Story.IsLesson(root.Sim.Mission.Def);
+            bool again = !won && !lesson && root.Sim.Mission != null && Lakpura.Story.HasSave; // from the step where it was lost
             bool goesOn = won && root.NextChapter != null; // the story has another chapter
-            Text heading = goesOn ? wonTitle : endTitle, stats = again ? lostStats : goesOn ? wonStats : endStats;
-            heading.text = Texts.Ui(won ? "Victory!" : "Defeat");
+            Text heading = !goesOn ? endTitle : lesson ? lessonTitle : wonTitle, stats = again ? lostStats : !goesOn ? endStats : lesson ? lessonStats : wonStats;
+            heading.text = Texts.Ui(won && lesson ? "Well done!" : won ? "Victory!" : "Defeat");
             heading.color = won ? UiKit.Accent : UiKit.Ink;
             stats.text = Texts.Ui(Clock(root.Sim.Time) + "   |   " + p.Kills + " defeated   |   " + p.Losses + " lost\n" + (int)p.Gathered + " resources gathered");
             var m = root.Sim.Mission;
             if (m != null) stats.text = Texts.Get(won ? m.Def.win : m.LoseText) + "\n" + Texts.Ui(Clock(root.Sim.Time) + "   |   " + (int)p.Gathered + " resources gathered");
-            Show(again ? missionLost : goesOn ? chapterWon : end);
+            Show(again ? missionLost : !goesOn ? end : lesson ? lessonWon : chapterWon);
         }
 
         static string Clock(float t) { return (int)t / 60 + ":" + ((int)t % 60).ToString("00"); }
@@ -417,6 +448,8 @@ namespace Lakpura
             select.Rim.transform.localScale = Vector3.one * (ready ? 1.04f + 0.04f * Mathf.Sin(Time.unscaledTime * 6f) : 1f);
             Set(select.Name, ready ? "Drag" : "Select");
 
+            PointArrow();
+
             refreshTimer -= dt;
             if (!dirty && refreshTimer > 0) return;
             refreshTimer = 0.2f;
@@ -438,6 +471,33 @@ namespace Lakpura
                 b.Icon.color = b.Name.color = ok ? Color.white : new Color(1, 1, 1, 0.55f);
                 b.Cost.color = ok ? UiKit.Ink : new Color(1f, 0.62f, 0.52f); // both easy to read on the dark strip
             }
+        }
+
+        /// <summary>In a lesson an arrow bobs beside the button to press next.</summary>
+        void PointArrow()
+        {
+            RectTransform at = null;
+            var run = root.Sim.Mission;
+            if (run != null && !run.Waiting && !root.Paused && root.Sim.Winner < 0 && !(select.Button.isActiveAndEnabled && root.Controls.CircleNext)
+                && !root.Sim.Buildings.Exists(b => b.Owner == 0 && (!b.Done || b.Advancing))) // someone is at work on it already
+                foreach (string name in run.Current.point) at = FindButton(name) ?? at;
+            if (arrow.gameObject.activeSelf != (at != null)) arrow.gameObject.SetActive(at != null);
+            if (at == null) return;
+            bool high = at.position.y > Screen.height * 0.5f; // from below there, or it would be off the screen
+            float away = at.rect.height * 0.5f + 42f + 7f * Mathf.Sin(Time.unscaledTime * 6f);
+            Vector3 middle = at.TransformPoint(at.rect.center);
+            arrow.rectTransform.position = middle + Vector3.up * ((high ? -away : away) * canvas.scaleFactor);
+            arrow.rectTransform.localRotation = Quaternion.Euler(0, 0, high ? 180 : 0);
+        }
+
+        /// <summary>A button by its English name, if it is on the screen and can be used.</summary>
+        RectTransform FindButton(string name)
+        {
+            foreach (var r in new[] { select, idle, armyButton })
+                if (r.Button.name == name) return r.Button.isActiveAndEnabled ? (RectTransform)r.Button.transform : null;
+            foreach (var a in buttons)
+                if (a.Click != null && a.Key == name && (a.Ready == null || a.Ready())) return (RectTransform)a.Button.transform;
+            return null;
         }
 
         static void Set(Text t, string s) { s = Texts.Ui(s); if (t.text != s) t.text = s; }
@@ -525,6 +585,7 @@ namespace Lakpura
         {
             if (used >= buttons.Count) return;
             var a = buttons[used++];
+            a.Key = name.Replace("\n", " ");
             a.Click = click;
             a.Ready = ready;
             a.Name.text = Texts.Ui(name);

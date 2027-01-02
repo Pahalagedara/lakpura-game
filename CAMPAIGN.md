@@ -17,6 +17,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 - [x] **Chapter 5, The Hill of Mihintale:** build and escort mission, three scenes, ending pictures
 - [x] **Sinhala and English:** the whole game in both, chosen in the settings
 - [x] **Chapter 6, Two Kings:** two missions with a choice of side, walls and siege, three cases to judge, the duel on elephants, two openings, shared ending scene, ending pictures
+- [x] **Tutorial, "Learn to play":** three lessons in the main menu, in any order and as often as the player likes: Villagers, The army, The town. `lesson1.json` to `lesson3.json`; an arrow shows the next button (`point` in a step). Lessons never change the saved chapter
 - [x] Mission system: steps, choices that carry over to later chapters, guides, saving
 - [x] Painted story map of the island, with real places and history notes
 - [x] Clouds over unexplored land, minimap, sounds, menus
@@ -47,12 +48,17 @@ Finish each step before the next.
 
 Read the ground rules again before writing this chapter. The war is about a throne, both kings are honourable, and neither side is named after a people.
 
-### After chapter 6: the tutorial
+### Next: split chapter 6 in two parts
 
-- [ ] A tutorial for new players, short lessons that can be skipped and played again from the menu
-  - Villagers: gather food, wood and gold, hunt, build, repair, farm near a wewa
-  - Army: select by circle, move, attack move, which soldier beats which, heal at a hospital or near a monk
-  - Town: houses, training, ages, walls block by block, gates, archers on towers, elephants against gates
+Chapter 6 becomes **6.1** and **6.2**. Part 6.2 is what is built now, Two Kings, under Dutugemunu. Part 6.1 is new and comes before it.
+
+**6.1, under King Kavantissa.** Kavantissa rules Ruhuna in the south from Magama, while Elara rules in Anuradhapura. Kavantissa gathers the ten great warriors of the chronicle, but he won't let his son start the war. The prince is impatient. The Mahavamsa says this quarrel gave him the name Dutugemunu, "Gemunu the disobedient".
+
+1. [ ] Write the story and steps: intro, dialogue, ending, tag and date. Keep the ground rules: Elara is a just king here too, and the quarrel is about a throne
+2. [ ] Hero models in Blender: Kavantissa, the young prince Gemunu, and some of the ten warriors. Save them in `D:\Project\Graphics\Assets\lakpura`
+3. [ ] The mission: travel through Ruhuna, find the warriors one by one, each with a small task, and build up Magama
+4. [ ] Two parts under one chapter on the story map, unlocked in order, with old campaign saves still working. The choice of side stays in 6.2
+5. [ ] Texts in English and Sinhala, opening and ending scene, tests that play it to the end
 
 ### To do for chapters 7 to 11
 

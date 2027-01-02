@@ -1,0 +1,77 @@
+{
+  "id": "lesson3",
+  "title": "ls3.title", "intro": "ls3.intro", "tag": "tag.lesson", "date": "ls.length", "win": "ls3.win",
+  "seed": 13, "clear": true,
+  "allow": ["Barracks"],
+  "map": [
+    { "kind": "Food", "x": 24, "y": 26, "count": 5, "amount": 150 },
+    { "kind": "Wood", "x": 23, "y": 35, "count": 14 },
+    { "kind": "Dry", "x": 31, "y": 30, "count": 40 },
+    { "kind": "Clear", "shape": "Rect", "x": 20, "y": 20, "w": 34, "h": 21 },
+    { "kind": "Wood", "x": 15, "y": 30, "count": 45 },
+    { "kind": "Wood", "x": 30, "y": 45, "count": 50 },
+    { "kind": "Wood", "x": 44, "y": 45, "count": 45 },
+    { "kind": "Wood", "x": 32, "y": 15, "count": 50 },
+    { "kind": "Wood", "x": 46, "y": 15, "count": 45 }
+  ],
+  "setup": [
+    { "type": "Spawn", "building": "Palace", "owner": 0, "x": 27, "y": 29 },
+    { "type": "Spawn", "building": "House", "owner": 0, "x": 27, "y": 35 },
+    { "type": "Spawn", "building": "Gate", "name": "gate", "owner": 1, "x": 48, "y": 29, "turned": true },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 25 },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 26 },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 27 },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 28 },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 32 },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 33 },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 34 },
+    { "type": "Spawn", "building": "Wall", "owner": 1, "x": 48, "y": 35 },
+    { "type": "Spawn", "unit": "Villager", "count": 5, "owner": 0, "x": 31.5, "y": 28 }
+  ],
+  "lose": [ { "type": "NoPalace", "text": "lose.lesson" }, { "type": "NoHome", "text": "lose.lesson" } ],
+  "steps": [
+    { "id": "barracks", "objective": "ls3.barracks", "point": ["Idle", "Barracks", "Build"],
+      "enter": [ { "type": "GiveResources", "wood": 130 }, { "type": "MoveCamera", "x": 31, "y": 29 }, { "type": "ShowDialogue", "text": "hello" } ],
+      "when": [ { "type": "BuildingFinished", "building": "Barracks", "count": 1 } ] },
+    { "id": "train", "objective": "ls3.train", "point": ["Archer"],
+      "enter": [ { "type": "GiveResources", "wood": 60, "gold": 70 }, { "type": "ShowDialogue", "text": "train" } ],
+      "when": [ { "type": "HaveUnits", "unit": "Archer", "count": 2 } ] },
+    { "id": "age", "objective": "ls3.age", "point": ["Kingdom Age"],
+      "enter": [ { "type": "GiveResources", "food": 400, "gold": 150 }, { "type": "MoveCamera", "x": 30, "y": 29 }, { "type": "ShowDialogue", "text": "age" } ],
+      "when": [ { "type": "Age", "count": 1, "x": 28.5, "y": 30.5, "r": 2.4 } ] },
+    { "id": "wall", "objective": "ls3.wall", "point": ["Idle", "Wall", "Build"],
+      "enter": [ { "type": "Allow", "list": ["Wall"] }, { "type": "GiveResources", "wood": 150 }, { "type": "MoveCamera", "x": 35, "y": 29 }, { "type": "ShowDialogue", "text": "wall" } ],
+      "when": [ { "type": "BuildingFinished", "building": "Wall", "count": 6 } ] },
+    { "id": "gate", "objective": "ls3.gate", "point": ["Idle", "Gate", "Build"],
+      "enter": [ { "type": "Allow", "list": ["Gate"] }, { "type": "GiveResources", "wood": 60, "gold": 20 }, { "type": "ShowDialogue", "text": "gate" } ],
+      "when": [ { "type": "BuildingFinished", "building": "Gate", "count": 1 } ] },
+    { "id": "tower", "objective": "ls3.tower", "point": ["Idle", "Watchtower", "Build"],
+      "enter": [ { "type": "Allow", "list": ["Watchtower"] }, { "type": "GiveResources", "wood": 80, "gold": 60 }, { "type": "ShowDialogue", "text": "tower" } ],
+      "when": [ { "type": "BuildingFinished", "building": "Watchtower", "count": 1 } ] },
+    { "id": "climb", "objective": "ls3.climb", "point": ["Army"],
+      "when": [ { "type": "OnTower", "count": 1 } ] },
+    { "id": "raid", "objective": "ls3.raid",
+      "enter": [
+        { "type": "Spawn", "unit": "Spearman", "count": 3, "group": "raid", "owner": 1, "x": 44, "y": 30, "send": true, "toX": 31, "toY": 30 },
+        { "type": "ShowDialogue", "text": "raid" } ],
+      "when": [ { "type": "GroupDefeated", "group": "raid" } ] },
+    { "id": "siege", "objective": "ls3.siege", "point": ["Army"],
+      "enter": [
+        { "type": "Spawn", "unit": "Elephant", "count": 2, "owner": 0, "x": 41, "y": 30 },
+        { "type": "MoveCamera", "x": 44, "y": 30 }, { "type": "ShowDialogue", "text": "siege" } ],
+      "when": [ { "type": "UnitDefeated", "unit": "gate" } ],
+      "done": [ { "type": "Win" } ] }
+  ],
+  "dialogues": [
+    { "id": "hello", "lines": [
+      { "speaker": "name.mason", "portrait": "Villager_Blue", "text": "ls3.hello1" },
+      { "speaker": "name.mason", "portrait": "Barracks_Blue", "text": "ls3.hello2" } ] },
+    { "id": "train", "lines": [ { "speaker": "name.mason", "portrait": "Archer_Blue", "text": "ls3.train1" } ] },
+    { "id": "age", "lines": [ { "speaker": "name.mason", "portrait": "Palace_Blue", "text": "ls3.age1" } ] },
+    { "id": "wall", "lines": [ { "speaker": "name.mason", "portrait": "Wall", "text": "ls3.wall1" } ] },
+    { "id": "gate", "lines": [ { "speaker": "name.mason", "portrait": "Gate_Blue", "text": "ls3.gate1" } ] },
+    { "id": "tower", "lines": [ { "speaker": "name.mason", "portrait": "Watchtower_Blue", "text": "ls3.tower1" } ] },
+    { "id": "raid", "lines": [ { "speaker": "name.mason", "portrait": "Spearman_Red", "text": "ls3.raid1" } ] },
+    { "id": "siege", "lines": [ { "speaker": "name.mason", "portrait": "WarElephant_Blue", "text": "ls3.siege1" } ] }
+  ]
+}

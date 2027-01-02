@@ -52,6 +52,13 @@ namespace Lakpura.Sim
 
         internal void DuelEnded(bool won) { duelResult = won ? 1 : 2; Flags["duel_won"] = won ? 1 : 0; }
 
+        /// <summary>What a lesson can ask the player to do on the screen.</summary>
+        public static readonly string[] Acts = { "MoveMap", "SelectVillager", "SelectCircle", "AttackMove" };
+        readonly HashSet<string> acted = new HashSet<string>(); // during this step
+
+        /// <summary>The game tells what the player did, as only it knows about fingers and selections.</summary>
+        public void Act(string what) { acted.Add(what); }
+
         public StepDef Current { get { return Def.steps[StepIndex]; } }
         public DialogueDef Dialogue { get { return dialogues.Count > 0 ? Def.Dialogue(dialogues[0]) : null; } }
         public bool Choosing { get { return SceneId == null && dialogues.Count == 0 && Current.choices.Length > 0 && chosen < 0; } }
@@ -77,7 +84,7 @@ namespace Lakpura.Sim
             foreach (var a in def.setup) if (string.IsNullOrEmpty(a.building)) run.Do(a);
             sim.UpdatePopulation();
             run.Enter(0);
-            sim.EnableFog();
+            if (!def.clear) sim.EnableFog();
             return sim;
         }
 
@@ -126,6 +133,7 @@ namespace Lakpura.Sim
             stepTicks = 0;
             chosen = -1;
             jump = null;
+            acted.Clear();
             foreach (var a in Current.enter) Do(a);
             standing = 0;
             foreach (var t in Current.when) if (t.type == "BuildingDestroyed") standing = Count(t.building, t.owner, false);
@@ -227,6 +235,7 @@ namespace Lakpura.Sim
             if (l.type == "DuelLost") return duelResult == 2;
             if (l.type == "FewPeople") return sim.Drought && sim.People(0) < l.count;
             if (l.type == "NoPalace") return !sim.HasFinished(0, BuildingType.Palace);
+            if (l.type == "NoArmy") return !sim.Units.Exists(u => !u.Dead && u.Owner == 0 && u.IsMilitary);
             if (l.type == "NoHome" && sim.HasFinished(0, BuildingType.Palace)) return false; // it can train new villagers
             if (l.type != "NoVillagers" && l.type != "NoHome") throw new ArgumentException("Unknown way to lose: " + l.type);
             foreach (var u in sim.Units) if (!u.Dead && u.Owner == 0 && u.Type == UnitType.Villager) return false;
@@ -239,7 +248,7 @@ namespace Lakpura.Sim
             return !string.IsNullOrEmpty(name) && Named.TryGetValue(name, out id) ? sim.Get(id) as Unit : null;
         }
 
-        bool Defeated(string name) { return Named.ContainsKey(name) && Find(name) == null; }
+        bool Defeated(string name) { return Named.ContainsKey(name) && sim.Get(Named[name]) == null; }
 
         bool GroupDefeated(string group)
         {
@@ -276,6 +285,14 @@ namespace Lakpura.Sim
                 case TriggerType.TasksDone: return CountTasks() >= t.count;
                 case TriggerType.Age: return sim.Players[t.owner].Age >= t.count;
                 case TriggerType.DuelOver: return duelResult != 0;
+                case TriggerType.Did: return acted.Contains(t.act);
+                case TriggerType.HaveUnits: return CountUnits(t) >= t.count;
+                case TriggerType.OnTower: return CountOnTowers(t.owner) >= t.count;
+                case TriggerType.Watered: return CountWatered(t.owner) >= t.count;
+                case TriggerType.Whole:
+                    if (string.IsNullOrEmpty(t.unit)) return !sim.Units.Exists(u => !u.Dead && u.Owner == t.owner && u.Hp < u.MaxHp);
+                    var whole = sim.Get(Named[t.unit]);
+                    return whole == null || whole.Hp >= whole.MaxHp;
                 case TriggerType.People: return sim.People(t.owner) >= t.count;
                 case TriggerType.DialogueEnded: return dialogues.Count == 0;
                 default: return chosen >= 0;
@@ -294,6 +311,10 @@ namespace Lakpura.Sim
             return false;
         }
 
+        int CountUnits(TriggerDef t) { var type = Names.Parse<UnitType>(t.unit); return sim.Units.FindAll(u => !u.Dead && u.Owner == t.owner && u.Type == type).Count; }
+        int CountOnTowers(int owner) { return sim.Units.FindAll(u => !u.Dead && u.Owner == owner && u.Tower != 0).Count; }
+        int CountWatered(int owner) { return sim.Buildings.FindAll(b => !b.Dead && b.Done && b.Owner == owner && b.Type == BuildingType.Farm && sim.Watered(b)).Count; }
+
         int CountTasks() { int n = 0; foreach (var t in Current.tasks) if (TaskDone(t)) n++; return n; }
 
         static int Need(TriggerDef t, int kind) { return kind == 0 ? t.food : kind == 1 ? t.wood : t.gold; }
@@ -311,6 +332,9 @@ namespace Lakpura.Sim
                 else if (t.type == "BuildingDestroyed") Add(list, t.building, standing - Count(t.building, t.owner, false), t.count);
                 else if (t.type == "HoldTime") Add(list, "Time", (int)held, (int)t.seconds);
                 else if (t.type == "Age") Add(list, "Age" + t.count, sim.Players[t.owner].Age >= t.count ? 1 : 0, 1);
+                else if (t.type == "HaveUnits") Add(list, t.unit, CountUnits(t), t.count);
+                else if (t.type == "OnTower") Add(list, t.type, CountOnTowers(t.owner), t.count);
+                else if (t.type == "Watered") Add(list, "Farm", CountWatered(t.owner), t.count);
                 else if (t.type == "People") Add(list, "People", sim.People(t.owner), t.count);
                 else if (t.type == "TasksDone") Add(list, Current.counts, CountTasks(), t.count);
             }
@@ -329,7 +353,13 @@ namespace Lakpura.Sim
             foreach (var t in when)
             {
                 if (t.r > 0) { if (!list.Exists(g => g.X == t.x && g.Z == t.y)) list.Add(new Goal { X = t.x, Z = t.y, R = t.r }); }
-                else if (t.type == "UnitDefeated") { var u = Find(t.unit); if (u != null) list.Add(new Goal { X = u.X, Z = u.Z, R = 0.8f }); }
+                else if (t.type == "UnitDefeated" || t.type == "Whole")
+                {
+                    int id;
+                    var e = !string.IsNullOrEmpty(t.unit) && Named.TryGetValue(t.unit, out id) ? sim.Get(id) : null;
+                    var b = e as Building;
+                    if (e != null) list.Add(new Goal { X = e.X, Z = e.Z, R = b != null ? Math.Max(b.Width, b.Depth) * 0.5f + 0.7f : 0.8f });
+                }
                 else if (t.type == "BuildingDestroyed")
                     foreach (var b in sim.Buildings)
                         if (!b.Dead && b.Owner == t.owner && b.Type.ToString() == t.building) list.Add(new Goal { X = b.X, Z = b.Z, R = b.Size * 0.5f + 0.7f });
@@ -391,6 +421,10 @@ namespace Lakpura.Sim
                 case ActionType.Drought: sim.Drought = a.value != 0; return;
                 case ActionType.Appetite: sim.Appetite = a.value; return;
                 case ActionType.GatherBonus: sim.GatherBonus = a.value / 100f; return;
+                case ActionType.Hurt:
+                    if (!string.IsNullOrEmpty(a.name)) { var one = sim.Get(Named[a.name]); if (one != null) one.Hp = one.MaxHp * a.value / 100f; return; }
+                    foreach (var u in sim.Units) if (!u.Dead && u.Owner == a.owner) u.Hp = Math.Min(u.Hp, u.MaxHp * a.value / 100f);
+                    return;
                 case ActionType.PlayScene: SceneId = a.text; return;
                 case ActionType.SetFlag: Flags[a.flag] = a.value; return;
                 case ActionType.AddToFlag: Flags.TryGetValue(a.flag, out flag); Flags[a.flag] = flag + a.value; return;

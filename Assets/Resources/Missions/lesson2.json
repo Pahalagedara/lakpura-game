@@ -1,0 +1,70 @@
+{
+  "id": "lesson2",
+  "title": "ls2.title", "intro": "ls2.intro", "tag": "tag.lesson", "date": "ls.length", "win": "ls2.win",
+  "seed": 12, "clear": true,
+  "allow": ["Hospital"],
+  "map": [
+    { "kind": "Dry", "x": 30, "y": 29, "count": 60 },
+    { "kind": "Clear", "shape": "Rect", "x": 17, "y": 20, "w": 38, "h": 19 },
+    { "kind": "Wood", "x": 13, "y": 28, "count": 45 },
+    { "kind": "Wood", "x": 28, "y": 43, "count": 50 },
+    { "kind": "Wood", "x": 42, "y": 43, "count": 45 },
+    { "kind": "Wood", "x": 30, "y": 15, "count": 50 },
+    { "kind": "Wood", "x": 46, "y": 15, "count": 45 }
+  ],
+  "setup": [
+    { "type": "Spawn", "building": "Hospital", "owner": 0, "x": 20, "y": 27 },
+    { "type": "Spawn", "building": "Palace", "owner": 0, "x": 20, "y": 34 },
+    { "type": "Spawn", "building": "House", "owner": 0, "x": 24, "y": 35 },
+    { "type": "Spawn", "unit": "Spearman", "count": 4, "owner": 0, "x": 28, "y": 28 }
+  ],
+  "lose": [ { "type": "NoArmy", "text": "lose.army" } ],
+  "steps": [
+    { "id": "circle", "objective": "ls2.circle", "point": ["Select"],
+      "enter": [ { "type": "MoveCamera", "x": 29, "y": 28 }, { "type": "ShowDialogue", "text": "hello" } ],
+      "when": [ { "type": "Did", "act": "SelectCircle", "x": 28, "y": 28, "r": 2.4 } ] },
+    { "id": "move", "objective": "ls2.move", "point": ["Army"],
+      "when": [ { "type": "EnterArea", "x": 34, "y": 28, "r": 2 } ] },
+    { "id": "attack", "objective": "ls2.attack", "point": ["Army", "Attack move"],
+      "enter": [
+        { "type": "Spawn", "unit": "Spearman", "count": 2, "group": "first", "owner": 1, "x": 46, "y": 28 },
+        { "type": "MoveCamera", "x": 40, "y": 28 }, { "type": "ShowDialogue", "text": "attack" } ],
+      "when": [ { "type": "Did", "act": "AttackMove" }, { "type": "GroupDefeated", "group": "first", "x": 46, "y": 28, "r": 2 } ] },
+    { "id": "spears", "objective": "ls2.spears", "point": ["Army"],
+      "enter": [
+        { "type": "Spawn", "unit": "Spearman", "count": 2, "owner": 0, "x": 32, "y": 28 },
+        { "type": "Spawn", "unit": "Horseman", "count": 2, "group": "riders", "owner": 1, "x": 52, "y": 26, "send": true, "toX": 34, "toY": 28 },
+        { "type": "MoveCamera", "x": 38, "y": 28 }, { "type": "ShowDialogue", "text": "spears" } ],
+      "when": [ { "type": "GroupDefeated", "group": "riders" } ] },
+    { "id": "archers", "objective": "ls2.archers",
+      "enter": [
+        { "type": "Spawn", "unit": "Archer", "count": 4, "owner": 0, "x": 31, "y": 31 },
+        { "type": "Spawn", "unit": "Spearman", "count": 3, "group": "spears", "owner": 1, "x": 52, "y": 30, "send": true, "toX": 32, "toY": 30 },
+        { "type": "MoveCamera", "x": 35, "y": 30 }, { "type": "ShowDialogue", "text": "archers" } ],
+      "when": [ { "type": "GroupDefeated", "group": "spears" } ] },
+    { "id": "riders", "objective": "ls2.riders",
+      "enter": [
+        { "type": "Spawn", "unit": "Horseman", "count": 3, "owner": 0, "x": 32, "y": 26 },
+        { "type": "Spawn", "unit": "Archer", "count": 3, "group": "bows", "owner": 1, "x": 48, "y": 26 },
+        { "type": "MoveCamera", "x": 38, "y": 27 }, { "type": "ShowDialogue", "text": "riders" } ],
+      "when": [ { "type": "GroupDefeated", "group": "bows", "x": 48, "y": 26, "r": 2 } ] },
+    { "id": "heal", "objective": "ls2.heal", "point": ["Army"],
+      "enter": [
+        { "type": "Hurt", "owner": 0, "value": 60 },
+        { "type": "MoveCamera", "x": 23, "y": 28 }, { "type": "ShowDialogue", "text": "heal" } ],
+      "when": [ { "type": "Whole", "x": 21.5, "y": 28.5, "r": 5 } ],
+      "done": [ { "type": "Win" } ] }
+  ],
+  "dialogues": [
+    { "id": "hello", "lines": [
+      { "speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ls2.hello1" },
+      { "speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ls2.hello2" } ] },
+    { "id": "attack", "lines": [ { "speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ls2.attack1" } ] },
+    { "id": "spears", "lines": [ { "speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ls2.spears1" } ] },
+    { "id": "archers", "lines": [ { "speaker": "name.spearman", "portrait": "Archer_Blue", "text": "ls2.archers1" } ] },
+    { "id": "riders", "lines": [ { "speaker": "name.spearman", "portrait": "Horseman_Blue", "text": "ls2.riders1" } ] },
+    { "id": "heal", "lines": [
+      { "speaker": "name.spearman", "portrait": "Hospital_Blue", "text": "ls2.heal1" },
+      { "speaker": "name.spearman", "portrait": "Monk", "text": "ls2.heal2" } ] }
+  ]
+}

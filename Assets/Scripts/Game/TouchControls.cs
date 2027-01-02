@@ -117,6 +117,7 @@ namespace Lakpura
         void Release(Vector2 pos)
         {
             if (mode == Mode.Press) root.Tap(pos);
+            else if (mode == Mode.Pan) root.Did("MoveMap");
             else if (mode == Mode.Circle)
             {
                 CircleNext = false;
@@ -134,6 +135,7 @@ namespace Lakpura
             {
                 root.Cam.MoveBy(root.Cam.GroundPoint(pinchMid) - root.Cam.GroundPoint(mid));
                 root.Cam.Zoom(pinchDist / dist);
+                root.Did("MoveMap");
             }
             mode = Mode.Pinch;
             pinchMid = mid;
@@ -155,6 +157,7 @@ namespace Lakpura
             var f = root.Cam.Camera.transform.forward;
             f.y = 0;
             root.Cam.MoveBy((root.Cam.Right * x + f.normalized * y) * (18f * dt));
+            root.Did("MoveMap");
         }
     }
 }

@@ -273,5 +273,13 @@
   { "en": "Jaya Wewa", "si": "ජය වැව", "ta": "" },
   { "en": "Tissa Wewa of the south", "si": "දකුණේ තිස්ස වැව", "ta": "" },
   { "en": "{0}: {1}", "si": "{0}: {1}", "ta": "" },
-  { "en": "s", "si": "තත්පර", "ta": "" }
+  { "en": "s", "si": "තත්පර", "ta": "" },
+  { "en": "Learn to play", "si": "සෙල්ලම් කරන්න ඉගෙන ගමු", "ta": "" },
+  { "en": "Three short lessons", "si": "කෙටි පාඩම් තුනක්", "ta": "" },
+  { "en": "Gather, hunt, build and farm", "si": "එකතු කිරීම, දඩයම, හැදීම සහ ගොවිතැන", "ta": "" },
+  { "en": "Choose, move, fight and heal", "si": "තේරීම, ගමන, සටන සහ සනීප කිරීම", "ta": "" },
+  { "en": "Soldiers, walls, gates and towers", "si": "සොල්දාදුවෝ, පවුරු, දොරටු සහ අට්ටාල", "ta": "" },
+  { "en": "Done. You can play it again", "si": "ඉවරයි. ආපහු සෙල්ලම් කරන්න පුළුවන්", "ta": "" },
+  { "en": "Well done!", "si": "හොඳයි!", "ta": "" },
+  { "en": "Next lesson", "si": "ඊළඟ පාඩම", "ta": "" }
 ] }

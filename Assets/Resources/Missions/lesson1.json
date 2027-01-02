@@ -1,0 +1,73 @@
+{
+  "id": "lesson1",
+  "title": "ls1.title", "intro": "ls1.intro", "tag": "tag.lesson", "date": "ls.length", "win": "ls1.win",
+  "seed": 11, "clear": true,
+  "food": 0, "wood": 0, "gold": 0,
+  "allow": ["House"],
+  "map": [
+    { "kind": "Food", "x": 27, "y": 26, "count": 5, "amount": 150 },
+    { "kind": "Wood", "x": 38, "y": 31, "count": 14 },
+    { "kind": "Gold", "x": 36, "y": 24, "count": 4, "amount": 400 },
+    { "kind": "Dry", "x": 32, "y": 28, "count": 30 },
+    { "kind": "Clear", "shape": "Rect", "x": 20, "y": 19, "w": 25, "h": 23 },
+    { "kind": "Wood", "x": 16, "y": 26, "count": 45 },
+    { "kind": "Wood", "x": 48, "y": 28, "count": 45 },
+    { "kind": "Wood", "x": 30, "y": 46, "count": 50 },
+    { "kind": "Wood", "x": 34, "y": 14, "count": 40 },
+    { "kind": "Water", "x": 47, "y": 45, "count": 50 }
+  ],
+  "setup": [
+    { "type": "Spawn", "building": "Palace", "owner": 0, "x": 30, "y": 30 },
+    { "type": "Spawn", "building": "Storehouse", "name": "store", "owner": 0, "x": 35, "y": 36 },
+    { "type": "Spawn", "building": "Reservoir", "owner": 0, "x": 23, "y": 33 },
+    { "type": "Spawn", "unit": "Villager", "count": 4, "owner": 0, "x": 32, "y": 27.5 }
+  ],
+  "steps": [
+    { "id": "look", "objective": "ls1.look",
+      "enter": [ { "type": "MoveCamera", "x": 32, "y": 28 }, { "type": "ShowDialogue", "text": "hello" } ],
+      "when": [ { "type": "Did", "act": "MoveMap" } ] },
+    { "id": "select", "objective": "ls1.select",
+      "enter": [ { "type": "MoveCamera", "x": 32, "y": 28 } ],
+      "when": [ { "type": "Did", "act": "SelectVillager", "x": 32, "y": 27.5, "r": 2.2 } ] },
+    { "id": "food", "objective": "ls1.food",
+      "enter": [ { "type": "ShowDialogue", "text": "food" } ],
+      "when": [ { "type": "HaveResources", "gathered": true, "food": 10, "x": 27.5, "y": 26.5, "r": 2.2 } ] },
+    { "id": "wood", "objective": "ls1.wood", "point": ["Idle"],
+      "enter": [ { "type": "ShowDialogue", "text": "idle" } ],
+      "when": [ { "type": "HaveResources", "gathered": true, "wood": 10, "x": 38.5, "y": 31.5, "r": 3 } ] },
+    { "id": "gold", "objective": "ls1.gold", "point": ["Idle"],
+      "when": [ { "type": "HaveResources", "gathered": true, "gold": 10, "x": 36.5, "y": 24.5, "r": 2 } ] },
+    { "id": "hunt", "objective": "ls1.hunt", "point": ["Idle"],
+      "enter": [
+        { "type": "Spawn", "unit": "Deer", "name": "deer", "owner": 3, "x": 30, "y": 22 },
+        { "type": "ShowDialogue", "text": "hunt" } ],
+      "when": [ { "type": "UnitDefeated", "unit": "deer" } ] },
+    { "id": "house", "objective": "ls1.house", "point": ["Idle", "House", "Build"],
+      "enter": [ { "type": "GiveResources", "wood": 40 }, { "type": "MoveCamera", "x": 32, "y": 28 }, { "type": "ShowDialogue", "text": "house" } ],
+      "when": [ { "type": "BuildingFinished", "building": "House", "count": 1 } ] },
+    { "id": "repair", "objective": "ls1.repair", "point": ["Idle"],
+      "enter": [ { "type": "Hurt", "name": "store", "value": 40 }, { "type": "MoveCamera", "x": 35, "y": 34 }, { "type": "ShowDialogue", "text": "repair" } ],
+      "when": [ { "type": "Whole", "unit": "store" } ] },
+    { "id": "farm", "objective": "ls1.farm", "point": ["Idle", "Paddy Field", "Build"],
+      "enter": [
+        { "type": "Allow", "list": ["Farm"] }, { "type": "GiveResources", "wood": 100 },
+        { "type": "MoveCamera", "x": 26, "y": 32 }, { "type": "ShowDialogue", "text": "farm" } ],
+      "when": [ { "type": "Watered", "count": 1, "x": 24.5, "y": 34.5, "r": 5 } ] },
+    { "id": "train", "objective": "ls1.train", "point": ["Villager"],
+      "enter": [ { "type": "GiveResources", "food": 50 }, { "type": "MoveCamera", "x": 32, "y": 29 }, { "type": "ShowDialogue", "text": "train" } ],
+      "when": [ { "type": "HaveUnits", "unit": "Villager", "count": 5, "x": 31.5, "y": 31.5, "r": 2.4 } ],
+      "done": [ { "type": "Win" } ] }
+  ],
+  "dialogues": [
+    { "id": "hello", "lines": [
+      { "speaker": "name.villager", "portrait": "Villager_Blue", "text": "ls1.hello1" },
+      { "speaker": "name.villager", "portrait": "Villager_Blue", "text": "ls1.hello2" } ] },
+    { "id": "food", "lines": [ { "speaker": "name.villager", "portrait": "BerryBush", "text": "ls1.food1" } ] },
+    { "id": "idle", "lines": [ { "speaker": "name.villager", "portrait": "Villager_Blue", "text": "ls1.idle1" } ] },
+    { "id": "hunt", "lines": [ { "speaker": "name.villager", "portrait": "Villager_Blue", "text": "ls1.hunt1" } ] },
+    { "id": "house", "lines": [ { "speaker": "name.villager", "portrait": "House_Blue", "text": "ls1.house1" } ] },
+    { "id": "repair", "lines": [ { "speaker": "name.villager", "portrait": "Storehouse_Blue", "text": "ls1.repair1" } ] },
+    { "id": "farm", "lines": [ { "speaker": "name.villager", "portrait": "Wewa_Blue", "text": "ls1.farm1" } ] },
+    { "id": "train", "lines": [ { "speaker": "name.villager", "portrait": "Palace_Blue", "text": "ls1.train1" } ] }
+  ]
+}

@@ -18,6 +18,8 @@ namespace Lakpura.Sim
         public StepDef[] steps = new StepDef[0];
         public LoseDef[] lose = new LoseDef[0];
         public bool night;
+        /// <summary>No clouds over the map, for the lessons.</summary>
+        public bool clear;
         /// <summary>The chapter this belongs to, if it's one of its sides.</summary>
         public string chapter;
         /// <summary>A chapter that can be played from more than one side has these, and nothing else to play.</summary>
@@ -76,6 +78,8 @@ namespace Lakpura.Sim
         public ChoiceDef[] choices = new ChoiceDef[0];
         /// <summary>Someone who leads the way during this step.</summary>
         public GuideDef guide = new GuideDef();
+        /// <summary>English names of buttons to point at, in the order they are pressed. The last one on screen that can be used gets the arrow.</summary>
+        public string[] point = new string[0];
     }
 
     /// <summary>The unit walks to a place by itself and waits for the follower. Both are names given by Spawn.</summary>
@@ -95,13 +99,16 @@ namespace Lakpura.Sim
         public ActionDef[] done = new ActionDef[0];
     }
 
-    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone, People, Age, DuelOver }
+    public enum TriggerType { EnterArea, HaveResources, BuildingFinished, UnitDefeated, BuildingDestroyed, HoldTime, DialogueEnded, Choice, GroupDefeated, TasksDone, People, Age, DuelOver, Did, HaveUnits, OnTower, Watered, Whole }
 
     [Serializable]
     public class TriggerDef
     {
         public string type;
-        public string unit;      // name given by Spawn
+        public string unit;      // name given by Spawn. HaveUnits: the type, such as Archer
+        public string act;       // Did: what the player has to do on the screen, one of MissionRunner.Acts
+        // OnTower: count archers on top of towers. Watered: count paddy fields beside a wewa.
+        // Whole: the building called 'unit' has full health or, without a name, all of the owner's people have.
         public string building;
         public string group;     // name given by Spawn to several units
         public int owner, count = 1;
@@ -114,7 +121,7 @@ namespace Lakpura.Sim
         public bool gathered;
     }
 
-    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown, PlayScene, Drought, Appetite, GatherBonus, AddToFlag, Duel }
+    public enum ActionType { Spawn, Remove, ChangeOwner, ShowDialogue, SetFlag, GiveResources, MoveCamera, SetObjective, Allow, Win, Lose, AllowUnits, StandDown, PlayScene, Drought, Appetite, GatherBonus, AddToFlag, Duel, Hurt }
 
     [Serializable]
     public class ActionDef
@@ -149,13 +156,14 @@ namespace Lakpura.Sim
         public float toX, toY;
         public float x, y, r;
         public int food, wood, gold;
+        // Hurt: whoever is called 'name' or, without a name, all of the owner's people are left with value percent of their health.
         // Duel: list holds the player's unit type and the other king's, x, y and r the place, and hp the health at which the other king gives up.
         public string[] list = new string[0];
     }
 
     [Serializable] public class ChoiceDef { public string text, flag, next; public int value = 1; }
 
-    /// <summary>Type: UnitDefeated (with unit), NoVillagers, NoPalace, DuelLost, NoHome (no villagers, and no palace to train more) or FewPeople (fewer than count during a drought).</summary>
+    /// <summary>Type: UnitDefeated (with unit), NoVillagers, NoPalace, NoArmy, DuelLost, NoHome (no villagers, and no palace to train more) or FewPeople (fewer than count during a drought).</summary>
     [Serializable] public class LoseDef { public string type, unit, text; public int count; }
 
     [Serializable] public class DialogueDef { public string id; public LineDef[] lines = new LineDef[0]; }

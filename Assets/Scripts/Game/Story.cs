@@ -102,6 +102,13 @@ namespace Lakpura
         /// <summary>In playing order. Add a chapter here once its file exists.</summary>
         public static readonly string[] Chapters = { "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6" };
 
+        /// <summary>The tutorial. Lessons are never saved halfway, so they leave a saved chapter alone.</summary>
+        public static readonly string[] Lessons = { "lesson1", "lesson2", "lesson3" };
+        public static bool IsLesson(MissionDef m) { return m != null && Array.IndexOf(Lessons, m.id) >= 0; }
+
+        /// <summary>Nothing has been played yet.</summary>
+        public static bool NewPlayer { get { return !HasSave && LoadCampaign().finished.Count == 0; } }
+
         [Serializable] class Campaign { public List<string> finished = new List<string>(); public SaveData.Pair[] flags = new SaveData.Pair[0]; }
 
         static string SavePath { get { return Path.Combine(Application.persistentDataPath, "mission.json"); } }
@@ -114,11 +121,12 @@ namespace Lakpura
             return JsonUtility.FromJson<MissionDef>(file.text);
         }
 
-        /// <summary>The chapter that follows, or null after the last one.</summary>
+        /// <summary>The chapter or lesson that follows, or null after the last one.</summary>
         public static string After(string id)
         {
-            int i = Array.IndexOf(Chapters, id);
-            return i >= 0 && i + 1 < Chapters.Length ? Chapters[i + 1] : null;
+            var list = Array.IndexOf(Lessons, id) >= 0 ? Lessons : Chapters;
+            int i = Array.IndexOf(list, id);
+            return i >= 0 && i + 1 < list.Length ? list[i + 1] : null;
         }
 
         /// <summary>The chapter a mission belongs to: itself, unless it's one side of a chapter.</summary>
@@ -156,12 +164,13 @@ namespace Lakpura
         {
             var c = LoadCampaign();
             foreach (string id in new[] { run.Def.id, ChapterOf(run.Def) }) if (!c.finished.Contains(id)) c.finished.Add(id);
-            c.flags = SaveData.Pack(run.Flags);
+            bool lesson = IsLesson(run.Def);
+            if (!lesson) c.flags = SaveData.Pack(run.Flags);
             Write(CampaignPath, JsonUtility.ToJson(c));
-            DeleteSave();
+            if (!lesson) DeleteSave();
         }
 
-        public static void Save(Simulation sim) { Write(SavePath, JsonUtility.ToJson(sim.Save())); }
+        public static void Save(Simulation sim) { if (!IsLesson(sim.Mission.Def)) Write(SavePath, JsonUtility.ToJson(sim.Save())); }
         public static bool HasSave { get { return File.Exists(SavePath); } }
         /// <summary>Number of the saved chapter, counted from 0. -1: none.</summary>
         public static int SavedChapter
