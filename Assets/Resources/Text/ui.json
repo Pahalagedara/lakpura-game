@@ -336,7 +336,7 @@
   { "en": "Mathota", "si": "මාතොට", "ta": "" },
   { "en": "{0} (Pihiti)", "si": "{0} (පිහිටි)", "ta": "" },
   { "en": "{0} (Mathota)", "si": "{0} (මාතොට)", "ta": "" },
-  { "en": "Difficulty", "si": "අමාරුකම", "ta": "" },
+  { "en": "Replaces your saved game. Difficulty: {0}", "si": "සුරැකි ක්‍රීඩාව මැකෙනවා. අමාරුකම: {0}", "ta": "" },
   { "en": "Difficulty of battles and Four Kingdoms", "si": "සටන්වල සහ සිව් රාජධානිවල අමාරුකම", "ta": "" },
-  { "en": "Three kings are against you", "si": "රජවරු තුන් දෙනෙක් ඔබට විරුද්ධයි", "ta": "" }
+  { "en": "Three kings are against you. Difficulty: {0}", "si": "රජවරු තුන් දෙනෙක් ඔබට විරුද්ධයි. අමාරුකම: {0}", "ta": "" }
 ] }

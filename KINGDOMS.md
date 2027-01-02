@@ -13,7 +13,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do.
 | Maya | East (right) | Hills. Up to 5 towers with archers on them, attacks last |
 | Mathota, the port kingdom | West (left) | Rich: more villagers on gold, which pays for elephants. Trade comes in step 3 |
 
-The player picks one and a difficulty, and the other three always have computer kings. The player is always blue; the kings are red, green and yellow.
+The player picks one (the difficulty comes from the settings), and the other three always have computer kings. The player is always blue; the kings are red, green and yellow.
 Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (Mahatittha) was the great old port near Mannar, but it was never a kingdom: that is our idea, and so are the places on the map.
 
 ## Build order

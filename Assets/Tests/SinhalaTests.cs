@@ -73,6 +73,8 @@ public class SinhalaTests
     [TestCase("3 spearmen, 1 war elephant")]
     [TestCase("12 units")]
     [TestCase("Destroy the enemy palace to win. Difficulty: Hard")]
+    [TestCase("Three kings are against you. Difficulty: Hard")]
+    [TestCase("Replaces your saved game. Difficulty: Hard")]
     [TestCase("70 s")]
     [TestCase("Enemy Palace")]
     [TestCase("Health 120/260   Attack 14\nLion's Call: Nearby soldiers hit 25% harder for 10 seconds")]

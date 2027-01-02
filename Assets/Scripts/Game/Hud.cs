@@ -244,16 +244,14 @@ namespace Lakpura
                 UiKit.Place(lessons[i], 0.5f, 1, 0, -100 - i * 104, 500, 92);
             }
 
-            realmPage = SubPage(back.transform, "Four Kingdoms", 606);
+            realmPage = SubPage(back.transform, "Four Kingdoms", 484);
             int mine = root.Kingdom;
             Action<int> markMine = null;
             markMine = Setting(realmPage.transform, "Which kingdom do you rule?", -100, Defs.Kingdoms.ConvertAll(k => k.Name).ToArray(), i => { mine = i; markMine(i); });
             markMine(mine);
-            Action<int> level = null; // the same difficulty as in the settings
-            var markLevel = Setting(realmPage.transform, "Difficulty", -222, LevelNames, i => level(i));
-            UiKit.Place(UiKit.Label(realmPage.transform, "Defeat all the other kings to win. You are always blue", 18, TextAnchor.MiddleCenter, UiKit.Muted), 0.5f, 1, 0, -348, MenuWidth - 32, 32);
+            UiKit.Place(UiKit.Label(realmPage.transform, "Defeat all the other kings to win. You are always blue", 18, TextAnchor.MiddleCenter, UiKit.Muted), 0.5f, 1, 0, -226, MenuWidth - 32, 32);
             realmGo = Choice(realmPage.transform, "Continue", "From where you stopped", UiKit.Good, root.ContinueRealm);
-            UiKit.Place(realmGo, 0.5f, 1, 0, -392, 500, 92);
+            UiKit.Place(realmGo, 0.5f, 1, 0, -270, 500, 92);
             realmNew = Choice(realmPage.transform, "New game", "", UiKit.Button, () => root.StartRealm(mine));
 
             settingsPage = SubPage(back.transform, "Settings", 410);
@@ -264,9 +262,8 @@ namespace Lakpura
             string[] about = { "A slow enemy. Best for your first battle", "A stronger enemy and wild elephants", "A fast enemy, big attacks, more wild animals" };
             Text note = null;
             Action<int> mark = null;
-            Action<int> choose = i => { mark(i); markLevel(i); note.text = Texts.Ui(about[i]); };
-            mark = Setting(settingsPage.transform, "Difficulty of battles and Four Kingdoms", -240, LevelNames, i => level(i));
-            level = i => { root.SetDifficulty((Difficulty)i); choose(i); ShowBattleLevel(); };
+            Action<int> choose = i => { mark(i); note.text = Texts.Ui(about[i]); };
+            mark = Setting(settingsPage.transform, "Difficulty of battles and Four Kingdoms", -240, LevelNames, i => { root.SetDifficulty((Difficulty)i); choose(i); ShowLevel(); });
             note = UiKit.Label(settingsPage.transform, "", 18, TextAnchor.MiddleCenter, UiKit.Muted);
             UiKit.Place(note, 0.5f, 1, 0, -362, MenuWidth - 32, 32);
             choose((int)root.Difficulty);
@@ -275,7 +272,13 @@ namespace Lakpura
 
         static readonly string[] LevelNames = { "Easy", "Normal", "Hard" };
 
-        void ShowBattleLevel() { About(battleButton, "Destroy the enemy palace to win. Difficulty: " + LevelNames[(int)root.Difficulty]); }
+        /// <summary>The difficulty is chosen in the settings only. The buttons that start a game with it say which it is.</summary>
+        void ShowLevel()
+        {
+            string level = LevelNames[(int)root.Difficulty];
+            About(battleButton, "Destroy the enemy palace to win. Difficulty: " + level);
+            About(realmNew, (Lakpura.Story.HasRealm ? "Replaces your saved game. Difficulty: " : "Three kings are against you. Difficulty: ") + level);
+        }
 
         /// <summary>A heading with buttons side by side, of which one is chosen. Returns what marks the chosen one.</summary>
         static Action<int> Setting(Transform page, string heading, float y, string[] names, Action<int> choose)
@@ -381,9 +384,8 @@ namespace Lakpura
                 if (b != continueButton || any) UiKit.Place(b, 0.5f, 1, 0, -100 - row++ * step, 500, step - 10);
             bool realm = Lakpura.Story.HasRealm;
             realmGo.gameObject.SetActive(realm);
-            UiKit.Place(realmPage, 0.5f, 0.5f, 0, 0, MenuWidth, realm ? 606 : 502);
-            UiKit.Place(realmNew, 0.5f, 1, 0, realm ? -496 : -392, 500, 92);
-            About(realmNew, realm ? "This starts from the beginning and replaces your saved game" : "Three kings are against you");
+            UiKit.Place(realmPage, 0.5f, 0.5f, 0, 0, MenuWidth, realm ? 484 : 380);
+            UiKit.Place(realmNew, 0.5f, 1, 0, realm ? -374 : -270, 500, 92);
             UiKit.Place(settingsButton, 0.5f, 1, exitButton != null ? -128 : 0, -112 - row * step, 244, 68);
             if (exitButton != null) UiKit.Place(exitButton, 0.5f, 1, 128, -112 - row * step, 244, 68);
             UiKit.Place(mainPage, 0.5f, 0.5f, 0, 0, MenuWidth, 200 + row * step);
@@ -395,7 +397,7 @@ namespace Lakpura
                 lessons[i].targetGraphic.color = done ? UiKit.Good : UiKit.Button;
                 About(lessons[i], done ? "Done. You can play it again" : about[i]);
             }
-            ShowBattleLevel();
+            ShowLevel();
             storyMap.Refresh(saved);
             ShowPage(mainPage);
             Show(menu);
