@@ -465,7 +465,7 @@ namespace Lakpura
             if (u.Def.Hero && !selected) floor.Ring(new Vector3(v.Pos.x, 0.032f, v.Pos.z), r * 1.25f, 0.05f, new Color32(255, 205, 70, 200), 14);
             if (u.BoostTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(255, 190, 60, 220), 14);
             if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);
-            var head = v.Pos + Vector3.up * (u.Type >= UnitType.DutugemunuMounted ? 2.6f : big ? 2.2f : 1.2f);
+            var head = v.Pos + Vector3.up * u.Def.Tall;
             if (u.VeilTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(120, 235, 140, 220), 14);
             if (u.Warning > 0)
             {

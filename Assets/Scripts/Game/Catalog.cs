@@ -84,6 +84,18 @@ namespace Lakpura
                 case UnitType.Elara:
                 case UnitType.Kandula:
                 case UnitType.DutugemunuMounted:
+                case UnitType.Kavantissa:
+                case UnitType.Gemunu:
+                case UnitType.Nandhimitta:
+                case UnitType.Suranimila:
+                case UnitType.Mahasona:
+                case UnitType.Gothaimbara:
+                case UnitType.Theraputtabhaya:
+                case UnitType.Bharana:
+                case UnitType.Velusumana:
+                case UnitType.Khanjadeva:
+                case UnitType.Phussadeva:
+                case UnitType.Labhiyavasabha:
                 case UnitType.ElaraMounted: return "Hero_" + t;
                 case UnitType.Monk:
                 case UnitType.SaplingBearers:

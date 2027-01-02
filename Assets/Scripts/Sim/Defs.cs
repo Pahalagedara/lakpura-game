@@ -2,7 +2,8 @@ namespace Lakpura.Sim
 {
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
-    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers, Dutugemunu, Elara, Kandula, DutugemunuMounted, ElaraMounted }
+    public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers, Dutugemunu, Elara, Kandula, DutugemunuMounted, ElaraMounted,
+        Kavantissa, Gemunu, Nandhimitta, Suranimila, Mahasona, Gothaimbara, Theraputtabhaya, Bharana, Velusumana, Khanjadeva, Phussadeva, Labhiyavasabha } // saved, so only ever add to the end
     public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate, Bell } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
@@ -40,6 +41,8 @@ namespace Lakpura.Sim
         public bool Hero;
         public bool Big;      // an elephant
         public bool Peaceful; // fights nobody, and nobody harms them
+        public float Height;  // where the health bar goes. 0: the usual for its kind
+        public float Tall { get { return Height > 0 ? Height : Big ? 2.2f : 1.2f; } }
         public int Limit;     // how many an owner can have. 0: no limit
         public string Hint; // one line for the selection panel
         public string Ability, AbilityHelp;
@@ -201,11 +204,40 @@ namespace Lakpura.Sim
                 Ability = "Gate Breaker", AbilityHelp = "Hits gates and buildings twice as hard for 10 seconds", AbilityCooldown = 50 },
             new UnitDef { Name = "Dutugemunu", Plural = "Dutugemunu", Hp = 700, Speed = 2.4f, Hero = true, Big = true,
                 Damage = 16, Range = 1.5f, Cooldown = 1.6f, Radius = 0.6f, TrainedAt = BuildingType.Palace, Hint = "Hero",
-                Ability = "Charge", AbilityHelp = "Runs at the other king. Best when he is dizzy", AbilityCooldown = 12 },
+                Height = 2.6f, Ability = "Charge", AbilityHelp = "Runs at the other king. Best when he is dizzy", AbilityCooldown = 12 },
             new UnitDef { Name = "King Elara", Plural = "King Elara", Hp = 700, Speed = 2.4f, Hero = true, Big = true,
                 Damage = 16, Range = 1.5f, Cooldown = 1.6f, Radius = 0.6f, TrainedAt = BuildingType.Palace, Hint = "Hero",
-                Ability = "Charge", AbilityHelp = "Runs at the other king. Best when he is dizzy", AbilityCooldown = 12 },
+                Height = 2.6f, Ability = "Charge", AbilityHelp = "Runs at the other king. Best when he is dizzy", AbilityCooldown = 12 },
+            new UnitDef { Name = "King Kavantissa", Plural = "King Kavantissa", Hp = 240, Speed = 2.1f, Hero = true,
+                Damage = 11, Range = 1.0f, Cooldown = 1.3f, Radius = 0.33f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "King's Care", AbilityHelp = "Heals nearby allies by 30%", AbilityCooldown = 70 },
+            new UnitDef { Name = "Prince Gemunu", Plural = "Prince Gemunu", Hp = 230, Speed = 2.7f, Hero = true,
+                Damage = 12, Range = 1.2f, Cooldown = 1.2f, Radius = 0.28f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Call of Ruhuna", AbilityHelp = "Nearby soldiers hit 25% harder for 10 seconds", AbilityCooldown = 60 },
+            new UnitDef { Name = "Nandhimitta", Plural = "Nandhimitta", Hp = 200, Speed = 2.2f, Hero = true,
+                Damage = 15, Range = 1.1f, Cooldown = 1.5f, Radius = 0.38f, TrainedAt = BuildingType.Palace, Hint = "Strong as an ox. Breaks gates and buildings" },
+            new UnitDef { Name = "Suranimila", Plural = "Suranimila", Hp = 130, Speed = 3.4f, Hero = true,
+                Damage = 10, Range = 1.0f, Cooldown = 1.1f, Radius = 0.28f, Height = 1.35f, TrainedAt = BuildingType.Palace, Hint = "Runs all day. Strong against spearmen" },
+            new UnitDef { Name = "Mahasona", Plural = "Mahasona", Hp = 220, Speed = 2.1f, Hero = true,
+                Damage = 18, Range = 1.3f, Cooldown = 1.8f, Radius = 0.4f, Height = 1.75f, TrainedAt = BuildingType.Palace, Hint = "The tallest of the ten. He fights with a palm tree" },
+            new UnitDef { Name = "Gothaimbara", Plural = "Gothaimbara", Hp = 170, Speed = 2.0f, Hero = true,
+                Damage = 13, Range = 1.0f, Cooldown = 1.2f, Radius = 0.33f, Height = 1.0f, TrainedAt = BuildingType.Palace, Hint = "Small, but he cuts down big trees. Strong against spearmen" },
+            new UnitDef { Name = "Theraputtabhaya", Plural = "Theraputtabhaya", Hp = 180, Speed = 2.3f, Hero = true,
+                Damage = 17, Range = 1.2f, Cooldown = 1.7f, Radius = 0.34f, Height = 1.5f, TrainedAt = BuildingType.Palace, Hint = "His club breaks gates and buildings" },
+            new UnitDef { Name = "Bharana", Plural = "Bharana", Hp = 130, Speed = 3.3f, Hero = true,
+                Damage = 11, Range = 1.2f, Cooldown = 1.2f, Radius = 0.28f, Height = 1.45f, TrainedAt = BuildingType.Palace, Hint = "Faster than a deer. Strong against horsemen and elephants" },
+            new UnitDef { Name = "Velusumana", Plural = "Velusumana", Hp = 160, Speed = 3.9f, Hero = true,
+                Damage = 12, Range = 1.3f, Cooldown = 1.3f, Radius = 0.42f, Height = 1.65f, TrainedAt = BuildingType.Palace, Hint = "The best rider in Ruhuna. Strong against archers" },
+            new UnitDef { Name = "Khanjadeva", Plural = "Khanjadeva", Hp = 190, Speed = 1.8f, Hero = true,
+                Damage = 16, Range = 1.1f, Cooldown = 1.5f, Radius = 0.35f, TrainedAt = BuildingType.Palace, Hint = "He limps, but his arms are mighty. Strong against horsemen and elephants" },
+            new UnitDef { Name = "Phussadeva", Plural = "Phussadeva", Hp = 110, Speed = 2.4f, Hero = true,
+                Damage = 11, Range = 7.0f, Cooldown = 1.5f, Radius = 0.26f, TrainedAt = BuildingType.Palace, Hint = "He can hit what he only hears. Shoots very far" },
+            new UnitDef { Name = "Labhiyavasabha", Plural = "Labhiyavasabha", Hp = 180, Speed = 2.5f, Hero = true,
+                Damage = 13, Range = 1.1f, Cooldown = 1.2f, Radius = 0.31f, Height = 1.35f, TrainedAt = BuildingType.Palace, Hint = "Builder of a wewa. Strong against spearmen" },
         };
+
+        /// <summary>The ten warriors of King Kavantissa.</summary>
+        public static bool Warrior(UnitType t) { return t >= UnitType.Nandhimitta && t <= UnitType.Labhiyavasabha; }
 
         // Indexed by BuildingType.
         public static readonly BuildingDef[] Buildings =
@@ -256,10 +288,28 @@ namespace Lakpura.Sim
         /// <summary>Heroes on elephants, and Kandula, count as war elephants.</summary>
         static UnitType Kind(UnitType t) { return t == UnitType.Kandula || t == UnitType.DutugemunuMounted || t == UnitType.ElaraMounted ? UnitType.Elephant : t; }
 
+        /// <summary>Whose way of fighting a hero shares.</summary>
+        static UnitType Style(UnitType t)
+        {
+            switch (t)
+            {
+                case UnitType.Nandhimitta:
+                case UnitType.Theraputtabhaya: return UnitType.Elephant;
+                case UnitType.Bharana:
+                case UnitType.Khanjadeva: return UnitType.Spearman;
+                case UnitType.Phussadeva: return UnitType.Archer;
+                case UnitType.Velusumana: return UnitType.Horseman;
+                case UnitType.Suranimila:
+                case UnitType.Gothaimbara:
+                case UnitType.Labhiyavasabha: return UnitType.Swordsman;
+                default: return Kind(t);
+            }
+        }
+
         /// <summary>Counters: spearman beats horseman and elephant, both of those beat archer, archer and swordsman beat spearman.</summary>
         public static float Multiplier(UnitType attacker, Entity target)
         {
-            attacker = Kind(attacker);
+            attacker = Style(attacker);
             if (target is Building)
             {
                 if (((Building)target).Type == BuildingType.Gate) return attacker == UnitType.Elephant ? 3.5f : attacker == UnitType.Archer ? 0.1f : 0.5f;

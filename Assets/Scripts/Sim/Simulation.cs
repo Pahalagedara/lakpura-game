@@ -488,7 +488,7 @@ namespace Lakpura.Sim
                 hero.VeilTime = Defs.VeilTime;
                 for (int i = 0; i < near.Count && i < Defs.VeilUnits; i++) near[i].VeilTime = Defs.VeilTime;
             }
-            else if (hero.Type == UnitType.Pandukabhaya)
+            else if (hero.Type == UnitType.Pandukabhaya || hero.Type == UnitType.Kavantissa)
             {
                 foreach (var u in Units)
                     if (!u.Dead && u.Owner == owner && Dist(u, hero) <= Defs.CommonCauseRange) u.Hp = Math.Min(u.MaxHp, u.Hp + u.MaxHp * Defs.CommonCauseHeal);

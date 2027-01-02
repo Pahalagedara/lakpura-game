@@ -59,12 +59,13 @@ namespace Lakpura
     /// Which piece of a model hangs on which joint, and how each kind moves. Pieces are numbered from the lowest up,
     /// then from x = -1 to 1 in the model file, then from back to front.
     /// </summary>
-    public static class Rigs
+    public static partial class Rigs
     {
         public const float Blow = 0.60f;
 
         public static Rig Of(string model)
         {
+            if (ChampionFrames.All.ContainsKey(model)) return Warrior(model);
             switch (model.Replace("_Blue", "").Replace("_Red", ""))
             {
                 case "Villager": return Villager();
@@ -423,9 +424,9 @@ namespace Lakpura
 
         // ---------------------------------------------------------------- Riders
 
-        static Rig Horseman()
+        static Rig Horseman(int pieces = 21)
         {
-            var r = Legs(new Rig(21), 0.13f, 0.47f, -0.34f, 0.32f, new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 })
+            var r = Legs(new Rig(pieces), 0.13f, 0.47f, -0.34f, 0.32f, new[] { 0 }, new[] { 1 }, new[] { 2 }, new[] { 3 })
                 .Add(Body, None, 0, 0.47f, 0, 5, 8).Add(Head, Body, 0, 0.80f, 0.38f, 9, 12, 13, 16, 17).Add(Tail, Body, 0, 0.76f, -0.44f, 4)
                 .Add(Rider, Body, 0, 0.90f, 0, 6, 7, 10, 14).Add(RiderHead, Rider, 0, 1.23f, 0, 19, 20)
                 .Add(ArmTool, Rider, -0.20f, 1.19f, 0, 15).Add(Tool, ArmTool, -0.27f, 1.03f, 0.16f, 11, 18);
