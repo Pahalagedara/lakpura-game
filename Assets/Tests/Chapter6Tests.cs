@@ -67,6 +67,7 @@ public class Chapter6Tests
             if (idle.Count < 20 && !army.Exists(u => Simulation.Dist(u.X, u.Z, 34, 34) < 9)) return; // all together
             var gate = sim.Buildings.Find(b => !b.Dead && b.Owner == 1 && b.Type == BuildingType.Gate && !b.Turned);
             var palace = sim.Buildings.Find(b => !b.Dead && b.Owner == 1 && b.Type == BuildingType.Palace);
+            if (palace == null) return; // just taken; the next step starts in a moment
             if (kandula != null && kandula.Working) sim.CmdAbility(0, kandula);
             if (king != null && king.Working) sim.CmdAbility(0, king);
             var beasts = idle.FindAll(u => u.Def.Big);
@@ -138,6 +139,22 @@ public class Chapter6Tests
         Assert.AreEqual(2, sim.Mission.Flags["ch6_side"]);
         Assert.AreEqual(fair ? 3 : 0, sim.Mission.Flags["ch6_fair"]);
         Assert.Greater(sim.Time, 300, log);
+    }
+
+    [Test]
+    public void TakingTheCityTooEarlyDoesNotStopTheStory()
+    {
+        var sim = MissionRunner.Start(Story.Mission("chapter6_dutugemunu"), null);
+        sim.Buildings.Find(b => b.Owner == 1 && b.Type == BuildingType.Palace).Dead = true;
+        sim.Units.FindAll(u => u.Owner == 1).ForEach(u => u.Dead = true);
+        for (int i = 0; i < 20 * 90 && sim.Mission.Current.id != "city"; i++)
+        {
+            Talk(sim);
+            var king = sim.Mission.Find("dutugemunu");
+            if (sim.Mission.Current.id == "walls" && king.Order == Order.Idle) sim.CmdMove(0, One(king), 25, 24.5f, false);
+            sim.Step(); sim.Events.Clear();
+        }
+        Assert.AreEqual("city", sim.Mission.Current.id);
     }
 
     [Test]

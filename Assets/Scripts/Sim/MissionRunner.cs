@@ -277,7 +277,9 @@ namespace Lakpura.Sim
                     return true;
                 case TriggerType.BuildingFinished: return Count(t.building, t.owner, true, t) >= t.count;
                 case TriggerType.UnitDefeated: return Defeated(t.unit);
-                case TriggerType.BuildingDestroyed: return standing - Count(t.building, t.owner, false) >= t.count;
+                case TriggerType.BuildingDestroyed: // or all gone already, before this step began
+                    int left = Count(t.building, t.owner, false);
+                    return left == 0 || standing - left >= t.count;
                 case TriggerType.HoldTime:
                     if (t.r <= 0 || Inside(t)) held += dt;
                     return held >= t.seconds;

@@ -31,7 +31,17 @@
  "arena": {"x": 47, "y": 47, "r": 6.5},
  "respawn": [
   "dutugemunu",
-  "kandula"
+  "kandula",
+  "nandhimitta",
+  "mahasona",
+  "theraputtabhaya",
+  "khanjadeva",
+  "gothaimbara",
+  "labhiyavasabha",
+  "suranimila",
+  "bharana",
+  "phussadeva",
+  "velusumana"
  ],
  "lose": [
   {"type": "DuelLost", "text": "ch6.d_lost"},
@@ -163,23 +173,34 @@
   {"type": "Spawn", "building": "Gate", "owner": 1, "x": 28, "y": 33, "turned": true},
   {"type": "Spawn", "unit": "Dutugemunu", "count": 1, "owner": 0, "x": 16.5, "y": 17.5, "name": "dutugemunu"},
   {"type": "Spawn", "unit": "Kandula", "count": 1, "owner": 0, "x": 20.5, "y": 18.5, "name": "kandula"},
-  {"type": "Spawn", "unit": "Spearman", "count": 8, "owner": 0, "x": 14.5, "y": 19.8},
-  {"type": "Spawn", "unit": "Archer", "count": 6, "owner": 0, "x": 14.5, "y": 21.8},
+  {"type": "Spawn", "unit": "Theraputtabhaya", "count": 1, "owner": 0, "x": 12.9, "y": 19.7, "name": "theraputtabhaya"},
+  {"type": "Spawn", "unit": "Mahasona", "count": 1, "owner": 0, "x": 13.9, "y": 19.7, "name": "mahasona"},
+  {"type": "Spawn", "unit": "Nandhimitta", "count": 1, "owner": 0, "x": 14.9, "y": 19.7, "name": "nandhimitta"},
+  {"type": "Spawn", "unit": "Khanjadeva", "count": 1, "owner": 0, "x": 15.9, "y": 19.7, "name": "khanjadeva"},
+  {"type": "Spawn", "unit": "Gothaimbara", "count": 1, "owner": 0, "x": 16.9, "y": 19.7, "name": "gothaimbara"},
+  {"type": "Spawn", "unit": "Labhiyavasabha", "count": 1, "owner": 0, "x": 12.9, "y": 20.8, "name": "labhiyavasabha"},
+  {"type": "Spawn", "unit": "Suranimila", "count": 1, "owner": 0, "x": 13.9, "y": 20.8, "name": "suranimila"},
+  {"type": "Spawn", "unit": "Bharana", "count": 1, "owner": 0, "x": 14.9, "y": 20.8, "name": "bharana"},
+  {"type": "Spawn", "unit": "Phussadeva", "count": 1, "owner": 0, "x": 15.9, "y": 20.8, "name": "phussadeva"},
+  {"type": "Spawn", "unit": "Velusumana", "count": 1, "owner": 0, "x": 16.9, "y": 20.8, "name": "velusumana"},
+  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 0, "x": 14.5, "y": 22.1},
   {"type": "Spawn", "unit": "Villager", "count": 8, "owner": 0, "x": 14.5, "y": 16.6},
-  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 15.5, "y": 36.6, "group": "fort_a"},
-  {"type": "Spawn", "unit": "Swordsman", "count": 2, "owner": 1, "x": 15.5, "y": 39.5, "group": "fort_a2"},
+  {"type": "Spawn", "unit": "Spearman", "count": 10, "owner": 1, "x": 15.5, "y": 36.6, "group": "fort_a"},
+  {"type": "Spawn", "unit": "Swordsman", "count": 6, "owner": 1, "x": 15.5, "y": 39.5, "group": "fort_a2"},
   {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 15, "y": 39.7, "tower": "fort_a_tower"},
-  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 37.5, "y": 16.5, "group": "fort_b"},
-  {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 1, "x": 37.5, "y": 12.5, "group": "fort_b2"},
+  {"type": "Spawn", "unit": "Spearman", "count": 10, "owner": 1, "x": 37.5, "y": 16.5, "group": "fort_b"},
+  {"type": "Spawn", "unit": "Archer", "count": 7, "owner": 1, "x": 37.5, "y": 12.5, "group": "fort_b2"},
   {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 38, "y": 16.5, "tower": "fort_b_tower"},
   {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 31.5, "y": 30.5, "tower": "tower_s1"},
   {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 37.5, "y": 30.5, "tower": "tower_s2"},
   {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 30.5, "y": 31, "tower": "tower_w1"},
   {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 30.2, "y": 39, "tower": "tower_w2"},
-  {"type": "Spawn", "unit": "Spearman", "count": 7, "owner": 1, "x": 34.5, "y": 30.3},
+  {"type": "Spawn", "unit": "Spearman", "count": 12, "owner": 1, "x": 34.5, "y": 30.3},
+  {"type": "Spawn", "unit": "Swordsman", "count": 8, "owner": 1, "x": 30.5, "y": 34.2},
+  {"type": "Spawn", "unit": "Archer", "count": 6, "owner": 1, "x": 31.5, "y": 38.6},
   {"type": "Spawn", "unit": "Swordsman", "count": 3, "owner": 1, "x": 35.5, "y": 33.5},
   {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 1, "x": 35.5, "y": 34.3},
-  {"type": "Spawn", "unit": "Elephant", "count": 1, "owner": 1, "x": 37.5, "y": 38.9},
+  {"type": "Spawn", "unit": "Elephant", "count": 3, "owner": 1, "x": 37, "y": 38.9},
   {"type": "Spawn", "unit": "Deer", "count": 4, "owner": 3, "x": 9, "y": 25},
   {"type": "Spawn", "unit": "Boar", "count": 2, "owner": 3, "x": 27, "y": 10}
  ],
@@ -319,7 +340,7 @@
   {
    "id": "river",
    "lines": [
-    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.river1"},
+    {"speaker": "name.suranimila", "portrait": "Hero_Suranimila", "text": "ch6.river1"},
     {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.river2"}
    ]
   },
@@ -339,16 +360,16 @@
   {
    "id": "north",
    "lines": [
-    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.north1"},
+    {"speaker": "name.velusumana", "portrait": "Hero_Velusumana", "text": "ch6.north1"},
     {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.north2"}
    ]
   },
   {
    "id": "siege",
    "lines": [
-    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.siege1"},
+    {"speaker": "name.phussadeva", "portrait": "Hero_Phussadeva", "text": "ch6.siege1"},
     {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.siege2"},
-    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.siege3"}
+    {"speaker": "name.theraputtabhaya", "portrait": "Hero_Theraputtabhaya", "text": "ch6.siege3"}
    ]
   },
   {
@@ -370,7 +391,7 @@
   {
    "id": "duel",
    "lines": [
-    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.d_duel1"}
+    {"speaker": "name.nandhimitta", "portrait": "Hero_Nandhimitta", "text": "ch6.d_duel1"}
    ]
   }
  ],

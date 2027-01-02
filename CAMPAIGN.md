@@ -16,7 +16,8 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 - [x] **Chapter 4, The First Wewa:** city and drought mission, opening, ending scene, ending pictures
 - [x] **Chapter 5, The Hill of Mihintale:** build and escort mission, three scenes, ending pictures
 - [x] **Sinhala and English:** the whole game in both, chosen in the settings
-- [x] **Chapter 6, Two Kings:** two missions with a choice of side, walls and siege, three cases to judge, the duel on elephants, two openings, shared ending scene, ending pictures
+- [x] **Chapter 6.1, The Ten Warriors:** mission with ten warriors to find, two crossings to hold, opening, ending scene, ending pictures
+- [x] **Chapter 6.2, Two Kings:** two missions with a choice of side, walls and siege, three cases to judge, the duel on elephants, two openings, shared ending scene, ending pictures
 - [x] **Tutorial, "Learn to play":** three lessons in the main menu, in any order and as often as the player likes: Villagers, The army, The town. `lesson1.json` to `lesson3.json`; an arrow shows the next button (`point` in a step). Lessons never change the saved chapter
 - [x] Mission system: steps, choices that carry over to later chapters, guides, saving
 - [x] Painted story map of the island, with real places and history notes
@@ -30,9 +31,9 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 ### To do next
 
 - [x] **Next chapter** button on the victory screen
-- [ ] Play all six chapters on a real phone, and note speed, text size and difficulty
+- [ ] Play all seven missions (6.1 and 6.2 are two) on a real phone, and note speed, text size and difficulty
 
-### To do for chapter 6, Two Kings
+### To do for chapter 6.2, Two Kings
 
 Finish each step before the next.
 
@@ -48,17 +49,17 @@ Finish each step before the next.
 
 Read the ground rules again before writing this chapter. The war is about a throne, both kings are honourable, and neither side is named after a people.
 
-### Next: split chapter 6 in two parts
+### To do for chapter 6.1, The Ten Warriors
 
-Chapter 6 becomes **6.1** and **6.2**. Part 6.2 is what is built now, Two Kings, under Dutugemunu. Part 6.1 is new and comes before it.
+Chapter 6 has two parts. 6.1 is under King Kavantissa, and 6.2, Two Kings, is under Dutugemunu.
 
 **6.1, under King Kavantissa.** Kavantissa rules Ruhuna in the south from Magama, while Elara rules in Anuradhapura. Kavantissa gathers the ten great warriors of the chronicle, but he won't let his son start the war. The prince is impatient. The Mahavamsa says this quarrel gave him the name Dutugemunu, "Gemunu the disobedient".
 
-1. [ ] Write the story and steps: intro, dialogue, ending, tag and date. Keep the ground rules: Elara is a just king here too, and the quarrel is about a throne
-2. [ ] Hero models in Blender: Kavantissa, the young prince Gemunu, and some of the ten warriors. Save them in `D:\Project\Graphics\Assets\lakpura`
-3. [ ] The mission: travel through Ruhuna, find the warriors one by one, each with a small task, and build up Magama
-4. [ ] Two parts under one chapter on the story map, unlocked in order, with old campaign saves still working. The choice of side stays in 6.2
-5. [ ] Texts in English and Sinhala, opening and ending scene, tests that play it to the end
+1. [x] Write the story and steps: intro, dialogue, ending, tag and date. Keep the ground rules: Elara is a just king here too, and the quarrel is about a throne
+2. [x] Hero models in Blender: Kavantissa, the young prince Gemunu, and all ten warriors. Script and file `ten_warriors.py`, `ten warriors.blend` in `D:\Project\Graphics\Assets\lakpura`
+3. [x] The mission: travel through Ruhuna, find the warriors one by one, each with a small task, and build up Magama
+4. [x] Two parts under one chapter on the story map, unlocked in order, with old campaign saves still working. The choice of side stays in 6.2
+5. [x] Texts in English and Sinhala, opening and ending scene, tests that play it to the end
 
 ### To do for chapters 7 to 11
 
@@ -72,7 +73,7 @@ Chapter 6 becomes **6.1** and **6.2**. Part 6.2 is what is built now, Two Kings,
 
 ### To do before release
 
-- [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, the yakkha chiefs, and all of chapter 6: both intros, the three cases, and where Vijithapura and the tomb stood
+- [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, the yakkha chiefs, and all of chapter 6: the ten warriors and their bodies (the chronicle only says that Gothaimbara was very short, Khanjadeva limped and Labhiyavasabha was handsome; the rest is our idea), Kavantissa's quarrel with his son, both intros, the three cases, and where Vijithapura and the tomb stood
 - [ ] Someone who knows Buddhism well reads chapter 5
 - [ ] A native speaker reads all Sinhala texts (391 in `story.json`, and those in `ui.json`). They were written in simple spoken Sinhala for children, and nobody has checked them yet
 - [ ] Tamil texts. All are still empty, so they would show in English, and the settings have no Tamil button yet
@@ -104,7 +105,8 @@ Chapter 6 becomes **6.1** and **6.2**. Part 6.2 is what is built now, Two Kings,
 | 3 | The Herdsman Prince | Pandukabhaya | 437 BCE | Chronicle | Gather allies, win the throne | Training an army, alliances | Done |
 | 4 | The First Wewa | Pandukabhaya | after 437 BCE | Chronicle | Economy, no enemy | Wewa and paddy fields | Done |
 | 5 | The Hill of Mihintale | Devanampiya Tissa | 3rd century BCE | History | Build and escort | Monks, dagoba | Done |
-| 6 | Two Kings | Dutugemunu or Elara | 161 BCE | Chronicle | Siege and duel, playable from both sides | Elephants, walls, gates | Done |
+| 6.1 | The Ten Warriors | Kavantissa and Gemunu | before 161 BCE | Chronicle | Find ten warriors, then hold the river | Small tasks, heroes with a job each | Done |
+| 6.2 | Two Kings | Dutugemunu or Elara | 161 BCE | Chronicle | Siege and duel, playable from both sides | Elephants, walls, gates | Done |
 | 7 | The King in the Caves | Valagamba | about 103 to 89 BCE | Chronicle | Survive, then return | Raids with few units | Next |
 | 8 | The Tank Builder | Mahasen | 3rd to 4th century CE | History | Large building mission | Canals, many reservoirs | Planned |
 | 9 | The Lion Rock | Kashyapa I | late 5th century CE | History | Defend a fortress | Watchtowers, high ground | Planned |
@@ -187,11 +189,43 @@ Chapter 6 becomes **6.1** and **6.2**. Part 6.2 is what is built now, Two Kings,
 - *Pandukabhaya:* "I learned to lead from cattle. They won't follow a man who shouts."
 - *Chittaraja:* "Your grandfathers' grandfathers broke their word to us." *Pandukabhaya:* "Then let me be the one who keeps it."
 
-## Chapter 6: Two Kings
+## Chapter 6.1: The Ten Warriors
+
+King Kavantissa rules Ruhuna from Magama and keeps the peace at the river. Elara, a just king, rules on the other side. Mission file `chapter6_ruhuna.json`. The map is new, with a village for each warrior.
+
+| Step | Objective | Trigger for the next step |
+|---|---|---|
+| 1 | Build a barracks | It is finished |
+| 2 | Find Suranimila, send him to the lotus pond and back | He reaches the king |
+| 3 | Find three warriors in the west | Three tasks done |
+| 4 | Find four warriors in the east | Four tasks done |
+| 5 | Find the last two by the river | Both tasks done |
+| 6 | Bring Gemunu to the king, who refuses the war | Dialogue ends |
+| 7 | Hold both crossings | All attackers beaten |
+| 8 | Ask a third time, then take Gemunu to the hills | He gets there: ending scene, **win** |
+
+| Warrior | How he is found | Body |
+|---|---|---|
+| Suranimila | Runs to the lotus pond and back | Long thin legs |
+| Gothaimbara | Build a paddy field in his village | Very short and strong (chronicle) |
+| Theraputtabhaya | Bring Gemunu and 150 wood | Heavy, with a huge club |
+| Mahasona | Bring Gemunu and 150 food | A giant who carries a palm |
+| Labhiyavasabha | Build a wewa in his village | Broad shoulders, narrow waist (chronicle: handsome) |
+| Bharana | Only Suranimila can catch him | Lean hunter |
+| Khanjadeva | Drive off 3 boars | Limps (chronicle) |
+| Phussadeva | Bring Gemunu, and have 3 archers | Archer with a conch |
+| Nandhimitta | Send back the soldiers who follow him | Built like an ox, with a millstone |
+| Velusumana | Bring Gemunu and 150 gold | Rider on a white horse |
+
+**Lose if** the palace of Magama falls. Gemunu, Kavantissa and the warriors come back after they fall.
+
+**Ending:** the ten stand before the king. He won't have his son brought back, and asks them to go with him when he returns.
+
+## Chapter 6.2: Two Kings
 
 The player chooses a side. Both missions are on their own map and end in the same duel and the same scene.
 
-**Dutugemunu:** the prince, Kandula, 8 spearmen, 6 archers and 8 villagers in a camp south of the river. About 13 minutes.
+**Dutugemunu:** the new king, Kandula, the ten warriors, 4 spearmen and 8 villagers in a camp south of the river. About 13 minutes.
 
 | Step | Objective | Trigger for the next step |
 |---|---|---|
@@ -235,6 +269,8 @@ Fair judgments bring volunteers before the last attack: 12 soldiers for three, 6
 | Pandukabhaya | 280 | 13 | *Common Cause:* heals nearby allies by 30% | 70 s |
 | Tissa | 250 | 12 | *Helping Hands:* nearby villagers work 50% faster for 15 s | 60 s |
 | Dutugemunu | 290 | 15 | *Ten Champions:* the 10 nearest soldiers take half the damage for 12 s | 60 s |
+| Kavantissa | | | *King's Care:* heals nearby allies by 30% | 70 s |
+| Gemunu | | | *Call of Ruhuna:* nearby soldiers hit 25% harder | 60 s |
 | Elara | 290 | 13 | *Bell of Justice:* nearby enemies stop and listen for 5 s | 60 s |
 | Kandula | 420 | 18 | *Gate Breaker:* hits gates and buildings twice as hard for 10 s | 50 s |
 | Both kings in the duel | 700 | 16 | *Charge:* runs at the other king, and hurts twice as much while he is dizzy | 12 s |
