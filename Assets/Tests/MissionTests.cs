@@ -160,7 +160,7 @@ public class MissionTests
     [Test]
     public void Map_IsRoundAndEverythingIsOnIt()
     {
-        var all = new List<Simulation> { Begin(), Begin2(), Begin3(0), MissionRunner.Start(Story.Mission("chapter4"), null), MissionRunner.Start(Story.Mission("chapter5"), null), MissionRunner.Start(Story.Mission("chapter6_dutugemunu"), null), MissionRunner.Start(Story.Mission("chapter6_elara"), null) };
+        var all = new List<Simulation> { Begin(), Begin2(), Begin3(0), MissionRunner.Start(Story.Mission("chapter4"), null), MissionRunner.Start(Story.Mission("chapter5"), null), MissionRunner.Start(Story.Mission("chapter6_ruhuna"), null), MissionRunner.Start(Story.Mission("chapter6_dutugemunu"), null), MissionRunner.Start(Story.Mission("chapter6_elara"), null) };
         for (int seed = 1; seed <= 8; seed++) all.Add(Simulation.NewGame(seed * 1000, Difficulty.Normal));
         foreach (var sim in all)
         {
@@ -179,6 +179,22 @@ public class MissionTests
         for (int i = 0; i + 1 < Story.Chapters.Length; i++) Assert.AreEqual(Story.Chapters[i + 1], Story.After(Story.Chapters[i]));
         Assert.IsNull(Story.After(Story.Chapters[Story.Chapters.Length - 1]));
         Assert.IsNull(Story.After("nothing"));
+    }
+
+    [Test]
+    public void EachChapter_OpensAfterTheOneBefore()
+    {
+        for (int i = 1; i < Story.Chapters.Length; i++)
+        {
+            Assert.IsFalse(Story.Unlocked(i, new List<string>()), Story.Chapters[i]);
+            Assert.IsTrue(Story.Unlocked(i, new List<string> { Story.Chapters[i - 1] }), Story.Chapters[i]);
+            Assert.IsNotEmpty(Story.Number(i));
+        }
+        // Someone who won Two Kings before The Ten Warriors existed can still play both
+        int two = System.Array.IndexOf(Story.Chapters, "chapter6"), ten = System.Array.IndexOf(Story.Chapters, "chapter6_ruhuna");
+        var old = new List<string> { "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6_elara", "chapter6" };
+        Assert.IsTrue(Story.Unlocked(two, old) && Story.Unlocked(ten, old));
+        Assert.AreEqual("6.1", Story.Number(ten)); Assert.AreEqual("6.2", Story.Number(two));
     }
 
     static List<Unit> Army(Simulation sim) { return sim.Units.FindAll(u => !u.Dead && u.Owner == 0 && u.IsMilitary); }

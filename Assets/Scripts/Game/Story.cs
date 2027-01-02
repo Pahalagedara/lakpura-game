@@ -100,7 +100,11 @@ namespace Lakpura
     public static class Story
     {
         /// <summary>In playing order. Add a chapter here once its file exists.</summary>
-        public static readonly string[] Chapters = { "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6" };
+        public static readonly string[] Chapters = { "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6_ruhuna", "chapter6" };
+
+        /// <summary>What the player sees: chapter 6 has two parts.</summary>
+        static readonly string[] Numbers = { "1", "2", "3", "4", "5", "6.1", "6.2" };
+        public static string Number(int chapter) { return Numbers[chapter]; }
 
         /// <summary>The tutorial. Lessons are never saved halfway, so they leave a saved chapter alone.</summary>
         public static readonly string[] Lessons = { "lesson1", "lesson2", "lesson3" };
@@ -149,7 +153,10 @@ namespace Lakpura
 
         static Campaign LoadCampaign() { return Read<Campaign>(CampaignPath) ?? new Campaign(); }
 
-        public static bool Unlocked(int chapter) { return chapter == 0 || LoadCampaign().finished.Contains(Chapters[chapter - 1]); }
+        public static bool Unlocked(int chapter) { return Unlocked(chapter, LoadCampaign().finished); }
+
+        /// <summary>After the one before it, or when it was won already, before a newer part was put in front of it.</summary>
+        public static bool Unlocked(int chapter, List<string> finished) { return chapter == 0 || finished.Contains(Chapters[chapter]) || finished.Contains(Chapters[chapter - 1]); }
 
         public static bool Finished(int chapter) { return LoadCampaign().finished.Contains(Chapters[chapter]); }
 

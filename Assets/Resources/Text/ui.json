@@ -294,7 +294,7 @@
   { "en": "Khanjadeva", "si": "ඛඤ්ජදේව", "ta": "" },
   { "en": "Phussadeva", "si": "ඵුස්සදේව", "ta": "" },
   { "en": "Labhiyavasabha", "si": "ලභියවසභ", "ta": "" },
-  { "en": "King's Care", "si": "රජුගේ රැකවරණය", "ta": "" },
+  { "en": "King's Care", "si": "රැකවරණය", "ta": "" },
   { "en": "Call of Ruhuna", "si": "රුහුණේ හඬ", "ta": "" },
   { "en": "Strong as an ox. Breaks gates and buildings", "si": "ගොනෙක් වගේ හයියයි. දොරටුයි ගොඩනැගිලියි කඩනවා", "ta": "" },
   { "en": "Runs all day. Strong against spearmen", "si": "දවසම දුවනවා. හෙල්ලකරුවන්ට එරෙහිව හොඳයි", "ta": "" },
@@ -305,5 +305,7 @@
   { "en": "The best rider in Ruhuna. Strong against archers", "si": "රුහුණේ හොඳම අශ්වාරෝහකයා. දුනුවායන්ට එරෙහිව හොඳයි", "ta": "" },
   { "en": "He limps, but his arms are mighty. Strong against horsemen and elephants", "si": "කොර ගහනවා, ඒත් අත් හරිම හයියයි. අශ්වාරෝහකයන්ටයි ඇතුන්ටයි එරෙහිව හොඳයි", "ta": "" },
   { "en": "He can hit what he only hears. Shoots very far", "si": "සද්දෙට විතරක් වුණත් විදිනවා. ගොඩක් දුරට විදිනවා", "ta": "" },
-  { "en": "Builder of a wewa. Strong against spearmen", "si": "වැවක් හැදූ කෙනා. හෙල්ලකරුවන්ට එරෙහිව හොඳයි", "ta": "" }
+  { "en": "Builder of a wewa. Strong against spearmen", "si": "වැවක් හැදූ කෙනා. හෙල්ලකරුවන්ට එරෙහිව හොඳයි", "ta": "" },
+  { "en": "Vasabha Wewa", "si": "වසභ වැව", "ta": "" },
+  { "en": "warriors", "si": "යෝධයෝ", "ta": "" }
 ] }

@@ -356,7 +356,7 @@ namespace Lakpura
             int saved = Lakpura.Story.SavedChapter, row = 0;
             bool any = Lakpura.Story.HasSave;
             continueButton.gameObject.SetActive(any);
-            if (saved >= 0) About(continueButton, "Chapter " + (saved + 1) + ": " + Texts.Get(Lakpura.Story.Mission(Lakpura.Story.Chapters[saved]).title));
+            if (saved >= 0) About(continueButton, "Chapter " + Lakpura.Story.Number(saved) + ": " + Texts.Get(Lakpura.Story.Mission(Lakpura.Story.Chapters[saved]).title));
             // Someone who has never played is shown the lessons first
             bool isNew = Lakpura.Story.NewPlayer;
             learnButton.targetGraphic.color = isNew ? UiKit.Good : UiKit.Button;
@@ -569,6 +569,14 @@ namespace Lakpura
                 foreach (var u in root.Selection) count[(int)u.Type]++;
                 Set(title, root.Selection.Count + " units");
                 string s = "";
+                // The ten have long names, so together they are only counted
+                int warriors = 0;
+                foreach (var u in root.Selection) if (Defs.Warrior(u.Type)) warriors++;
+                if (warriors > 2)
+                {
+                    s = warriors + " warriors";
+                    for (int i = 0; i < count.Length; i++) if (Defs.Warrior((UnitType)i)) count[i] = 0;
+                }
                 for (int i = 0; i < count.Length; i++) if (count[i] > 0) s += (s.Length > 0 ? ", " : "") + count[i] + " " + (count[i] == 1 ? Defs.Units[i].Name : Defs.Units[i].Plural).ToLower();
                 Set(details, s);
             }

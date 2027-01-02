@@ -1,0 +1,512 @@
+{
+ "id": "chapter6_ruhuna",
+ "title": "ch61.title",
+ "tag": "tag.chronicle",
+ "date": "ch61.date",
+ "intro": "ch61.intro",
+ "win": "ch61.win",
+ "opening": "chapter6_ruhuna_opening",
+ "seed": 205,
+ "age": 1,
+ "food": 250,
+ "wood": 300,
+ "gold": 150,
+ "allow": ["House", "Storehouse", "Farm", "Reservoir", "Hospital", "Barracks", "ElephantStable", "Watchtower", "Wall", "Gate"],
+ "wewas": ["Vasabha Wewa"],
+ "respawn": [
+  "kavantissa",
+  "gemunu",
+  "suranimila",
+  "gothaimbara",
+  "theraputtabhaya",
+  "mahasona",
+  "labhiyavasabha",
+  "bharana",
+  "khanjadeva",
+  "phussadeva",
+  "nandhimitta",
+  "velusumana"
+ ],
+ "lose": [{"type": "NoPalace", "text": "ch61.lost_home"}],
+ "map": [
+  {"kind": "Clear", "x": 17, "y": 17, "count": 130},
+  {"kind": "Path", "x": 17, "y": 20, "count": 36},
+  {"kind": "Path", "x": 28, "y": 14, "count": 24},
+  {"kind": "Path", "x": 10, "y": 28, "count": 24},
+  {"kind": "Path", "x": 20, "y": 30, "count": 24},
+  {"kind": "Path", "x": 10, "y": 38, "count": 24},
+  {"kind": "Path", "x": 34, "y": 26, "count": 24},
+  {"kind": "Path", "x": 44, "y": 22, "count": 24},
+  {"kind": "Path", "x": 29, "y": 37, "count": 24},
+  {"kind": "Path", "x": 36, "y": 9, "count": 24},
+  {"kind": "Path", "x": 30, "y": 46, "count": 24},
+  {"kind": "Path", "x": 47, "y": 28, "count": 24},
+  {"kind": "Clear", "x": 28, "y": 14, "count": 40},
+  {"kind": "Clear", "x": 10, "y": 28, "count": 40},
+  {"kind": "Clear", "x": 20, "y": 30, "count": 40},
+  {"kind": "Clear", "x": 10, "y": 38, "count": 40},
+  {"kind": "Clear", "x": 34, "y": 26, "count": 40},
+  {"kind": "Clear", "x": 44, "y": 22, "count": 40},
+  {"kind": "Clear", "x": 29, "y": 37, "count": 40},
+  {"kind": "Clear", "x": 36, "y": 9, "count": 40},
+  {"kind": "Clear", "x": 30, "y": 46, "count": 40},
+  {"kind": "Clear", "x": 47, "y": 28, "count": 40},
+  {"kind": "Clear", "x": 34, "y": 24, "count": 70},
+  {"kind": "Clear", "x": 46, "y": 13, "count": 30},
+  {"kind": "Path", "x": 12, "y": 46, "count": 16},
+  {"kind": "Path", "shape": "Line", "x": 17, "y": 20, "x2": 28, "y2": 15, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 28, "y": 15, "x2": 44, "y2": 15, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 17, "y": 20, "x2": 11, "y2": 28, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 11, "y": 28, "x2": 10, "y2": 38, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 10, "y": 38, "x2": 12, "y2": 46, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 17, "y": 20, "x2": 20, "y2": 30, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 20, "y": 30, "x2": 29, "y2": 37, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 29, "y": 37, "x2": 30, "y2": 46, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 30, "y": 46, "x2": 32, "y2": 52, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 32, "y": 52, "x2": 36, "y2": 57, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 28, "y": 15, "x2": 34, "y2": 26, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 34, "y": 26, "x2": 44, "y2": 22, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 44, "y": 22, "x2": 47, "y2": 28, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 47, "y": 28, "x2": 52, "y2": 32, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 52, "y": 32, "x2": 57, "y2": 36, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 28, "y": 15, "x2": 36, "y2": 9, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 20, "y": 30, "x2": 34, "y2": 26, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 29, "y": 37, "x2": 34, "y2": 26, "w": 3},
+  {"kind": "Water", "shape": "Line", "x": 23, "y": 61, "x2": 61, "y2": 23, "w": 3},
+  {"kind": "Water", "x": 48, "y": 12, "count": 14},
+  {"kind": "Food", "x": 8, "y": 20, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 22, "y": 8, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 24, "y": 20, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 38, "y": 20, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 16, "y": 34, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 40, "y": 12, "count": 6, "amount": 150},
+  {"kind": "Gold", "x": 23, "y": 13, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 8, "y": 24, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 26, "y": 32, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 40, "y": 28, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 16, "y": 42, "count": 5, "amount": 400},
+  {"kind": "Wood", "x": 6, "y": 16, "count": 14},
+  {"kind": "Wood", "x": 25, "y": 8, "count": 24},
+  {"kind": "Wood", "x": 21, "y": 24, "count": 18},
+  {"kind": "Wood", "x": 15, "y": 26, "count": 16},
+  {"kind": "Wood", "x": 6, "y": 32, "count": 20},
+  {"kind": "Wood", "x": 15, "y": 36, "count": 24},
+  {"kind": "Wood", "x": 24, "y": 26, "count": 20},
+  {"kind": "Wood", "x": 30, "y": 20, "count": 24},
+  {"kind": "Wood", "x": 32, "y": 13, "count": 18},
+  {"kind": "Wood", "x": 41, "y": 16, "count": 24},
+  {"kind": "Wood", "x": 40, "y": 8, "count": 20},
+  {"kind": "Wood", "x": 48, "y": 18, "count": 22},
+  {"kind": "Wood", "x": 36, "y": 32, "count": 24},
+  {"kind": "Wood", "x": 23, "y": 39, "count": 26},
+  {"kind": "Wood", "x": 35, "y": 40, "count": 26},
+  {"kind": "Wood", "x": 42, "y": 33, "count": 24},
+  {"kind": "Wood", "x": 22, "y": 48, "count": 24},
+  {"kind": "Wood", "x": 12, "y": 50, "count": 14},
+  {"kind": "Wood", "x": 52, "y": 24, "count": 16},
+  {"kind": "Wood", "x": 37, "y": 46, "count": 16},
+  {"kind": "Wood", "x": 46, "y": 37, "count": 14},
+  {"kind": "Wood", "x": 40, "y": 52, "count": 20},
+  {"kind": "Wood", "x": 52, "y": 42, "count": 20},
+  {"kind": "Wood", "x": 46, "y": 48, "count": 26},
+  {"kind": "Wood", "x": 31, "y": 31, "count": 10}
+ ],
+ "setup": [
+  {"type": "Spawn", "building": "Palace", "owner": 0, "x": 13, "y": 13},
+  {"type": "Spawn", "building": "Storehouse", "owner": 0, "x": 19, "y": 14},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 9, "y": 15},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 12, "y": 9},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 15, "y": 9},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 9, "y": 11},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 24, "y": 13},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 29, "y": 10},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 6, "y": 27},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 11, "y": 24},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 16, "y": 29},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 21, "y": 26},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 6, "y": 37},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 11, "y": 34},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 30, "y": 25},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 35, "y": 22},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 40, "y": 21},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 45, "y": 18},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 25, "y": 36},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 30, "y": 33},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 32, "y": 8},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 37, "y": 5},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 26, "y": 45},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 31, "y": 42},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 43, "y": 27},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 48, "y": 24},
+  {"type": "Spawn", "unit": "Kavantissa", "count": 1, "owner": 0, "x": 16.5, "y": 18.5, "name": "kavantissa"},
+  {"type": "Spawn", "unit": "Gemunu", "count": 1, "owner": 0, "x": 18.1, "y": 18.5, "name": "gemunu"},
+  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 0, "x": 14.5, "y": 20.6},
+  {"type": "Spawn", "unit": "Villager", "count": 8, "owner": 0, "x": 21.5, "y": 18.4},
+  {"type": "Spawn", "unit": "Suranimila", "count": 1, "owner": 2, "x": 28.5, "y": 14.5, "name": "suranimila"},
+  {"type": "Spawn", "unit": "Gothaimbara", "count": 1, "owner": 2, "x": 10.5, "y": 28.5, "name": "gothaimbara"},
+  {"type": "Spawn", "unit": "Theraputtabhaya", "count": 1, "owner": 2, "x": 20.5, "y": 30.5, "name": "theraputtabhaya"},
+  {"type": "Spawn", "unit": "Mahasona", "count": 1, "owner": 2, "x": 10.5, "y": 38.5, "name": "mahasona"},
+  {"type": "Spawn", "unit": "Labhiyavasabha", "count": 1, "owner": 2, "x": 34.5, "y": 26.5, "name": "labhiyavasabha"},
+  {"type": "Spawn", "unit": "Bharana", "count": 1, "owner": 2, "x": 44.5, "y": 22.5, "name": "bharana"},
+  {"type": "Spawn", "unit": "Khanjadeva", "count": 1, "owner": 2, "x": 29.5, "y": 37.5, "name": "khanjadeva"},
+  {"type": "Spawn", "unit": "Phussadeva", "count": 1, "owner": 2, "x": 36.5, "y": 9.5, "name": "phussadeva"},
+  {"type": "Spawn", "unit": "Nandhimitta", "count": 1, "owner": 2, "x": 30.5, "y": 46.5, "name": "nandhimitta"},
+  {"type": "Spawn", "unit": "Velusumana", "count": 1, "owner": 2, "x": 47.5, "y": 28.5, "name": "velusumana"},
+  {"type": "Spawn", "unit": "Boar", "count": 3, "owner": 3, "x": 31, "y": 40, "group": "boars"},
+  {"type": "Spawn", "unit": "Deer", "count": 4, "owner": 3, "x": 25, "y": 18}
+ ],
+ "steps": [
+  {
+   "id": "guard",
+   "objective": "ch61.step1",
+   "enter": [{"type": "MoveCamera", "x": 17, "y": 18}, {"type": "ShowDialogue", "text": "guard"}],
+   "when": [{"type": "BuildingFinished", "building": "Barracks", "count": 1}]
+  },
+  {
+   "id": "lazy",
+   "objective": "ch61.step2",
+   "enter": [{"type": "ShowDialogue", "text": "lazy"}],
+   "when": [{"type": "EnterArea", "unit": "gemunu", "x": 28.5, "y": 14.5, "r": 3.5}],
+   "done": [{"type": "ChangeOwner", "name": "suranimila", "owner": 0}, {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 28, "y": 14, "r": 4}]
+  },
+  {
+   "id": "errand",
+   "objective": "ch61.step3",
+   "enter": [{"type": "ShowDialogue", "text": "errand"}],
+   "when": [{"type": "EnterArea", "unit": "suranimila", "x": 44.5, "y": 14.5, "r": 3}]
+  },
+  {
+   "id": "back",
+   "objective": "ch61.step4",
+   "enter": [{"type": "ShowDialogue", "text": "lotus"}],
+   "when": [{"type": "EnterArea", "unit": "suranimila", "x": 16.5, "y": 18.5, "r": 3.5}],
+   "done": [{"type": "GiveResources", "gold": 100}, {"type": "ShowDialogue", "text": "suranimila"}]
+  },
+  {
+   "id": "west",
+   "objective": "ch61.step5",
+   "counts": "Warriors",
+   "enter": [{"type": "ShowDialogue", "text": "west"}],
+   "later": [{"type": "Spawn", "unit": "Spearman", "count": 3, "owner": 1, "x": 36, "y": 57, "send": true, "toX": 18, "toY": 20, "at": 170}],
+   "when": [{"type": "TasksDone", "count": 3}],
+   "tasks": [
+    {
+     "id": "gothaimbara",
+     "objective": "ch61.task_gothaimbara",
+     "when": [{"type": "BuildingFinished", "building": "Farm", "count": 1, "x": 10, "y": 28, "r": 6}],
+     "done": [
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 10, "y": 28, "r": 4},
+      {"type": "ChangeOwner", "name": "gothaimbara", "owner": 0},
+      {"type": "ShowDialogue", "text": "gothaimbara"}
+     ]
+    },
+    {
+     "id": "theraputtabhaya",
+     "objective": "ch61.task_theraputtabhaya",
+     "when": [{"type": "EnterArea", "unit": "gemunu", "x": 20.5, "y": 30.5, "r": 3.5}, {"type": "HaveResources", "wood": 150}],
+     "done": [
+      {"type": "GiveResources", "wood": -150},
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 20, "y": 30, "r": 4},
+      {"type": "ChangeOwner", "name": "theraputtabhaya", "owner": 0},
+      {"type": "ShowDialogue", "text": "theraputtabhaya"}
+     ]
+    },
+    {
+     "id": "mahasona",
+     "objective": "ch61.task_mahasona",
+     "when": [{"type": "EnterArea", "unit": "gemunu", "x": 10.5, "y": 38.5, "r": 3.5}, {"type": "HaveResources", "food": 150}],
+     "done": [
+      {"type": "GiveResources", "food": -150},
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 10, "y": 38, "r": 4},
+      {"type": "ChangeOwner", "name": "mahasona", "owner": 0},
+      {"type": "ShowDialogue", "text": "mahasona"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "east",
+   "objective": "ch61.step6",
+   "counts": "Warriors",
+   "enter": [{"type": "ShowDialogue", "text": "east"}],
+   "later": [
+    {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 57, "y": 36, "send": true, "toX": 20, "toY": 19, "at": 150},
+    {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 58, "y": 37.5, "send": true, "toX": 20, "toY": 19, "at": 150},
+    {"type": "Spawn", "unit": "Horseman", "count": 3, "owner": 1, "x": 36, "y": 57, "send": true, "toX": 18, "toY": 20, "at": 330}
+   ],
+   "when": [{"type": "TasksDone", "count": 4}],
+   "tasks": [
+    {
+     "id": "labhiyavasabha",
+     "objective": "ch61.task_labhiyavasabha",
+     "when": [{"type": "BuildingFinished", "building": "Reservoir", "count": 1, "x": 34, "y": 26, "r": 7}],
+     "done": [
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 34, "y": 26, "r": 4},
+      {"type": "ChangeOwner", "name": "labhiyavasabha", "owner": 0},
+      {"type": "ShowDialogue", "text": "labhiyavasabha"}
+     ]
+    },
+    {
+     "id": "bharana",
+     "objective": "ch61.task_bharana",
+     "when": [{"type": "EnterArea", "unit": "suranimila", "x": 44.5, "y": 22.5, "r": 3}],
+     "done": [
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 44, "y": 22, "r": 4},
+      {"type": "ChangeOwner", "name": "bharana", "owner": 0},
+      {"type": "ShowDialogue", "text": "bharana"}
+     ]
+    },
+    {
+     "id": "khanjadeva",
+     "objective": "ch61.task_khanjadeva",
+     "when": [{"type": "GroupDefeated", "group": "boars", "x": 30.5, "y": 39, "r": 5}],
+     "done": [
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 29, "y": 37, "r": 4},
+      {"type": "ChangeOwner", "name": "khanjadeva", "owner": 0},
+      {"type": "ShowDialogue", "text": "khanjadeva"}
+     ]
+    },
+    {
+     "id": "phussadeva",
+     "objective": "ch61.task_phussadeva",
+     "when": [{"type": "EnterArea", "unit": "gemunu", "x": 36.5, "y": 9.5, "r": 3.5}, {"type": "HaveUnits", "unit": "Archer", "count": 3}],
+     "done": [
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 36, "y": 9, "r": 4},
+      {"type": "ChangeOwner", "name": "phussadeva", "owner": 0},
+      {"type": "ShowDialogue", "text": "phussadeva"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "river",
+   "objective": "ch61.step7",
+   "counts": "Warriors",
+   "enter": [
+    {"type": "ShowDialogue", "text": "river"},
+    {"type": "Spawn", "unit": "Spearman", "count": 5, "owner": 1, "x": 29.5, "y": 49.5, "group": "patrol"},
+    {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 31.5, "y": 50.8, "group": "patrol2"}
+   ],
+   "when": [{"type": "TasksDone", "count": 2}],
+   "tasks": [
+    {
+     "id": "nandhimitta",
+     "objective": "ch61.task_nandhimitta",
+     "when": [{"type": "GroupDefeated", "group": "patrol", "x": 30, "y": 48, "r": 5}, {"type": "GroupDefeated", "group": "patrol2"}],
+     "done": [
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 30, "y": 46, "r": 4},
+      {"type": "ChangeOwner", "name": "nandhimitta", "owner": 0},
+      {"type": "ShowDialogue", "text": "nandhimitta"}
+     ]
+    },
+    {
+     "id": "velusumana",
+     "objective": "ch61.task_velusumana",
+     "when": [{"type": "EnterArea", "unit": "gemunu", "x": 47.5, "y": 28.5, "r": 3.5}, {"type": "HaveResources", "gold": 150}],
+     "done": [
+      {"type": "GiveResources", "gold": -150},
+      {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 47, "y": 28, "r": 4},
+      {"type": "ChangeOwner", "name": "velusumana", "owner": 0},
+      {"type": "ShowDialogue", "text": "velusumana"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "council",
+   "objective": "ch61.step8",
+   "enter": [{"type": "ShowDialogue", "text": "ten"}],
+   "when": [{"type": "EnterArea", "unit": "gemunu", "x": 16.5, "y": 18.5, "r": 4}]
+  },
+  {"id": "asks", "objective": "ch61.step8", "enter": [{"type": "ShowDialogue", "text": "asks"}], "when": [{"type": "DialogueEnded"}]},
+  {
+   "id": "fords",
+   "objective": "ch61.step9",
+   "enter": [
+    {"type": "ShowDialogue", "text": "fords"},
+    {"type": "Spawn", "unit": "Spearman", "count": 8, "owner": 1, "x": 36, "y": 57, "group": "w1", "send": true, "toX": 31, "toY": 47},
+    {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 1, "x": 37.5, "y": 59, "group": "w2", "send": true, "toX": 31, "toY": 47},
+    {"type": "Spawn", "unit": "Swordsman", "count": 6, "owner": 1, "x": 57, "y": 36, "group": "e1", "send": true, "toX": 47.5, "toY": 29},
+    {"type": "Spawn", "unit": "Horseman", "count": 4, "owner": 1, "x": 58.5, "y": 37.5, "group": "e2", "send": true, "toX": 47.5, "toY": 29}
+   ],
+   "later": [
+    {"type": "Spawn", "unit": "Spearman", "count": 6, "owner": 1, "x": 36, "y": 57, "group": "w3", "send": true, "toX": 31, "toY": 47, "at": 60},
+    {"type": "Spawn", "unit": "Elephant", "count": 2, "owner": 1, "x": 57, "y": 36, "group": "e3", "send": true, "toX": 47.5, "toY": 29, "at": 60},
+    {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 1, "x": 58.5, "y": 37.5, "group": "e4", "send": true, "toX": 47.5, "toY": 29, "at": 60}
+   ],
+   "when": [
+    {"type": "HoldTime", "seconds": 75},
+    {"type": "GroupDefeated", "group": "w1", "x": 31, "y": 47, "r": 5},
+    {"type": "GroupDefeated", "group": "e1", "x": 47.5, "y": 28.5, "r": 5},
+    {"type": "GroupDefeated", "group": "w2"},
+    {"type": "GroupDefeated", "group": "w3"},
+    {"type": "GroupDefeated", "group": "e2"},
+    {"type": "GroupDefeated", "group": "e3"},
+    {"type": "GroupDefeated", "group": "e4"}
+   ]
+  },
+  {
+   "id": "no",
+   "objective": "ch61.step8",
+   "enter": [{"type": "ShowDialogue", "text": "won"}],
+   "when": [{"type": "EnterArea", "unit": "gemunu", "x": 16.5, "y": 18.5, "r": 4}]
+  },
+  {
+   "id": "anger",
+   "objective": "ch61.step10",
+   "enter": [{"type": "ShowDialogue", "text": "anger"}],
+   "when": [{"type": "EnterArea", "unit": "gemunu", "x": 12.5, "y": 46.5, "r": 3}]
+  },
+  {"id": "night", "objective": "ch61.win", "enter": [{"type": "PlayScene", "text": "chapter6_ruhuna_ending"}]},
+  {"id": "end", "objective": "ch61.win", "enter": [{"type": "Win"}]}
+ ],
+ "dialogues": [
+  {"id": "guard", "lines": [{"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.guard1"}]},
+  {
+   "id": "lazy",
+   "lines": [
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch61.lazy1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.lazy2"}
+   ]
+  },
+  {
+   "id": "errand",
+   "lines": [
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.errand1"},
+    {"speaker": "name.suranimila", "portrait": "Hero_Suranimila", "text": "ch61.errand2"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.errand3"}
+   ]
+  },
+  {"id": "lotus", "lines": [{"speaker": "name.suranimila", "portrait": "Hero_Suranimila", "text": "ch61.lotus1"}]},
+  {
+   "id": "suranimila",
+   "lines": [
+    {"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.suranimila1"},
+    {"speaker": "name.suranimila", "portrait": "Hero_Suranimila", "text": "ch61.suranimila2"},
+    {"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.suranimila3"}
+   ]
+  },
+  {"id": "west", "lines": [{"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch61.west1"}]},
+  {
+   "id": "gothaimbara",
+   "lines": [
+    {"speaker": "name.gothaimbara", "portrait": "Hero_Gothaimbara", "text": "ch61.gothaimbara1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.gothaimbara2"},
+    {"speaker": "name.gothaimbara", "portrait": "Hero_Gothaimbara", "text": "ch61.gothaimbara3"}
+   ]
+  },
+  {
+   "id": "theraputtabhaya",
+   "lines": [
+    {"speaker": "name.theraputtabhaya", "portrait": "Hero_Theraputtabhaya", "text": "ch61.theraputtabhaya1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.theraputtabhaya2"},
+    {"speaker": "name.theraputtabhaya", "portrait": "Hero_Theraputtabhaya", "text": "ch61.theraputtabhaya3"}
+   ]
+  },
+  {
+   "id": "mahasona",
+   "lines": [
+    {"speaker": "name.mahasona", "portrait": "Hero_Mahasona", "text": "ch61.mahasona1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.mahasona2"},
+    {"speaker": "name.mahasona", "portrait": "Hero_Mahasona", "text": "ch61.mahasona3"}
+   ]
+  },
+  {
+   "id": "east",
+   "lines": [
+    {"speaker": "name.suranimila", "portrait": "Hero_Suranimila", "text": "ch61.east1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.east2"},
+    {"speaker": "name.suranimila", "portrait": "Hero_Suranimila", "text": "ch61.east3"}
+   ]
+  },
+  {
+   "id": "labhiyavasabha",
+   "lines": [
+    {"speaker": "name.labhiyavasabha", "portrait": "Hero_Labhiyavasabha", "text": "ch61.labhiyavasabha1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.labhiyavasabha2"},
+    {"speaker": "name.labhiyavasabha", "portrait": "Hero_Labhiyavasabha", "text": "ch61.labhiyavasabha3"}
+   ]
+  },
+  {
+   "id": "bharana",
+   "lines": [
+    {"speaker": "name.bharana", "portrait": "Hero_Bharana", "text": "ch61.bharana1"},
+    {"speaker": "name.suranimila", "portrait": "Hero_Suranimila", "text": "ch61.bharana2"},
+    {"speaker": "name.bharana", "portrait": "Hero_Bharana", "text": "ch61.bharana3"}
+   ]
+  },
+  {
+   "id": "khanjadeva",
+   "lines": [
+    {"speaker": "name.khanjadeva", "portrait": "Hero_Khanjadeva", "text": "ch61.khanjadeva1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.khanjadeva2"},
+    {"speaker": "name.khanjadeva", "portrait": "Hero_Khanjadeva", "text": "ch61.khanjadeva3"}
+   ]
+  },
+  {
+   "id": "phussadeva",
+   "lines": [
+    {"speaker": "name.phussadeva", "portrait": "Hero_Phussadeva", "text": "ch61.phussadeva1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.phussadeva2"},
+    {"speaker": "name.phussadeva", "portrait": "Hero_Phussadeva", "text": "ch61.phussadeva3"}
+   ]
+  },
+  {
+   "id": "river",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch61.river1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.river2"},
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch61.river3"}
+   ]
+  },
+  {
+   "id": "nandhimitta",
+   "lines": [
+    {"speaker": "name.nandhimitta", "portrait": "Hero_Nandhimitta", "text": "ch61.nandhimitta1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.nandhimitta2"},
+    {"speaker": "name.nandhimitta", "portrait": "Hero_Nandhimitta", "text": "ch61.nandhimitta3"}
+   ]
+  },
+  {
+   "id": "velusumana",
+   "lines": [
+    {"speaker": "name.velusumana", "portrait": "Hero_Velusumana", "text": "ch61.velusumana1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.velusumana2"},
+    {"speaker": "name.velusumana", "portrait": "Hero_Velusumana", "text": "ch61.velusumana3"}
+   ]
+  },
+  {"id": "ten", "lines": [{"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.ten1"}]},
+  {
+   "id": "asks",
+   "lines": [
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.asks1"},
+    {"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.asks2"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.asks3"},
+    {"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.asks4"}
+   ]
+  },
+  {
+   "id": "fords",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch61.fords1"},
+    {"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.fords2"}
+   ]
+  },
+  {"id": "won", "lines": [{"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.won1"}]},
+  {
+   "id": "anger",
+   "lines": [
+    {"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.anger1"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.anger2"},
+    {"speaker": "name.kavantissa", "portrait": "Hero_Kavantissa", "text": "ch61.anger3"},
+    {"speaker": "name.gemunu", "portrait": "Hero_Gemunu", "text": "ch61.anger4"}
+   ]
+  }
+ ],
+ "ending": [
+  {"portrait": "Hero_Kavantissa", "text": "ch61.still1"},
+  {"portrait": "Hero_Kandula", "text": "ch61.still2"},
+  {"portrait": "Hero_Mahasona", "text": "ch61.still3"},
+  {"portrait": "Hero_Dutugemunu", "text": "ch61.still4"}
+ ]
+}

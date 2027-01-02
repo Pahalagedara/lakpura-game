@@ -54,7 +54,7 @@ namespace Lakpura
                 var at = PinAt(places[i]);
                 rims[i] = UiKit.Disc(island.transform, "Rim", UiKit.Ink);
                 UiKit.Place(rims[i], 0.5f, 0.5f, at.x, at.y, 76, 76);
-                pins[i] = UiKit.MakeButton(island.transform, (i + 1).ToString(), 32, UiKit.Button, () => Choose(k));
+                pins[i] = UiKit.MakeButton(island.transform, Story.Number(i), Story.Number(i).Length > 1 ? 25 : 32, UiKit.Button, () => Choose(k));
                 var face = (Image)pins[i].targetGraphic;
                 face.sprite = rims[i].sprite;
                 face.type = Image.Type.Simple;
@@ -128,14 +128,14 @@ namespace Lakpura
             island.SetVerticesDirty();
 
             var m = Story.Mission(Story.Chapters[i]);
-            title.text = (i + 1) + ". " + Texts.Get(m.title);
+            title.text = Story.Number(i) + ". " + Texts.Get(m.title);
             tag.text = Texts.Get(m.tag);
             date.text = Texts.Get(m.date);
             place.text = Texts.Get(places[i].key + ".place");
             today.text = Texts.Get(places[i].key + ".today");
             history.text = Texts.Get(places[i].key + ".history");
             play.interactable = Open(i);
-            note.text = Texts.Ui(!Open(i) ? "Finish chapter " + i + " first" : saved >= 0 ? "This starts from the beginning and replaces your saved game" : "");
+            note.text = Texts.Ui(!Open(i) ? "Finish chapter " + Story.Number(i - 1) + " first" : saved >= 0 ? "This starts from the beginning and replaces your saved game" : "");
         }
     }
 }

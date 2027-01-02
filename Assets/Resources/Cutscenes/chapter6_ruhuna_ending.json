@@ -1,0 +1,90 @@
+{
+ "length": 41,
+ "dawnFrom": 22,
+ "dawnTo": 40,
+ "fadeOut": true,
+ "elsewhere": true,
+ "clear": [{"x": 17.5, "y": 20, "r": 14}],
+ "actors": [
+  {"id": "palace", "model": "Palace_Blue", "x": 17.5, "y": 14.8, "yaw": 0},
+  {"id": "house0", "model": "House_Blue", "x": 13, "y": 15.6, "yaw": 20},
+  {"id": "house1", "model": "House_Blue", "x": 22, "y": 15.6, "yaw": 340},
+  {"id": "banner0", "model": "Banner_Blue", "x": 15.2, "y": 17, "yaw": 0},
+  {"id": "banner1", "model": "Banner_Blue", "x": 19.8, "y": 17, "yaw": 0},
+  {"id": "king", "model": "Hero_Kavantissa", "x": 17.5, "y": 18.2, "yaw": 0},
+  {"id": "fire0", "model": "Campfire", "x": 15.9, "y": 18.6, "yaw": 0, "light": 6},
+  {"id": "fire1", "model": "Campfire", "x": 19.1, "y": 18.6, "yaw": 40, "light": 6},
+  {"id": "velusumana", "model": "Hero_Velusumana", "x": 13.49, "y": 19.05, "yaw": 102},
+  {"id": "bharana", "model": "Hero_Bharana", "x": 13.93, "y": 20.21, "yaw": 119},
+  {"id": "gothaimbara", "model": "Hero_Gothaimbara", "x": 14.69, "y": 21.18, "yaw": 137},
+  {"id": "theraputtabhaya", "model": "Hero_Theraputtabhaya", "x": 15.7, "y": 21.89, "yaw": 154},
+  {"id": "nandhimitta", "model": "Hero_Nandhimitta", "x": 16.88, "y": 22.25, "yaw": 171},
+  {"id": "mahasona", "model": "Hero_Mahasona", "x": 18.12, "y": 22.25, "yaw": 189},
+  {"id": "khanjadeva", "model": "Hero_Khanjadeva", "x": 19.3, "y": 21.89, "yaw": 206},
+  {"id": "phussadeva", "model": "Hero_Phussadeva", "x": 20.31, "y": 21.18, "yaw": 223},
+  {"id": "labhiyavasabha", "model": "Hero_Labhiyavasabha", "x": 21.07, "y": 20.21, "yaw": 241},
+  {"id": "suranimila", "model": "Hero_Suranimila", "x": 21.51, "y": 19.05, "yaw": 258},
+  {
+   "id": "prince",
+   "model": "Hero_Gemunu",
+   "x": 17.5,
+   "y": 26.5,
+   "yaw": 0,
+   "moves": [{"t": 0, "seconds": 7.2, "x": 18.6, "y": 33, "face": 0}],
+   "until": 7.5
+  }
+ ],
+ "shots": [
+  {
+   "t": 0,
+   "seconds": 6.6,
+   "a": {"x": 17.9, "y": 28, "h": 0.5, "distance": 4.6, "pitch": 14, "yaw": 8},
+   "b": {"x": 18.5, "y": 32, "h": 0.6, "distance": 6.5, "pitch": 18, "yaw": 4}
+  },
+  {
+   "t": 6.9,
+   "seconds": 5,
+   "a": {"x": 17.5, "y": 19.6, "h": 0.5, "distance": 13, "pitch": 20, "yaw": 200},
+   "b": {"x": 17.5, "y": 19.4, "h": 0.5, "distance": 10.5, "pitch": 17, "yaw": 194}
+  },
+  {
+   "t": 12.1,
+   "seconds": 3.6,
+   "a": {"x": 21.51, "y": 19.05, "h": 0.75, "distance": 3.2, "pitch": 7, "yaw": 300},
+   "b": {"x": 21.51, "y": 19.05, "h": 0.75, "distance": 2.9, "pitch": 6, "yaw": 297}
+  },
+  {
+   "t": 15.9,
+   "seconds": 5.6,
+   "a": {"x": 17.5, "y": 18.2, "h": 0.8, "distance": 3.2, "pitch": 7, "yaw": 186},
+   "b": {"x": 17.5, "y": 18.2, "h": 0.8, "distance": 2.8, "pitch": 6, "yaw": 182}
+  },
+  {
+   "t": 21.7,
+   "seconds": 5.6,
+   "a": {"x": 16.3, "y": 21.89, "h": 0.6, "distance": 5.2, "pitch": 9, "yaw": 20},
+   "b": {"x": 16.88, "y": 22.25, "h": 0.6, "distance": 4.8, "pitch": 8, "yaw": 10}
+  },
+  {
+   "t": 27.5,
+   "seconds": 5.2,
+   "a": {"x": 17.5, "y": 18.2, "h": 0.8, "distance": 3, "pitch": 7, "yaw": 174},
+   "b": {"x": 17.5, "y": 18.2, "h": 0.8, "distance": 2.7, "pitch": 6, "yaw": 178}
+  },
+  {
+   "t": 32.9,
+   "seconds": 8.1,
+   "a": {"x": 17.5, "y": 19.8, "h": 0.6, "distance": 8, "pitch": 13, "yaw": 182},
+   "b": {"x": 17.5, "y": 19.4, "h": 0.5, "distance": 15, "pitch": 24, "yaw": 180}
+  }
+ ],
+ "captions": [
+  {"t": 7.2, "seconds": 4.6, "speaker": "name.spearman", "text": "ch61.end1"},
+  {"t": 12.3, "seconds": 3.2, "speaker": "name.suranimila", "text": "ch61.end2"},
+  {"t": 16.1, "seconds": 5.2, "speaker": "name.kavantissa", "text": "ch61.end3"},
+  {"t": 21.9, "seconds": 5.2, "speaker": "name.labhiyavasabha", "text": "ch61.end4"},
+  {"t": 27.7, "seconds": 4.8, "speaker": "name.kavantissa", "text": "ch61.end5"},
+  {"t": 33.3, "seconds": 4.4, "speaker": "name.kavantissa", "text": "ch61.end6"}
+ ],
+ "sounds": []
+}

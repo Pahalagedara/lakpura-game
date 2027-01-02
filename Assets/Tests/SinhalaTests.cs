@@ -87,8 +87,9 @@ public class SinhalaTests
     [TestCase("King Tissa has fallen, and will return at the palace in 45 seconds")]
     [TestCase("12:05   |   3 defeated   |   2 lost\n900 resources gathered")]
     [TestCase("100F 50W 20G")]
-    [TestCase("Chapter 6: රජවරු")]
+    [TestCase("Chapter 6.2: රජවරු")]
     [TestCase("Finish chapter 3 first")]
+    [TestCase("Finish chapter 6.1 first")]
     public void PutTogetherMessages(string english)
     {
         string s = Texts.Ui(english);
