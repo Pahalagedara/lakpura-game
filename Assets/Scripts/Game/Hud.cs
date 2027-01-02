@@ -25,7 +25,8 @@ namespace Lakpura
         readonly RectTransform safe, game;
         readonly Text[] stock = new Text[3];
         readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats;
-        readonly Image toastBox, info, actions, boxSelect, progressBack, progressFill, boxButton;
+        readonly Image toastBox, info, actions, progressBack, progressFill, circleButton;
+        readonly CircleGraphic circle;
         readonly GameObject menu, pause, end, chapterWon, closeButton, exit;
         readonly Button idleButton;
         readonly Minimap minimap;
@@ -47,7 +48,9 @@ namespace Lakpura
         {
             this.root = root;
             canvas = UiKit.Canvas();
-            boxSelect = UiKit.Box(canvas.transform, "Selection box", new Color(0.6f, 1f, 0.5f, 0.22f), false);
+            circle = UiKit.Group(canvas.transform, "Selection circle").gameObject.AddComponent<CircleGraphic>();
+            circle.color = new Color(0.6f, 1f, 0.5f, 0.2f);
+            circle.raycastTarget = false;
             var under = UiKit.Group(canvas.transform, "Cut scene");
             UiKit.Fill(under);
             safe = UiKit.Group(canvas.transform, "Safe area");
@@ -94,9 +97,9 @@ namespace Lakpura
             minimap = pic.gameObject.AddComponent<Minimap>();
             minimap.Init(root);
 
-            var box = UiKit.MakeButton(game, "Box select", 17, UiKit.Button, ToggleBox);
-            UiKit.Place(box, 0, 0, 10, 240, 110, 48);
-            boxButton = (Image)box.targetGraphic;
+            var ring = UiKit.MakeButton(game, "Circle select", 17, UiKit.Button, ToggleCircle);
+            UiKit.Place(ring, 0, 0, 10, 240, 126, 48);
+            circleButton = (Image)ring.targetGraphic;
 
             // Selection details
             info = UiKit.Box(game, "Info", UiKit.Panel);
@@ -309,7 +312,7 @@ namespace Lakpura
 
         void NextSound() { root.Sfx.NextMode(); soundLabel.text = root.Sfx.ModeName; }
 
-        void ToggleBox() { root.Controls.BoxNext = !root.Controls.BoxNext; }
+        void ToggleCircle() { root.Controls.CircleNext = !root.Controls.CircleNext; }
 
         // ---------------------------------------------------------------- Per frame
 
@@ -321,14 +324,14 @@ namespace Lakpura
                 toastTime -= dt;
                 if (toastTime <= 0) toastBox.gameObject.SetActive(false);
             }
-            DrawBox();
+            DrawCircle();
             sceneUi.Update(dt);
             if (!root.InGame) return;
             if (sureOf != 0 && Time.unscaledTime >= sureUntil) { sureOf = 0; Refresh(); }
             Story.Update();
             infoGroup.alpha = actionsGroup.alpha = Story.Talking ? 0 : 1; // the dialogue box sits on top of them
             minimap.Tick(dt);
-            boxButton.color = root.Controls.BoxNext ? UiKit.Accent : UiKit.Button;
+            circleButton.color = root.Controls.CircleNext ? UiKit.Accent : UiKit.Button;
 
             refreshTimer -= dt;
             if (!dirty && refreshTimer > 0) return;
@@ -355,14 +358,15 @@ namespace Lakpura
 
         static void Set(Text t, string s) { if (t.text != s) t.text = s; }
 
-        void DrawBox()
+        void DrawCircle()
         {
-            bool on = root.InGame && root.Controls.BoxActive;
-            if (boxSelect.gameObject.activeSelf != on) boxSelect.gameObject.SetActive(on);
+            bool on = root.InGame && root.Controls.CircleActive;
+            if (circle.gameObject.activeSelf != on) circle.gameObject.SetActive(on);
             if (!on) return;
             float k = 1f / canvas.scaleFactor;
-            Vector2 a = root.Controls.BoxStart, b = root.Controls.BoxEnd;
-            UiKit.Place(boxSelect, 0, 0, Mathf.Min(a.x, b.x) * k, Mathf.Min(a.y, b.y) * k, Mathf.Abs(a.x - b.x) * k, Mathf.Abs(a.y - b.y) * k);
+            Vector2 m = root.Controls.CircleMiddle;
+            float r = root.Controls.CircleRadius;
+            UiKit.Place(circle, 0, 0, (m.x - r) * k, (m.y - r) * k, 2 * r * k, 2 * r * k);
         }
 
         void FitSafeArea()

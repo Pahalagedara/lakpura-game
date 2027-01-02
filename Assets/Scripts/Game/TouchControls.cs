@@ -9,13 +9,13 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 namespace Lakpura
 {
     /// <summary>
-    /// One finger: tap to select or command, drag to pan, hold then drag to box-select.
+    /// One finger: tap to select or command, drag to pan, hold then drag to select in a circle around that place.
     /// Two fingers: pinch to zoom, drag to pan. In the editor the left mouse button acts as a finger,
     /// the wheel zooms and WASD or the arrow keys pan.
     /// </summary>
     public class TouchControls
     {
-        enum Mode { None, Press, Pan, Box, Ghost, Pinch, Ignore }
+        enum Mode { None, Press, Pan, Circle, Ghost, Pinch, Ignore }
 
         const float HoldTime = 0.35f;
 
@@ -26,11 +26,12 @@ namespace Lakpura
         float pressTime, pinchDist;
         readonly List<RaycastResult> uiHits = new List<RaycastResult>();
 
-        public bool BoxActive { get { return mode == Mode.Box; } }
-        public Vector2 BoxStart { get { return start; } }
-        public Vector2 BoxEnd { get; private set; }
-        /// <summary>Turned on by the Box button: the next one-finger drag selects instead of panning.</summary>
-        public bool BoxNext;
+        public bool CircleActive { get { return mode == Mode.Circle; } }
+        /// <summary>The circle's middle is where the finger came down; it reaches to where the finger is now.</summary>
+        public Vector2 CircleMiddle { get { return start; } }
+        public float CircleRadius { get; private set; }
+        /// <summary>Turned on by the Circle select button: the next one-finger drag selects instead of panning.</summary>
+        public bool CircleNext;
 
         static float DragThreshold { get { return Mathf.Max(12f, Screen.height * 0.018f); } }
 
@@ -40,7 +41,7 @@ namespace Lakpura
             if (!EnhancedTouchSupport.enabled) EnhancedTouchSupport.Enable();
         }
 
-        public void Cancel() { mode = Mode.None; BoxNext = false; }
+        public void Cancel() { mode = Mode.None; CircleNext = false; }
 
         public void Update(float dt)
         {
@@ -103,22 +104,22 @@ namespace Lakpura
                 {
                     if (moved) mode = root.OverGhost(grab) ? Mode.Ghost : Mode.Pan;
                 }
-                else if ((moved && BoxNext) || (!moved && pressTime > HoldTime)) { mode = Mode.Box; BoxEnd = pos; }
+                else if ((moved && CircleNext) || (!moved && pressTime > HoldTime)) mode = Mode.Circle;
                 else if (moved) mode = Mode.Pan;
             }
             if (mode == Mode.Pan) root.Cam.MoveBy(grab - root.Cam.GroundPoint(pos));
-            else if (mode == Mode.Box) BoxEnd = pos;
+            else if (mode == Mode.Circle) CircleRadius = (pos - start).magnitude;
             else if (mode == Mode.Ghost) root.MoveGhost(root.Cam.GroundPoint(pos));
         }
 
         void Release(Vector2 pos)
         {
             if (mode == Mode.Press) root.Tap(pos);
-            else if (mode == Mode.Box)
+            else if (mode == Mode.Circle)
             {
-                BoxNext = false;
+                CircleNext = false;
                 // A long press without a drag still counts as a tap
-                if ((pos - start).magnitude < DragThreshold) root.Tap(pos); else root.SelectBox(start, pos);
+                if ((pos - start).magnitude < DragThreshold) root.Tap(pos); else root.SelectCircle(start, (pos - start).magnitude);
             }
         }
 

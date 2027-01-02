@@ -406,20 +406,19 @@ namespace Lakpura
             if (SelectedBuilding != 0 && Sim.Get(SelectedBuilding) == null) { SelectedBuilding = 0; hud.Refresh(); }
         }
 
-        public void SelectBox(Vector2 a, Vector2 b)
+        /// <summary>Selects the player's people inside a circle on the screen.</summary>
+        public void SelectCircle(Vector2 middle, float radius)
         {
-            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), y0 = Mathf.Min(a.y, b.y), y1 = Mathf.Max(a.y, b.y);
             var found = new List<Unit>();
             bool soldiers = false;
             foreach (var u in Sim.Units)
             {
                 if (u.Owner != 0) continue;
-                var p = Cam.ToScreen(u.X, 0.4f, u.Z);
-                if (p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue;
+                if (((Vector2)Cam.ToScreen(u.X, 0.4f, u.Z) - middle).magnitude > radius) continue;
                 found.Add(u);
                 soldiers |= u.IsMilitary;
             }
-            if (soldiers) found.RemoveAll(u => !u.IsMilitary); // soldiers win over villagers and monks caught in the box
+            if (soldiers) found.RemoveAll(u => !u.IsMilitary); // soldiers win over villagers and monks caught in the circle
             if (found.Count > 0) Select(found);
         }
 
