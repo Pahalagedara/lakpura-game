@@ -1,0 +1,12 @@
+{
+ "id": "chapter6",
+ "title": "ch6.title",
+ "tag": "tag.chronicle",
+ "date": "ch6.date",
+ "intro": "ch6.intro",
+ "win": "ch6.win",
+ "sides": [
+  {"mission": "chapter6_dutugemunu", "name": "ch6.side_d", "text": "ch6.side_d_text", "portrait": "Hero_Dutugemunu"},
+  {"mission": "chapter6_elara", "name": "ch6.side_e", "text": "ch6.side_e_text", "portrait": "Hero_Elara"}
+ ]
+}

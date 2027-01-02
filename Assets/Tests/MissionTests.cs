@@ -160,7 +160,7 @@ public class MissionTests
     [Test]
     public void Map_IsRoundAndEverythingIsOnIt()
     {
-        var all = new List<Simulation> { Begin(), Begin2(), Begin3(0), MissionRunner.Start(Story.Mission("chapter4"), null), MissionRunner.Start(Story.Mission("chapter5"), null) };
+        var all = new List<Simulation> { Begin(), Begin2(), Begin3(0), MissionRunner.Start(Story.Mission("chapter4"), null), MissionRunner.Start(Story.Mission("chapter5"), null), MissionRunner.Start(Story.Mission("chapter6_dutugemunu"), null), MissionRunner.Start(Story.Mission("chapter6_elara"), null) };
         for (int seed = 1; seed <= 8; seed++) all.Add(Simulation.NewGame(seed * 1000, Difficulty.Normal));
         foreach (var sim in all)
         {
@@ -542,7 +542,7 @@ public class MissionTests
     public void EveryCutScene_IsComplete()
     {
         int n = 0;
-        foreach (string id in Story.Chapters)
+        foreach (string id in Story.Missions())
             foreach (string scene in Scenes(Story.Mission(id)))
             {
                 n++;
@@ -592,10 +592,14 @@ public class MissionTests
     [Test]
     public void EveryChapter_HasAllItsTexts()
     {
-        foreach (string id in Story.Chapters)
+        var all = Story.Missions();
+        foreach (string id in Story.Chapters) if (!all.Contains(id)) all.Add(id);
+        foreach (string id in all)
         {
             var m = Story.Mission(id);
             var keys = new List<string> { m.title, m.intro, m.tag, m.date, m.win };
+            foreach (var s in m.sides) { keys.Add(s.name); keys.Add(s.text); Assert.IsNotNull(Catalog.Get.Icon(s.portrait), s.portrait); }
+            foreach (var l in m.ending) Assert.IsTrue(string.IsNullOrEmpty(l.portrait) || Catalog.Get.Icon(l.portrait) != null, "no picture of " + l.portrait);
             foreach (var l in m.lose) keys.Add(l.text);
             foreach (var s in m.steps) { keys.Add(s.objective); foreach (var c in s.choices) keys.Add(c.text); foreach (var t in s.tasks) keys.Add(t.objective); }
             foreach (var d in m.dialogues) foreach (var l in d.lines) { keys.Add(l.speaker); keys.Add(l.text); }
@@ -608,7 +612,7 @@ public class MissionTests
     [Test]
     public void Openings_EndWhereTheMissionStarts()
     {
-        foreach (string id in Story.Chapters)
+        foreach (string id in Story.Missions())
         {
             var m = Story.Mission(id);
             if (string.IsNullOrEmpty(m.opening)) continue;
