@@ -24,8 +24,8 @@ namespace Lakpura
         readonly Canvas canvas;
         readonly RectTransform safe, game;
         readonly Text[] stock = new Text[3];
-        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats;
-        readonly Image toastBox, info, actions, progressBack, progressFill, circleButton;
+        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats, circleText;
+        readonly Image toastBox, info, actions, progressBack, progressFill, circleButton, circleRim;
         readonly CircleGraphic circle;
         readonly GameObject menu, pause, end, chapterWon, closeButton, exit;
         readonly Button idleButton;
@@ -97,9 +97,26 @@ namespace Lakpura
             minimap = pic.gameObject.AddComponent<Minimap>();
             minimap.Init(root);
 
-            var ring = UiKit.MakeButton(game, "Circle select", 17, UiKit.Button, ToggleCircle);
-            UiKit.Place(ring, 0, 0, 10, 240, 126, 48);
-            circleButton = (Image)ring.targetGraphic;
+            // Circle select: round like what it draws, with soldiers in a ring
+            var select = UiKit.MakeButton(game, "", 17, UiKit.Accent, ToggleCircle);
+            var rim = UiKit.Place(select, 0, 0, 0, 0, 92, 92);
+            rim.pivot = new Vector2(0.5f, 0.5f); // it swells around its middle
+            rim.anchoredPosition = new Vector2(58, 284);
+            circleRim = (Image)select.targetGraphic;
+            circleButton = UiKit.Disc(select.transform, "Face", UiKit.Button);
+            UiKit.Fill(circleButton, 4);
+            circleRim.sprite = circleButton.sprite;
+            circleRim.type = Image.Type.Simple;
+            var ring = UiKit.Group(select.transform, "Ring").gameObject.AddComponent<CircleGraphic>();
+            ring.color = new Color(0.6f, 1f, 0.5f, 0.16f);
+            ring.raycastTarget = false;
+            UiKit.Fill(ring, 11);
+            UiKit.Place(UiKit.Picture(select.transform, Catalog.UnitIcon(UnitType.Archer)), 0.5f, 0.5f, -14, 9, 58, 58);
+            UiKit.Place(UiKit.Picture(select.transform, Catalog.UnitIcon(UnitType.Spearman)), 0.5f, 0.5f, 11, 6, 72, 72);
+            var tag = UiKit.Box(select.transform, "Name", new Color(0.10f, 0.07f, 0.05f, 0.92f), false);
+            UiKit.Place(tag, 0.5f, 0, 0, -6, 76, 24);
+            circleText = UiKit.Label(tag.transform, "Select", 16, TextAnchor.MiddleCenter, UiKit.Ink, true);
+            UiKit.Fill(circleText);
 
             // Selection details
             info = UiKit.Box(game, "Info", UiKit.Panel);
@@ -312,7 +329,11 @@ namespace Lakpura
 
         void NextSound() { root.Sfx.NextMode(); soundLabel.text = root.Sfx.ModeName; }
 
-        void ToggleCircle() { root.Controls.CircleNext = !root.Controls.CircleNext; }
+        void ToggleCircle()
+        {
+            root.Controls.CircleNext = !root.Controls.CircleNext;
+            if (root.Controls.CircleNext) Toast("Press in the middle of your people and drag outwards");
+        }
 
         // ---------------------------------------------------------------- Per frame
 
@@ -331,7 +352,11 @@ namespace Lakpura
             Story.Update();
             infoGroup.alpha = actionsGroup.alpha = Story.Talking ? 0 : 1; // the dialogue box sits on top of them
             minimap.Tick(dt);
-            circleButton.color = root.Controls.CircleNext ? UiKit.Accent : UiKit.Button;
+            bool ready = root.Controls.CircleNext || root.Controls.CircleActive; // waiting for the drag: green, and gently swelling
+            circleButton.color = ready ? UiKit.Good : UiKit.Button;
+            circleRim.color = ready ? new Color(0.75f, 1f, 0.67f) : UiKit.Accent;
+            circleRim.transform.localScale = Vector3.one * (ready ? 1.04f + 0.04f * Mathf.Sin(Time.unscaledTime * 6f) : 1f);
+            Set(circleText, ready ? "Drag" : "Select");
 
             refreshTimer -= dt;
             if (!dirty && refreshTimer > 0) return;

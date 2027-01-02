@@ -30,7 +30,7 @@ namespace Lakpura
         /// <summary>The circle's middle is where the finger came down; it reaches to where the finger is now.</summary>
         public Vector2 CircleMiddle { get { return start; } }
         public float CircleRadius { get; private set; }
-        /// <summary>Turned on by the Circle select button: the next one-finger drag selects instead of panning.</summary>
+        /// <summary>Turned on by the Select button: the next one-finger drag selects instead of panning.</summary>
         public bool CircleNext;
 
         static float DragThreshold { get { return Mathf.Max(12f, Screen.height * 0.018f); } }
