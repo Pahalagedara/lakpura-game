@@ -97,8 +97,8 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Units | Swordsman_Blue | 258 | 0.71 x 1.02 x 0.61 |
 | Units | Horseman_Blue | 378 | 0.59 x 1.56 x 1.80 |
 | Buildings | Palace_Blue | 336 | 3.08 x 3.25 x 3.00 |
-| Buildings | House_Blue | 78 | 1.85 x 1.38 x 1.75 |
-| Buildings | Storehouse_Blue | 188 | 1.81 x 1.69 x 1.75 |
+| Buildings | House_Blue | 624 | 1.92 x 1.54 x 1.79 |
+| Buildings | Storehouse_Blue | 922 | 1.79 x 2.17 x 1.74 |
 | Buildings | Wewa_Blue | 172 | 2.95 x 0.53 x 2.95 |
 | Buildings | Barracks_Blue | 236 | 2.85 x 1.78 x 2.85 |
 | Buildings | ElephantStable_Blue | 208 | 3.06 x 2.24 x 2.88 |
