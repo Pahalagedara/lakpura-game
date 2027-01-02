@@ -50,7 +50,7 @@ public class SinhalaTests
     {
         string table = string.Join("\n", All("ui").Select(e => e.en.ToLower()));
         var missing = new List<string>();
-        foreach (string file in new[] { "Game/Hud", "Game/GameRoot", "Game/StoryUi", "Game/StoryMap", "Game/CutsceneUi", "Sim/Simulation", "Sim/Duel" })
+        foreach (string file in new[] { "Game/Hud", "Game/GameRoot", "Game/StoryUi", "Game/StoryMap", "Game/CutsceneUi", "Game/KingdomsUi", "Sim/Friendship", "Sim/Simulation", "Sim/Duel" })
             foreach (string line in File.ReadAllLines("Assets/Scripts/" + file + ".cs"))
             {
                 if (file.StartsWith("Sim") && !line.Contains("return \"")) continue;
@@ -72,9 +72,10 @@ public class SinhalaTests
     [TestCase("House taken down. You get back 28 wood")]
     [TestCase("3 spearmen, 1 war elephant")]
     [TestCase("12 units")]
-    [TestCase("Destroy the enemy palace to win. Difficulty: Hard")]
-    [TestCase("Three kings are against you. Difficulty: Hard")]
-    [TestCase("Replaces your saved game. Difficulty: Hard")]
+    [TestCase("You gave 100 food and got 70 gold")]
+    [TestCase("Ruhunu agrees to peace")]
+    [TestCase("Mathota breaks the peace with you")]
+    [TestCase("House (Maya)")]
     [TestCase("70 s")]
     [TestCase("Enemy Palace")]
     [TestCase("Health 120/260   Attack 14\nLion's Call: Nearby soldiers hit 25% harder for 10 seconds")]
@@ -104,7 +105,7 @@ public class SinhalaTests
     [Test]
     public void NoLabelIsSetInEnglish()
     {
-        foreach (string file in new[] { "Hud", "GameRoot", "StoryUi", "StoryMap", "CutsceneUi" })
+        foreach (string file in new[] { "Hud", "GameRoot", "StoryUi", "StoryMap", "CutsceneUi", "KingdomsUi" })
             foreach (string line in File.ReadAllLines("Assets/Scripts/Game/" + file + ".cs"))
                 Assert.IsFalse(Regex.IsMatch(line, "\\.text = (?!.*Texts\\.).*\"[^\"]*[A-Za-z]{3}"), file + ": " + line.Trim());
     }

@@ -49,6 +49,7 @@ namespace Lakpura.Sim
         public int size, seed; // of the map; no size in saves from before there were big maps
         public bool realm;
         public bool[] peace = new bool[0];
+        public float[] feeling = new float[0], waits = new float[0];
         public KingData[] kings = new KingData[0];
         public string explored; // one 0 or 1 per tile
         public bool limited;
@@ -76,7 +77,7 @@ namespace Lakpura.Sim
             {
                 drought = Drought, appetite = Appetite, hunger = hunger, gatherBonus = GatherBonus,
                 dueling = Duel != null, duel = Duel ?? new Duel(),
-                size = Map.Size, seed = Seed, realm = Realm, peace = (bool[])peace.Clone(), kings = AIs.ConvertAll(a => a.Save()).ToArray(),
+                size = Map.Size, seed = Seed, realm = Realm, peace = (bool[])peace.Clone(), feeling = (float[])feeling.Clone(), waits = (float[])waits.Clone(), kings = AIs.ConvertAll(a => a.Save()).ToArray(),
                 nextId = nextId, time = Time, limited = Allowed != null,
                 tiles = Array.ConvertAll(Map.Tiles, t => (int)t), explored = PackExplored(),
                 players = Array.ConvertAll(Players, p => new SaveData.PlayerData
@@ -169,6 +170,8 @@ namespace Lakpura.Sim
             if (s.limited) { sim.Allowed = new HashSet<BuildingType>(); foreach (int t in s.allowed) sim.Allowed.Add((BuildingType)t); }
             foreach (int t in s.extraUnits) sim.ExtraUnits.Add((UnitType)t);
             foreach (var k in s.kings) sim.AIs.Add(new EnemyAI(sim, k));
+            if (s.feeling.Length > 0) { Array.Copy(s.feeling, sim.feeling, s.feeling.Length); Array.Copy(s.waits, sim.waits, s.waits.Length); }
+            else if (sim.Realm && s.kings.Length > 0) sim.FirstFeelings((Difficulty)s.kings[0].difficulty); // saved before there was friendship
             if (def != null) MissionRunner.Load(sim, def, s);
             sim.UnpackExplored(s.explored);
             sim.EnableFog();

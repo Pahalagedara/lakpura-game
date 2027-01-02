@@ -43,6 +43,9 @@ namespace Lakpura
         readonly Minimap minimap;
         public readonly StoryUi Story;
         readonly CutsceneUi sceneUi;
+        readonly KingdomsUi kingdoms;
+        readonly RoundButton kingdomsButton;
+        readonly RawImage ownFlag;
         Button continueButton, storyButton, realmButton, battleButton, learnButton, exitButton, settingsButton;
         Image mainPage, storyPage, settingsPage, learnPage, realmPage;
         Button realmGo, realmNew;
@@ -101,6 +104,11 @@ namespace Lakpura
             idleText = UiKit.Label(badge.transform, "", 19, TextAnchor.MiddleCenter, new Color(0.12f, 0.08f, 0.05f), true);
             UiKit.Fill(idleText);
 
+            kingdomsButton = MakeRound("Kingdoms", 80, 1, 1, -330, -50, () => kingdoms.Show(!kingdoms.Open));
+            ((RectTransform)kingdomsButton.Name.transform.parent).sizeDelta = new Vector2(88, 24);
+            ownFlag = UiKit.Picture(kingdomsButton.Inside, null);
+            UiKit.Place(ownFlag, 0.5f, 0.5f, 0, 5, 54, 54);
+
             // Minimap
             var mapBack = UiKit.Disc(game, "Minimap back", new Color(0.13f, 0.10f, 0.08f, 1f));
             var mr = UiKit.Place(mapBack, 0, 0, 0, 0, 212, 212);
@@ -145,6 +153,8 @@ namespace Lakpura
             for (int i = 0; i < 12; i++) buttons.Add(MakeAction(actions.transform));
             infoGroup = info.gameObject.AddComponent<CanvasGroup>();
             actionsGroup = actions.gameObject.AddComponent<CanvasGroup>();
+
+            kingdoms = new KingdomsUi(root, game);
 
             toastBox = UiKit.Box(safe, "Toast", UiKit.Panel, false);
             UiKit.Place(toastBox, 0.5f, 1, 0, -72, 560, Texts.Language == "en" ? 44 : 62);
@@ -224,7 +234,7 @@ namespace Lakpura
             UiKit.Place(UiKit.Label(mainPage.transform, "LAKPURA", 58, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -18, 500, 70);
             continueButton = Choice(mainPage.transform, "Continue", "", UiKit.Good, root.ContinueMission);
             storyButton = Choice(mainPage.transform, "Story", "Play the chapters in order", UiKit.Button, () => ShowPage(storyPage));
-            battleButton = Choice(mainPage.transform, "Single battle", "", UiKit.Button, root.StartBattle);
+            battleButton = Choice(mainPage.transform, "Single battle", "Destroy the enemy palace to win", UiKit.Button, root.StartBattle);
             realmButton = Choice(mainPage.transform, "Four Kingdoms", "A long game on a big map", UiKit.Button, () => ShowPage(realmPage));
             learnButton = Choice(mainPage.transform, "Learn to play", "Three short lessons", UiKit.Button, () => ShowPage(learnPage));
 #if !UNITY_IOS // iPhone apps don't close themselves
@@ -244,15 +254,16 @@ namespace Lakpura
                 UiKit.Place(lessons[i], 0.5f, 1, 0, -100 - i * 104, 500, 92);
             }
 
-            realmPage = SubPage(back.transform, "Four Kingdoms", 484);
+            realmPage = SubPage(back.transform, "Four Kingdoms", 530);
             int mine = root.Kingdom;
             Action<int> markMine = null;
-            markMine = Setting(realmPage.transform, "Which kingdom do you rule?", -100, Defs.Kingdoms.ConvertAll(k => k.Name).ToArray(), i => { mine = i; markMine(i); });
+            markMine = Setting(realmPage.transform, "Which kingdom do you rule?", -100, Defs.Kingdoms.ConvertAll(k => k.Name).ToArray(), i => { mine = i; markMine(i); }, Defs.Kingdoms.ConvertAll(k => Catalog.Get.FlagIcon(k.Name, 0)).ToArray());
             markMine(mine);
-            UiKit.Place(UiKit.Label(realmPage.transform, "Defeat all the other kings to win. You are always blue", 18, TextAnchor.MiddleCenter, UiKit.Muted), 0.5f, 1, 0, -226, MenuWidth - 32, 32);
+            UiKit.Place(UiKit.Label(realmPage.transform, "Defeat all the other kings to win. You are always blue", 18, TextAnchor.MiddleCenter, UiKit.Muted), 0.5f, 1, 0, -272, MenuWidth - 32, 32);
             realmGo = Choice(realmPage.transform, "Continue", "From where you stopped", UiKit.Good, root.ContinueRealm);
-            UiKit.Place(realmGo, 0.5f, 1, 0, -270, 500, 92);
+            UiKit.Place(realmGo, 0.5f, 1, 0, -316, 500, 92);
             realmNew = Choice(realmPage.transform, "New game", "", UiKit.Button, () => root.StartRealm(mine));
+            foreach (var b in new[] { battleButton, realmButton, realmNew }) AddBadge(b);
 
             settingsPage = SubPage(back.transform, "Settings", 410);
             // Each language is called by its own name, so that anyone can find the way back
@@ -272,16 +283,31 @@ namespace Lakpura
 
         static readonly string[] LevelNames = { "Easy", "Normal", "Hard" };
 
-        /// <summary>The difficulty is chosen in the settings only. The buttons that start a game with it say which it is.</summary>
+        static readonly Color[] LevelColors = { new Color(0.36f, 0.66f, 0.27f), UiKit.Accent, new Color(0.78f, 0.27f, 0.20f) };
+        readonly List<Image> badges = new List<Image>();
+
+        /// <summary>A small coloured plate at the end of a button that starts a game with the chosen difficulty.</summary>
+        void AddBadge(Button b)
+        {
+            var plate = UiKit.Box(b.transform, "Difficulty plate", UiKit.Accent, false);
+            UiKit.Place(plate, 1, 1, -10, -10, 84, 28);
+            UiKit.Fill(UiKit.Label(plate.transform, LevelNames[0], 16, TextAnchor.MiddleCenter, Color.white, true), 2);
+            badges.Add(plate);
+        }
+
+        /// <summary>The difficulty is chosen in the settings only. The buttons that start a game with it show which it is.</summary>
         void ShowLevel()
         {
-            string level = LevelNames[(int)root.Difficulty];
-            About(battleButton, "Destroy the enemy palace to win. Difficulty: " + level);
-            About(realmNew, (Lakpura.Story.HasRealm ? "Replaces your saved game. Difficulty: " : "Three kings are against you. Difficulty: ") + level);
+            foreach (var b in badges)
+            {
+                b.color = LevelColors[(int)root.Difficulty];
+                b.GetComponentInChildren<Text>(true).text = Texts.Ui(LevelNames[(int)root.Difficulty]);
+            }
+            About(realmNew, Lakpura.Story.HasRealm ? "Replaces your saved game" : "Three kings are against you");
         }
 
         /// <summary>A heading with buttons side by side, of which one is chosen. Returns what marks the chosen one.</summary>
-        static Action<int> Setting(Transform page, string heading, float y, string[] names, Action<int> choose)
+        static Action<int> Setting(Transform page, string heading, float y, string[] names, Action<int> choose, Texture2D[] pictures = null)
         {
             UiKit.Place(UiKit.Label(page, heading, 20, TextAnchor.MiddleLeft, UiKit.Ink, true), 0.5f, 1, 0, y, 500, 32);
             var all = new Button[names.Length];
@@ -290,7 +316,10 @@ namespace Lakpura
             {
                 int k = i;
                 all[i] = UiKit.MakeButton(page, names[i], 22, UiKit.Button, () => choose(k));
-                UiKit.Place(all[i], 0.5f, 1, -250f + wide * 0.5f + i * (wide + 10f), y - 40, wide, 72);
+                UiKit.Place(all[i], 0.5f, 1, -250f + wide * 0.5f + i * (wide + 10f), y - 40, wide, pictures != null ? 118 : 72);
+                if (pictures == null) continue;
+                UiKit.Place(UiKit.Picture(all[i].transform, pictures[i]), 0.5f, 1, 0, -2, 80, 80);
+                UiKit.Place(all[i].GetComponentInChildren<TMPro.TMP_Text>(), 0.5f, 0, 0, 4, wide, 34);
             }
             return chosen => { for (int i = 0; i < all.Length; i++) all[i].targetGraphic.color = i == chosen ? UiKit.Good : UiKit.Button; };
         }
@@ -384,8 +413,8 @@ namespace Lakpura
                 if (b != continueButton || any) UiKit.Place(b, 0.5f, 1, 0, -100 - row++ * step, 500, step - 10);
             bool realm = Lakpura.Story.HasRealm;
             realmGo.gameObject.SetActive(realm);
-            UiKit.Place(realmPage, 0.5f, 0.5f, 0, 0, MenuWidth, realm ? 484 : 380);
-            UiKit.Place(realmNew, 0.5f, 1, 0, realm ? -374 : -270, 500, 92);
+            UiKit.Place(realmPage, 0.5f, 0.5f, 0, 0, MenuWidth, realm ? 530 : 426);
+            UiKit.Place(realmNew, 0.5f, 1, 0, realm ? -420 : -316, 500, 92);
             UiKit.Place(settingsButton, 0.5f, 1, exitButton != null ? -128 : 0, -112 - row * step, 244, 68);
             if (exitButton != null) UiKit.Place(exitButton, 0.5f, 1, 128, -112 - row * step, 244, 68);
             UiKit.Place(mainPage, 0.5f, 0.5f, 0, 0, MenuWidth, 200 + row * step);
@@ -405,7 +434,13 @@ namespace Lakpura
             toastTime = 0;
         }
 
-        public void ShowGame() { Story.HideAll(); Show(null); game.gameObject.SetActive(true); Refresh(); }
+        public void ShowGame()
+        {
+            Story.HideAll(); Show(null); game.gameObject.SetActive(true); Refresh();
+            kingdoms.Show(false);
+            kingdomsButton.Button.gameObject.SetActive(root.Sim.Realm);
+            if (root.Sim.Realm) ownFlag.texture = Catalog.Get.FlagIcon(root.Sim.Players[0].Name, 0);
+        }
         /// <summary>Bars and captions in place of the game's controls. 'cut': it was skipped.</summary>
         public void ShowScene(bool on, bool cut = false) { game.gameObject.SetActive(!on); sceneUi.Show(on, cut); Refresh(); }
         /// <summary>Asks before leaving, or goes back to the main menu.</summary>
@@ -488,6 +523,7 @@ namespace Lakpura
             idle.Button.gameObject.SetActive(resting > 0);
             Set(idleText, resting.ToString());
             UpdateInfo();
+            kingdoms.Update();
             foreach (var b in buttons)
             {
                 if (b.Click == null) continue;

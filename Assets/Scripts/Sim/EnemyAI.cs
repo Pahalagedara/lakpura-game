@@ -214,6 +214,15 @@ namespace Lakpura.Sim
             }
         }
 
+        /// <summary>Peace: soldiers who are out walk back.</summary>
+        internal void ComeHome()
+        {
+            var palace = sim.Buildings.Find(b => !b.Dead && b.Owner == me && b.Type == BuildingType.Palace);
+            if (palace == null) return;
+            var away = sim.Units.FindAll(u => !u.Dead && u.Owner == me && u.IsMilitary && u.Tower == 0 && Simulation.Dist(u, palace) > 25f);
+            if (away.Count > 0) sim.CmdMove(me, away, palace.X, palace.Z, false);
+        }
+
         void Defend(List<Unit> army, Building palace)
         {
             Unit threat = null;

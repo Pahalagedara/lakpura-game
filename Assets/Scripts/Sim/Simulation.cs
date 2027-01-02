@@ -558,6 +558,7 @@ namespace Lakpura.Sim
             RemoveDead();
             UpdateVision(dt);
             UpdatePopulation();
+            StepFriendship(dt);
             if (Mission != null) Mission.Step(dt); else CheckWinner();
         }
 
@@ -810,6 +811,7 @@ namespace Lakpura.Sim
                 {
                     Players[attackerOwner].Kills++;
                     Players[u.Owner].Losses++;
+                    Remember(u, attackerOwner);
                     ReleaseFarm(u);
                     Emit(EventKind.UnitDied, u);
                     if (u.Owner == 0 && Mission != null && Mission.Returns(u.Type)) Emit(EventKind.HeroFell, u);
@@ -817,6 +819,7 @@ namespace Lakpura.Sim
                 else
                 {
                     if (((Building)target).Type == BuildingType.Palace) Players[target.Owner].BeatenBy = attackerOwner;
+                    Remember(target, attackerOwner);
                     Emit(EventKind.BuildingDestroyed, target);
                 }
             }

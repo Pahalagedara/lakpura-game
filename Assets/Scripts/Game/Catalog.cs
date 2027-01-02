@@ -57,16 +57,32 @@ namespace Lakpura
         public Transform Spawn(string name, Transform parent, int owner)
         {
             var t = Spawn(name, parent);
-            if (owner < 4) return t;
+            if (owner >= 4) Paint(t, owner);
+            return t;
+        }
+
+        /// <summary>The flag of a kingdom. There is one model of each, with a blue cloth.</summary>
+        public Transform Flag(string kingdom, Transform parent, int owner)
+        {
+            var t = Spawn("Flag_" + kingdom, parent);
+            if (owner != 0) Paint(t, owner);
+            t.gameObject.AddComponent<FlagWave>();
+            return t;
+        }
+
+        /// <summary>The picture of that flag, in the colour of its owner.</summary>
+        public Texture2D FlagIcon(string kingdom, int owner) { return Icon("Flag_" + kingdom + (owner == 1 ? "_Red" : owner == 4 ? "_Green" : owner == 5 ? "_Yellow" : "")); }
+
+        static void Paint(Transform t, int owner)
+        {
             var all = t.GetComponentsInChildren<Renderer>();
             Material paint;
             if (!paints.TryGetValue(owner, out paint) || paint == null)
             {
                 paint = paints[owner] = new Material(all[0].sharedMaterial);
-                paint.SetTexture("_BaseMap", Resources.Load<Texture2D>("Teams/Palette_" + (owner == 4 ? "Green" : "Yellow")));
+                paint.SetTexture("_BaseMap", Resources.Load<Texture2D>("Teams/Palette_" + (owner == 1 ? "Red" : owner == 4 ? "Green" : "Yellow")));
             }
             foreach (var r in all) r.sharedMaterial = paint;
-            return t;
         }
 
         /// <summary>The mesh of a model, before anything moved it.</summary>

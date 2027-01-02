@@ -22,9 +22,20 @@ Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (M
 2. [x] **Kings with a style each.** They attack a different neighbour each time
    - [x] Speed test on a phone with a MediaTek MT6835, 4 GB and a 720 x 1600 screen: 60 fps in a large town and with 82 soldiers fighting around the palace, about 380 MB, battery from 32 to 36 °C in short tests while charging
    - [ ] The same after an hour of play, and zoomed out as far as it goes
-3. [ ] **Friendship:** gifts, trade, promises, free villages, peace between two other kings
+3. [ ] **Friendship**
+   - [x] The Kingdoms button: what each king thinks of you, gifts, asking for peace, trade, and breaking the peace
+   - [ ] Kings who ask the player for peace or help
+   - [ ] Free villages to help or capture
+   - [ ] Peace between two other kings, and friends who fight on your side
 4. [ ] **Day and night, fear and ghosts,** and three healers: wedagedara (wounds, fever, snake bites), yakadura (fear, with a night ceremony), monk (calm)
 5. [ ] **Seasons, events, a fourth age and the ways to win:** defeat all, a great dagoba, survive 20 years, or One Island: all four are friends and face one great danger together
+
+## Trust
+
+Each king trusts the player from 0 to 100. 40 is enough for peace, 50 for trade, 70 makes a friend and 90 a brother kingdom; friends pay more when they trade. Below 12 a king breaks the peace himself.
+
+- **Up:** gifts (Pihiti likes food, Ruhunu gold, Maya wood, Mathota gold most of all), trade, time at peace, a common enemy. Ruhunu also counts the player's soldiers.
+- **Down:** killing their people, destroying buildings, gifts to their enemies, being the friend of their enemy, and breaking the peace with anyone.
 
 ## Rules
 
@@ -45,6 +56,8 @@ Main kingdoms hold the land and fight each other. A player begins as a small lea
 
 - `Realm.cs` (kingdoms, `SetPeace`, falling), `RealmGenerator.cs` (map), `Simulation.NewRealm`, `RealmTests`.
 - Owners: 0 the player, 1, 4 and 5 kings, 2 neutral, 3 wild animals. Ask `sim.Hostile(a, b)` who fights whom; never compare owners.
+- Each palace flies the flag of its kingdom: the cloth has the colour of the owner, the sign tells the kingdom (wewa and lotus, swords, mountain and bow, ship; all our own idea). Made by `kingdom_flags.py` in the Blender folder, with the menu pictures.
 - Green and yellow are the blue models with `Resources/Teams/Palette_*.png`, where only the team's cell differs. If the palette changes, change these too.
 - The styles are `KingStyle` in `Defs.Kingdoms`; `EnemyAI` finds its own by the name of the kingdom. Single battles use the plain defaults.
+- `Friendship.cs` has the trust and what can be asked; the numbers are in `Defs` and in each `KingStyle`. `KingdomsUi.cs` is the page, `FriendshipTests` the tests.
 - Saved in `realm.json`, apart from the story, when the game is paused and every 2 minutes.

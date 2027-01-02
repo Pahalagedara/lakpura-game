@@ -18,6 +18,10 @@ namespace Lakpura.Sim
         public int GoldenArmy = 14;                  // and before the Golden Age
         public bool MansTowers;                      // archers stand on the towers
         public int ArmyBeforeStable = 99;            // keeps the other places for elephants
+        public float Trust = 30;                     // in others, at the beginning
+        public float[] Gifts = { 6, 6, 6 };          // how much 100 food, wood or gold pleases
+        public float Respect;                        // trust in someone with as many soldiers
+        public int Pays = 70;                        // for 100 of something else
         public UnitType? Likes;                      // trained first when nothing else is needed
     }
 
@@ -39,6 +43,7 @@ namespace Lakpura.Sim
             if (a == b) return;
             peace[a * Owners + b] = peace[b * Owners + a] = on;
             foreach (var g in Buildings) if (!g.Dead) OpenGate(g);
+            if (on) CallOff(a, b);
         }
 
         /// <summary>The owner numbers of kingdoms: the player, and then the computer kings. 2 and 3 are not for kingdoms.</summary>
@@ -67,6 +72,7 @@ namespace Lakpura.Sim
                 RealmGenerator.Generate(sim, sim.Seed, difficulty, here);
                 if (!sim.Connected(here) && attempt < 50) continue;
                 for (int i = 1; i < here.Count; i++) sim.AIs.Add(new EnemyAI(sim, Rulers[i], difficulty));
+                sim.FirstFeelings(difficulty);
                 sim.UpdatePopulation();
                 return sim;
             }

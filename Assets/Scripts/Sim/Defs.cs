@@ -95,14 +95,20 @@ namespace Lakpura.Sim
         public static readonly List<KingdomDef> Kingdoms = new List<KingdomDef>
         {
             new KingdomDef { Name = "Pihiti", DirX = 1, DirY = 1, // builds wewas and fields, and grows
-                Style = new KingStyle { FirstAttack = 1.3f, Between = 1.3f, Villagers = 4, Farms = 16, Reservoirs = 2, GoldenArmy = 8 } },    // north, also called Rajarata
+                Style = new KingStyle { FirstAttack = 1.3f, Between = 1.3f, Villagers = 4, Farms = 16, Reservoirs = 2, GoldenArmy = 8, Gifts = new float[] { 9, 6, 5 } } },    // north, also called Rajarata
             new KingdomDef { Name = "Ruhunu", DirX = -1, DirY = -1, // strong soldiers, early and often
-                Style = new KingStyle { FirstAttack = 0.7f, Between = 0.7f, Army = 1.3f, Villagers = -3, Towers = 1, Barracks = 3, ArmyFirst = 6, Likes = UnitType.Swordsman } },  // south
+                Style = new KingStyle { FirstAttack = 0.7f, Between = 0.7f, Army = 1.3f, Villagers = -3, Towers = 1, Barracks = 3, ArmyFirst = 6, Trust = 15, Gifts = new float[] { 5, 5, 7 }, Respect = 25, Likes = UnitType.Swordsman } },  // south
             new KingdomDef { Name = "Maya", DirX = 1, DirY = -1, // stays home behind towers full of archers
-                Style = new KingStyle { FirstAttack = 1.6f, Between = 1.6f, Army = 0.8f, Towers = 5, MansTowers = true, Likes = UnitType.Archer } },     // east
+                Style = new KingStyle { FirstAttack = 1.6f, Between = 1.6f, Army = 0.8f, Towers = 5, MansTowers = true, Gifts = new float[] { 5, 9, 6 }, Likes = UnitType.Archer } },     // east
             new KingdomDef { Name = "Mathota", DirX = -1, DirY = 1, // rich: gold pays for elephants
-                Style = new KingStyle { FirstAttack = 1.2f, Army = 0.9f, Villagers = 2, Gold = 0.14f, ArmyBeforeStable = 8, Likes = UnitType.Elephant } },  // west: the old port near Mannar
+                Style = new KingStyle { FirstAttack = 1.2f, Army = 0.9f, Villagers = 2, Gold = 0.14f, ArmyBeforeStable = 8, Trust = 32, Gifts = new float[] { 4, 4, 10 }, Pays = 82, Likes = UnitType.Elephant } },  // west: the old port near Mannar
         };
+        // Friendship between kingdoms: trust goes from 0 to 100
+        public const float PeaceFeeling = 40, TradeFeeling = 50, FriendFeeling = 70, BrotherFeeling = 90;
+        public const float WarFeeling = 12, PeaceBegins = 30; // below the first a king breaks the peace
+        public const int GiftSize = 100;
+        public const float GiftWait = 40, AskWait = 45, TradeWait = 20; // seconds until the next messenger
+        public const float JealousOfGift = 2, TradeTrust = 2;
         public const int CarryCapacity = 10;
         public const int WallLimit = 30;       // tiles of wall in one go
         public const float BreachSight = 9f;   // how far soldiers look for a wall or gate that keeps them out

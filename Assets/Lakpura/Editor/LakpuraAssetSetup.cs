@@ -43,7 +43,7 @@ namespace LakpuraPack
         }
 
         // The models in Rigs.cs
-        static readonly string[] Movable = { "Villager", "Spearman", "Swordsman", "Archer", "Horseman", "WarElephant", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Hero_DutugemunuMounted", "Hero_ElaraMounted", "Hero_Kavantissa", "Hero_Gemunu", "Hero_Nandhimitta", "Hero_Suranimila", "Hero_Mahasona", "Hero_Gothaimbara", "Hero_Theraputtabhaya", "Hero_Bharana", "Hero_Velusumana", "Hero_Khanjadeva", "Hero_Phussadeva", "Hero_Labhiyavasabha", "Hero_Valagamba", "Hero_Tanasiva", "Hero_Dathika", "Hero_Mahaculika", "Hero_Anula", "Hero_Somadevi", "RoyalChariot", "Monk", "SaplingBearers", "Cow_White", "Cow_Brown", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant" };
+        static readonly string[] Movable = { "Villager", "Spearman", "Swordsman", "Archer", "Horseman", "WarElephant", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Hero_DutugemunuMounted", "Hero_ElaraMounted", "Hero_Kavantissa", "Hero_Gemunu", "Hero_Nandhimitta", "Hero_Suranimila", "Hero_Mahasona", "Hero_Gothaimbara", "Hero_Theraputtabhaya", "Hero_Bharana", "Hero_Velusumana", "Hero_Khanjadeva", "Hero_Phussadeva", "Hero_Labhiyavasabha", "Hero_Valagamba", "Hero_Tanasiva", "Hero_Dathika", "Hero_Mahaculika", "Hero_Anula", "Hero_Somadevi", "RoyalChariot", "Monk", "SaplingBearers", "Cow_White", "Cow_Brown", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant", "Flag_Pihiti", "Flag_Ruhunu", "Flag_Maya", "Flag_Mathota" };
 
         void OnPreprocessModel()
         {
@@ -52,7 +52,7 @@ namespace LakpuraPack
             m.materialImportMode = ModelImporterMaterialImportMode.None; // prefabs share one material instead
             m.importAnimation = false;
             m.animationType = ModelImporterAnimationType.None;
-            m.isReadable = System.Array.IndexOf(Movable, Path.GetFileNameWithoutExtension(assetPath).Replace("_Blue", "").Replace("_Red", "")) >= 0; // Puppet.cs makes its poses while the game runs
+            m.isReadable = System.Array.IndexOf(Movable, Path.GetFileNameWithoutExtension(assetPath).Replace("_Blue", "").Replace("_Red", "")) >= 0; // Puppet.cs and FlagWave.cs make their shapes while the game runs
         }
 
         void OnPreprocessAudio()

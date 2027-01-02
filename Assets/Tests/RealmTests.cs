@@ -47,6 +47,16 @@ public class RealmTests
     }
 
     [Test]
+    public void EveryKingdomHasAFlag()
+    {
+        foreach (var k in Defs.Kingdoms)
+        {
+            Assert.IsNotNull(Catalog.Get.Icon("Flag_" + k.Name), k.Name);
+            Assert.IsNotNull(Catalog.Get.Model("Flag_" + k.Name), k.Name);
+        }
+    }
+
+    [Test]
     public void ThePlayerCanRuleAnyKingdom([Values(0, 1, 2, 3)] int mine)
     {
         var sim = World(1, 9, true, mine);

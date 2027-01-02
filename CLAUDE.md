@@ -166,4 +166,5 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Nature | Leopard | 456 | 0.25 x 0.71 x 1.61 |
 | Nature | Crocodile | 360 | 0.58 x 0.32 x 2.32 |
 | Nature | WildElephant | 324 | 0.77 x 1.52 x 2.06 |
+| Props | Flag_Pihiti, Flag_Ruhunu, Flag_Maya, Flag_Mathota | 1628 to 1802 | 1.20 x 3.01 x 0.18 |
 | Props | Seat | 108 | 0.84 x 1.23 x 0.73 |

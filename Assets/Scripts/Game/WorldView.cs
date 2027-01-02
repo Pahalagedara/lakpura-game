@@ -23,6 +23,7 @@ namespace Lakpura
             public string Wall;              // which wall model it shows, and how it's turned
             public Transform LeftDoor, RightDoor;
             public float Open;               // 0: the gate is shut
+            public Transform Flag;           // of a kingdom, beside its palace
         }
 
         public static Material Land, Ground, Bars, Ghost, Veil, Dry;
@@ -354,6 +355,15 @@ namespace Lakpura
                 t.rotation = Quaternion.Euler(0, b.Type == BuildingType.Rock ? b.Id * 67 % 360 : b.Turned ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
+            if (Sim.Realm && b.Type == BuildingType.Palace)
+            {
+                if (v.Flag == null)
+                {
+                    v.Flag = Catalog.Get.Flag(Sim.Players[b.Owner].Name, v.T, b.Owner);
+                    v.Flag.position = new Vector3(b.X + 1.75f, 0, b.Z - 1.75f); // to the right on the screen
+                }
+                v.Flag.rotation = Quaternion.Euler(0, 225f + 3f * Mathf.Sin(Time.time * 0.8f + b.Id), 0); // facing the camera
+            }
             if (b.Type == BuildingType.Wall && (v.Wall == null || wallsChanged)) ShapeWall(v, b);
             if (b.Type == BuildingType.Gate) SwingDoors(v, b);
             bool hidden = scene != null && (scene.Def.elsewhere || b.Type == BuildingType.SignalFire || (b.Owner == 0 && !scene.Def.keepBuildings)); // scenes bring their own fires
