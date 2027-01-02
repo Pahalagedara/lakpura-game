@@ -28,6 +28,9 @@ namespace Lakpura
             Release();
         }
 
+        /// <summary>How far the camera may go.</summary>
+        public void SetMap(int size) { mapSize = size; }
+
         public void LookAt(float x, float z) { focus = new Vector3(x, 0, z); Apply(); }
 
         public void MoveBy(Vector3 delta) { focus += new Vector3(delta.x, 0, delta.z); Apply(); }

@@ -19,8 +19,6 @@ namespace Lakpura
         public void Init(GameRoot root)
         {
             this.root = root;
-            tex = new Texture2D(MapGenerator.MapSize, MapGenerator.MapSize, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
-            GetComponent<RawImage>().texture = tex;
         }
 
         public void Ping(float x, float z) { pingX = (int)x; pingY = (int)z; pingUntil = Time.unscaledTime + 4f; }
@@ -40,6 +38,12 @@ namespace Lakpura
             if (drawn != root.Sim)
             {
                 drawn = root.Sim;
+                if (tex == null || tex.width != n)
+                {
+                    if (tex != null) Destroy(tex);
+                    tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+                    GetComponent<RawImage>().texture = tex;
+                }
                 ground = new Color32[n * n];
                 pixels = new Color32[n * n];
                 for (int i = 0; i < ground.Length; i++)
@@ -55,7 +59,8 @@ namespace Lakpura
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) 
                 if (!root.Sim.Seen(x, y)) pixels[y * n + x] = cloud;
                 else if (!root.Sim.InSight(x, y)) { var c = pixels[y * n + x]; pixels[y * n + x] = new Color32((byte)(c.r * 2 / 3), (byte)(c.g * 2 / 3), (byte)(c.b * 2 / 3), 255); }
-            foreach (var u in root.Sim.Units) if (root.Sim.InSight(u)) Dot((int)u.X, (int)u.Z, u.Owner == 0 ? new Color32(190, 225, 255, 255) : u.Owner == Simulation.Neutral ? new Color32(255, 214, 130, 255) : u.Owner == Simulation.Wild ? (u.Def.Temper > 0 ? new Color32(255, 130, 40, 255) : new Color32(206, 150, 92, 255)) : new Color32(255, 120, 100, 255));
+            int thick = n > 64 ? 2 : 1; // people still show on a big map
+            foreach (var u in root.Sim.Units) if (root.Sim.InSight(u)) for (int dot = 0; dot < thick * thick; dot++) Dot((int)u.X + dot % 2, (int)u.Z + dot / 2, u.Owner >= 4 ? Color32.Lerp(Team(u.Owner), new Color32(255, 255, 255, 255), 0.35f) : u.Owner == 0 ? new Color32(190, 225, 255, 255) : u.Owner == Simulation.Neutral ? new Color32(255, 214, 130, 255) : u.Owner == Simulation.Wild ? (u.Def.Temper > 0 ? new Color32(255, 130, 40, 255) : new Color32(206, 150, 92, 255)) : new Color32(255, 120, 100, 255));
 
             if (root.Sim.Mission != null)
             {
@@ -97,7 +102,7 @@ namespace Lakpura
             var rt = (RectTransform)transform;
             Vector2 p;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out p)) return;
-            float n = MapGenerator.MapSize;
+            float n = root.Sim.Map.Size;
             root.Cam.LookAt((p.x / rt.rect.width + 0.5f) * n, (p.y / rt.rect.height + 0.5f) * n);
             timer = 0;
         }

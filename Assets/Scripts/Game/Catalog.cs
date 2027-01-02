@@ -51,6 +51,24 @@ namespace Lakpura
             return t;
         }
 
+        static readonly Dictionary<int, Material> paints = new Dictionary<int, Material>();
+
+        /// <summary>A model in the colours of its owner. The pack has blue and red; the other kingdoms wear the blue models with another palette.</summary>
+        public Transform Spawn(string name, Transform parent, int owner)
+        {
+            var t = Spawn(name, parent);
+            if (owner < 4) return t;
+            var all = t.GetComponentsInChildren<Renderer>();
+            Material paint;
+            if (!paints.TryGetValue(owner, out paint) || paint == null)
+            {
+                paint = paints[owner] = new Material(all[0].sharedMaterial);
+                paint.SetTexture("_BaseMap", Resources.Load<Texture2D>("Teams/Palette_" + (owner == 4 ? "Green" : "Yellow")));
+            }
+            foreach (var r in all) r.sharedMaterial = paint;
+            return t;
+        }
+
         /// <summary>The mesh of a model, before anything moved it.</summary>
         public Mesh Model(string name) { return prefabByName[name].GetComponentInChildren<MeshFilter>().sharedMesh; }
 

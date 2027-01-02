@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 namespace Lakpura.Sim
 {
     public enum ResKind { Food, Wood, Gold }
@@ -89,6 +90,15 @@ namespace Lakpura.Sim
     {
         public const float Tick = 0.05f;       // simulation step: 20 per second
         public const int MaxPopulation = 60;   // keeps phones running smoothly
+        public const int KingPopulation = 40;  // of a computer king in Four Kingdoms
+        /// <summary>The player can rule any of them. North is up on the screen, which is along x and z.</summary>
+        public static readonly List<KingdomDef> Kingdoms = new List<KingdomDef>
+        {
+            new KingdomDef { Name = "Pihiti", DirX = 1, DirY = 1 },    // north, also called Rajarata
+            new KingdomDef { Name = "Ruhunu", DirX = -1, DirY = -1 },  // south
+            new KingdomDef { Name = "Maya", DirX = 1, DirY = -1 },     // east
+            new KingdomDef { Name = "Mathota", DirX = -1, DirY = 1 },  // west: the old port near Mannar
+        };
         public const int CarryCapacity = 10;
         public const int WallLimit = 30;       // tiles of wall in one go
         public const float BreachSight = 9f;   // how far soldiers look for a wall or gate that keeps them out

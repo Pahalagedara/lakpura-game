@@ -11,6 +11,7 @@ namespace Lakpura
         {
             public Transform T;
             public Entity E;
+            public int Owner;                // whose colours it wears
             public Vector3 Pos;
             public float Yaw = -999f, Phase;
             public bool Seen, Veiled, Withered;
@@ -241,9 +242,10 @@ namespace Lakpura
         Visual Get(Entity e, System.Func<Transform> make)
         {
             Visual v;
-            if (!visuals.TryGetValue(e.Id, out v))
+            if (visuals.TryGetValue(e.Id, out v) && v.Owner != e.Owner) { Forget(e.Id); v = null; } // it has changed sides
+            if (v == null)
             {
-                v = new Visual { E = e, T = make(), Pos = new Vector3(e.X, 0, e.Z), Phase = e.Id * 0.7f };
+                v = new Visual { E = e, Owner = e.Owner, T = make(), Pos = new Vector3(e.X, 0, e.Z), Phase = e.Id * 0.7f };
                 v.T.position = v.Pos;
                 visuals[e.Id] = v;
             }
@@ -337,7 +339,7 @@ namespace Lakpura
             bool near = false;
             if (b.Done)
                 foreach (var u in Sim.Units)
-                    if (!u.Dead && u.Owner != Simulation.Wild && !Simulation.Hostile(b.Owner, u.Owner) && Simulation.Dist(u, b) < 1.9f) { near = true; break; }
+                    if (!u.Dead && u.Owner != Simulation.Wild && !Sim.Hostile(b.Owner, u.Owner) && Simulation.Dist(u, b) < 1.9f) { near = true; break; }
             v.Open = Mathf.MoveTowards(v.Open, near ? 1f : 0f, Time.deltaTime * 4f);
             v.LeftDoor.localRotation = Quaternion.Euler(0, -86f * v.Open, 0);
             v.RightDoor.localRotation = Quaternion.Euler(0, 180f + 86f * v.Open, 0);
@@ -348,7 +350,7 @@ namespace Lakpura
             if (!Sim.Shown(b) && (scene == null || !scene.Clear(b.X, b.Z))) return;
             var v = Get(b, () =>
             {
-                var t = Catalog.Get.Spawn(Catalog.BuildingModel(b.Type, b.Owner), parent);
+                var t = Catalog.Get.Spawn(Catalog.BuildingModel(b.Type, b.Owner), parent, b.Owner);
                 t.rotation = Quaternion.Euler(0, b.Type == BuildingType.Rock ? b.Id * 67 % 360 : b.Turned ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
@@ -412,7 +414,7 @@ namespace Lakpura
         {
             var v = Get(u, () =>
             {
-                var t = Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent);
+                var t = Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent, u.Owner);
                 return t;
             });
             if (v.Shape == null)
@@ -570,7 +572,7 @@ namespace Lakpura
 
         bool Flashing(int id) { float t; return hitFlash.TryGetValue(id, out t) && Time.time < t; }
 
-        static Color32 SelectColor(int owner) { return owner == 0 ? new Color32(150, 255, 130, 235) : owner == Simulation.Neutral ? new Color32(255, 214, 130, 235) : new Color32(255, 100, 80, 235); }
+        static Color32 SelectColor(int owner) { return owner == 0 ? new Color32(150, 255, 130, 235) : owner == Simulation.Neutral ? new Color32(255, 214, 130, 235) : owner >= 4 ? (Color32)Models.Team[owner] : new Color32(255, 100, 80, 235); }
 
         static Color32 HealthColor(float f)
         {

@@ -127,7 +127,10 @@ namespace Lakpura.Sim
         public float[] Stock = { 200, 200, 100 };
         public int Age;
         public bool Medicine; // has Strong Medicine
-        public int PopCap, PopUsed;
+        public int PopCap, PopUsed, MaxPop = Defs.MaxPopulation;
+        public string Name = "";   // of its kingdom, in Four Kingdoms
+        public bool Fallen;        // it has lost its palace
+        public int BeatenBy = -1;  // who destroyed it
         public int Kills, Losses;
         public float Gathered;
         public readonly float[] GatheredOf = new float[3];
@@ -138,7 +141,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit, KingdomFell }
 
     public struct SimEvent
     {

@@ -14,6 +14,8 @@ namespace Lakpura.Sim
         readonly Player player;
         readonly float interval, firstAttack;
         readonly int maxVillagers, maxWave, waveGrowth;
+        readonly Difficulty difficulty;
+        public int Owner { get { return me; } }
         readonly List<Unit> one = new List<Unit>();
         float timer, rebalanceTimer, attackTimer;
         int wave;
@@ -22,6 +24,7 @@ namespace Lakpura.Sim
         {
             this.sim = sim;
             me = owner;
+            this.difficulty = difficulty;
             player = sim.Players[owner];
             waveGrowth = difficulty == Difficulty.Easy ? 2 : difficulty == Difficulty.Hard ? 4 : 3;
             switch (difficulty)
@@ -30,7 +33,16 @@ namespace Lakpura.Sim
                 case Difficulty.Hard: interval = 0.5f; maxVillagers = 30; firstAttack = 300; wave = 12; maxWave = 30; break;
                 default: interval = 1f; maxVillagers = 22; firstAttack = 330; wave = 6; maxWave = 20; break;
             }
+            if (!sim.Realm) return;
+            // A long game: smaller armies than in a battle, that set out later
+            firstAttack *= 3;
+            maxVillagers = Math.Min(maxVillagers, player.MaxPop / 2);
+            maxWave = Math.Min(maxWave, player.MaxPop - maxVillagers - 4);
+            wave = Math.Min(wave, maxWave);
         }
+
+        internal EnemyAI(Simulation sim, SaveData.KingData d) : this(sim, d.owner, (Difficulty)d.difficulty) { wave = d.wave; timer = d.timer; attackTimer = d.attack; rebalanceTimer = d.rebalance; }
+        internal SaveData.KingData Save() { return new SaveData.KingData { owner = me, difficulty = (int)difficulty, wave = wave, timer = timer, attack = attackTimer, rebalance = rebalanceTimer }; }
 
         public void Step(float dt)
         {
@@ -74,7 +86,7 @@ namespace Lakpura.Sim
             // Growth
             if (villagers.Count < maxVillagers && palace.Queue.Count == 0) sim.CmdTrain(me, palace, UnitType.Villager);
 
-            if (player.PopUsed >= player.PopCap - 3 && player.PopCap < Defs.MaxPopulation && houses == 0)
+            if (player.PopUsed >= player.PopCap - 3 && player.PopCap < player.MaxPop && houses == 0)
             {
                 TryBuild(BuildingType.House, palace.X, palace.Z, villagers, 4);
                 if (player.PopUsed >= player.PopCap) return; // save up for it
@@ -119,9 +131,10 @@ namespace Lakpura.Sim
 
         int EnemySoldiers()
         {
-            int n = 0;
-            foreach (var u in sim.Units) if (!u.Dead && Simulation.Hostile(me, u.Owner) && u.IsMilitary) n++;
-            return n;
+            var count = new int[Simulation.Owners];
+            int most = 0; // of one enemy: they are not in league with each other
+            foreach (var u in sim.Units) if (!u.Dead && sim.Hostile(me, u.Owner) && u.IsMilitary) most = Math.Max(most, ++count[u.Owner]);
+            return most;
         }
 
         void Train(Building barracks, Building stable)
@@ -129,7 +142,7 @@ namespace Lakpura.Sim
             int spears = 0, archers = 0, elephants = 0;
             foreach (var u in sim.Units)
             {
-                if (u.Dead || !Simulation.Hostile(me, u.Owner)) continue;
+                if (u.Dead || !sim.Hostile(me, u.Owner)) continue;
                 if (u.Type == UnitType.Spearman) spears++;
                 else if (u.Type == UnitType.Archer) archers++;
                 else if (u.Type == UnitType.Elephant || u.Type == UnitType.Horseman) elephants++; // both lose to spears
@@ -154,14 +167,14 @@ namespace Lakpura.Sim
             float best = float.MaxValue;
             foreach (var b in sim.Buildings)
             {
-                if (b.Dead || b.IsBarrier || !Simulation.Hostile(me, b.Owner)) continue; // walls are only broken to get past them
+                if (b.Dead || b.IsBarrier || !sim.Hostile(me, b.Owner)) continue; // walls are only broken to get past them
                 float d = Simulation.Dist(b, palace) - (b.Type == BuildingType.Palace ? 12f : 0f);
                 if (d < best) { best = d; target = b; }
             }
             if (target == null) return;
             if (ready.Count > wave) ready.RemoveRange(wave, ready.Count - wave); // the rest stay home as guards
             sim.CmdMove(me, ready, target.X, target.Z, true);
-            attackTimer = 50f;
+            attackTimer = sim.Realm ? 200f : 50f;
             wave = Math.Min(maxWave, wave + waveGrowth);
         }
 
@@ -171,7 +184,7 @@ namespace Lakpura.Sim
             float best = 16f;
             foreach (var u in sim.Units)
             {
-                if (u.Dead || !Simulation.Hostile(me, u.Owner)) continue;
+                if (u.Dead || !sim.Hostile(me, u.Owner)) continue;
                 float d = Simulation.Dist(u, palace);
                 if (d < best) { best = d; threat = u; }
             }
@@ -283,13 +296,16 @@ namespace Lakpura.Sim
             if (tree != null) TryBuild(BuildingType.Storehouse, tree.X, tree.Z, villagers, 1);
         }
 
+        /// <summary>1 when the middle of the map lies further along this axis, -1 when it lies back.</summary>
+        int Inward(float at) { return at < sim.Map.Size * 0.5f ? 1 : -1; }
+
         /// <summary>Returns false if it can't be afforded or placed yet.</summary>
         bool TryBuild(BuildingType type, float x, float z, List<Unit> villagers, int minRing)
         {
             var d = Defs.Of(type);
             if (!player.CanAfford(d.Cost) || villagers.Count == 0) return false;
             int cx = (int)x - d.Size / 2, cy = (int)z - d.Size / 2;
-            int inward = me == 0 ? 1 : -1;
+            int inX = Inward(x), inY = Inward(z);
             for (int ring = minRing; ring < 16; ring++)
             {
                 int bestX = 0, bestY = 0;
@@ -299,7 +315,7 @@ namespace Lakpura.Sim
                     {
                         if (Math.Max(Math.Abs(tx - cx), Math.Abs(ty - cy)) != ring || !Roomy(type, tx, ty)) continue;
                         // Soldiers and towers face the enemy, houses and fields stay behind
-                        float front = (tx - cx + ty - cy) * inward;
+                        float front = (tx - cx) * inX + (ty - cy) * inY;
                         if (type == BuildingType.House || type == BuildingType.Farm || type == BuildingType.Reservoir) front = -front;
                         if (front > bestScore) { bestScore = front; bestX = tx; bestY = ty; }
                     }

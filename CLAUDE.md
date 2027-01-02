@@ -43,6 +43,10 @@ If the project switches render pipeline later, delete `Assets/Lakpura/Materials/
 
 The campaign starts with Prince Vijaya's landing and follows the island's chronicles. Read `CAMPAIGN.md` before writing any mission, dialogue or hero. Its ground rules apply to the whole game.
 
+## Four Kingdoms
+
+The long game on a big map with up to three computer kings. Read `KINGDOMS.md` before working on it.
+
 ## Build order
 
 Finish and play-test each step before the next.

@@ -17,8 +17,8 @@ namespace Lakpura.Sim
         public readonly float Radius;
         readonly bool[] inside;
         readonly byte[] pass;         // one bit for each owner whose people can walk through a blocked tile: an open gate
-        readonly int[][] regions = new int[4][];
-        readonly int[] regionsOf = { -1, -1, -1, -1 };
+        readonly int[][] regions = new int[Simulation.Owners][];
+        readonly int[] regionsOf = new int[Simulation.Owners];
         readonly Stack<int> flood = new Stack<int>();
         /// <summary>Goes up whenever something is built or cleared away.</summary>
         public int Version { get; private set; }
@@ -30,6 +30,7 @@ namespace Lakpura.Sim
             Occupant = new int[size * size];
             Blocked = new bool[size * size];
             Explored = new bool[size * size];
+            for (int i = 0; i < regionsOf.Length; i++) regionsOf[i] = -1;
             inside = new bool[size * size];
             pass = new byte[size * size];
             Radius = size * 0.5f - 1.5f;

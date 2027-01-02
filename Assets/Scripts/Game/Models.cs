@@ -6,8 +6,8 @@ namespace Lakpura
     /// <summary>The ground and the team colours. Everything else comes from the pack, through Catalog.</summary>
     public static class Models
     {
-        /// <summary>Player, enemy, neutral people.</summary>
-        public static readonly Color[] Team = { Rgb(44, 104, 190), Rgb(196, 52, 40), Rgb(206, 160, 70) };
+        /// <summary>By owner: player, enemy, neutral people, animals, and two more kingdoms.</summary>
+        public static readonly Color[] Team = { Rgb(44, 104, 190), Rgb(196, 52, 40), Rgb(206, 160, 70), Rgb(206, 150, 92), Rgb(38, 150, 70), Rgb(250, 206, 40) };
 
         static Color Rgb(int r, int g, int b) { return new Color(r / 255f, g / 255f, b / 255f, 1f); }
 

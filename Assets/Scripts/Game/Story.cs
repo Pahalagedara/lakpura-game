@@ -201,6 +201,21 @@ namespace Lakpura
             catch (Exception e) { Debug.LogWarning("The saved mission can't be loaded: " + e.Message); return null; }
         }
 
+        // Four Kingdoms has a file of its own, so that it never touches the story
+        static string RealmPath { get { return Path.Combine(Application.persistentDataPath, "realm.json"); } }
+        public static bool HasRealm { get { return File.Exists(RealmPath); } }
+        public static void SaveRealm(Simulation sim) { Write(RealmPath, JsonUtility.ToJson(sim.Save())); }
+        public static void DeleteRealm() { try { File.Delete(RealmPath); } catch (IOException e) { Debug.LogWarning(e.Message); } }
+
+        /// <summary>The saved game of Four Kingdoms, or null.</summary>
+        public static Simulation ResumeRealm()
+        {
+            var s = Read<SaveData>(RealmPath);
+            if (s == null) return null;
+            try { return Simulation.Load(s, null); }
+            catch (Exception e) { Debug.LogWarning("The saved game can't be loaded: " + e.Message); return null; }
+        }
+
         static T Read<T>(string path) where T : class
         {
             try { return File.Exists(path) ? JsonUtility.FromJson<T>(File.ReadAllText(path)) : null; }

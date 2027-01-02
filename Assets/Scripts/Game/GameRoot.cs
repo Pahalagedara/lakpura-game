@@ -173,7 +173,8 @@ namespace Lakpura
             AttackMove = false;
             Controls.Cancel();
             ClearSelection();
-            foreach (var b in Sim.Buildings) if (b.Owner == 0) Cam.LookAt(b.X + 1, b.Z + 1);
+            Cam.SetMap(Sim.Map.Size);
+            foreach (var b in Sim.Buildings) if (b.Owner == 0 && (!Sim.Realm || b.Type == BuildingType.Palace)) Cam.LookAt(b.X + 1, b.Z + 1);
         }
 
         public void ShowMenu()
@@ -197,6 +198,37 @@ namespace Lakpura
             Load(false);
             hud.ShowGame();
             hud.Toast("Tap a villager, then tap a tree, bush, gold or deer");
+        }
+
+        /// <summary>Which of Defs.Kingdoms the player ruled in the last game of Four Kingdoms.</summary>
+        public int Kingdom { get; private set; }
+        const float SaveEvery = 120f; // seconds of play
+        float savedAt;
+
+        /// <summary>Four Kingdoms: a big map and a long game, against three computer kings.</summary>
+        public void StartRealm(int kingdom)
+        {
+            Kingdom = kingdom;
+            var sim = Simulation.NewRealm(Random.Range(1, 1000000), Difficulty, Defs.Kingdoms.Count - 1, kingdom);
+            sim.EnableFog();
+            OpenRealm(sim);
+            hud.Toast("Build your kingdom. The other kings are far away, for now");
+        }
+
+        public void ContinueRealm()
+        {
+            var sim = Story.ResumeRealm();
+            if (sim == null) { Story.DeleteRealm(); ShowMenu(); Fail("That save can't be opened"); return; }
+            Kingdom = Defs.Kingdoms.FindIndex(k => k.Name == sim.Players[0].Name);
+            OpenRealm(sim);
+        }
+
+        void OpenRealm(Simulation sim)
+        {
+            InGame = true;
+            Use(sim, sim.Seed);
+            savedAt = sim.Time;
+            hud.ShowGame();
         }
 
         public void StartMission(string id)
@@ -226,7 +258,7 @@ namespace Lakpura
         }
 
         /// <summary>After winning a chapter with two sides, the player can choose again.</summary>
-        public void Restart() { if (Sim.Mission != null) StartMission(ended && Sim.Winner == 0 ? Story.ChapterOf(Sim.Mission.Def) : Sim.Mission.Def.id); else StartBattle(); }
+        public void Restart() { if (Sim.Mission != null) StartMission(ended && Sim.Winner == 0 ? Story.ChapterOf(Sim.Mission.Def) : Sim.Mission.Def.id); else if (Sim.Realm) StartRealm(Kingdom); else StartBattle(); }
 
         /// <summary>The chapter after the one being played, or null.</summary>
         public string NextChapter { get { return Sim.Mission != null ? Story.After(Story.ChapterOf(Sim.Mission.Def)) : null; } }
@@ -265,6 +297,7 @@ namespace Lakpura
             if (!InGame || ended) return;
             Paused = p;
             if (p && Sim.Mission != null) Story.Save(Sim);
+            if (p && Sim.Realm) Story.SaveRealm(Sim);
             hud.ShowPause(p);
         }
 
@@ -296,6 +329,7 @@ namespace Lakpura
                 Scene.Update(dt);
                 if (Scene.Over) EndScene();
             }
+            if (InGame && Sim.Realm && !ended && Sim.Winner < 0 && Sim.Time > savedAt + SaveEvery) { savedAt = Sim.Time; Story.SaveRealm(Sim); }
             HandleEvents();
             PruneSelection();
             if (Placing) DrawGhost();
@@ -310,6 +344,7 @@ namespace Lakpura
                 Controls.Cancel();
                 bool won = Sim.Winner == 0;
                 Sfx.Calm();
+                if (Sim.Realm) Story.DeleteRealm();
                 if (Sim.Mission != null && won) Story.Finish(Sim.Mission);
                 if (Sim.Mission != null && won && Sim.Mission.Def.ending.Length > 0) hud.Story.ShowEnding(Sim.Mission.Def, () => ShowResult(true));
                 else ShowResult(won);
@@ -355,7 +390,9 @@ namespace Lakpura
                 if (e.Kind == EventKind.Vanished) View.Forget(e.EntityId);
                 if (!InGame) continue;
                 if (e.Kind == EventKind.BuildingDestroyed && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Crash);
-                if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the " + Defs.Ages[Sim.Players[1].Age].Name);
+                if (e.Kind == EventKind.AgeUp && Sim.Realm && e.Owner != 0) hud.Toast(Sim.Players[e.Owner].Name + " has reached the " + Defs.Ages[Sim.Players[e.Owner].Age].Name);
+                else if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the " + Defs.Ages[Sim.Players[1].Age].Name);
+                if (e.Kind == EventKind.KingdomFell && e.Owner != 0) { hud.Toast("The kingdom of " + Sim.Players[e.Owner].Name + " has fallen"); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.Warned) { hud.Toast("A wild elephant is warning you. Move away!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.DrivenOff && InSight(e.X, e.Z)) hud.Toast("The " + Defs.Of(e.Type).Name.ToLower() + " has run away");
                 if (e.Kind == EventKind.GuideWaits) 
@@ -586,7 +623,7 @@ namespace Lakpura
 
             if ((HasSoldiers || HasVillagers) && Sim.AtPeace(hit)) { AttackMove = false; hud.Refresh(); Fail("Nobody harms an animal near a monk"); return; }
 
-            bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Simulation.Foe(0, hit));
+            bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Sim.Foe(0, hit));
             if (animal && !HasSoldiers && !HasVillagers) { }
             else if (animal && ((Unit)hit).Def.Temper > 0 && !HasSoldiers) hud.Toast("That's dangerous work for villagers. Send soldiers");
             else if (animal && !((Unit)hit).Def.Timid && !HasSoldiers && Selection.Count < 3) hud.Toast("Wild boar fight back. Three villagers together are safer");

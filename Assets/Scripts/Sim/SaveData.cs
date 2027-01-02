@@ -10,7 +10,9 @@ namespace Lakpura.Sim
         public const int CurrentVersion = 1;
 
         [Serializable] public class Pair { public string key; public int value; }
-        [Serializable] public class PlayerData { public float[] stock, gathered; public int age, kills, losses; public float total; public bool medicine; }
+        [Serializable] public class PlayerData { public float[] stock, gathered; public int age, kills, losses; public float total; public bool medicine; public int maxPop; public string name; public bool fallen; }
+        /// <summary>What a computer king remembers.</summary>
+        [Serializable] public class KingData { public int owner, difficulty, wave; public float timer, attack, rebalance; }
         [Serializable] public class NodeData { public int id, kind, x, y, carcass; public float amount, max, faceX, faceZ; }
         [Serializable]
         public class UnitData
@@ -44,6 +46,10 @@ namespace Lakpura.Sim
         public int duelResult;
         public float appetite, hunger, gatherBonus;
         public int[] tiles, allowed;
+        public int size, seed; // of the map; no size in saves from before there were big maps
+        public bool realm;
+        public bool[] peace = new bool[0];
+        public KingData[] kings = new KingData[0];
         public string explored; // one 0 or 1 per tile
         public bool limited;
         public PlayerData[] players;
@@ -65,16 +71,17 @@ namespace Lakpura.Sim
     {
         public SaveData Save()
         {
-            if (Mission == null) throw new InvalidOperationException("Only missions can be saved");
+            if (Mission == null && !Realm) throw new InvalidOperationException("Single battles can't be saved");
             var s = new SaveData
             {
                 drought = Drought, appetite = Appetite, hunger = hunger, gatherBonus = GatherBonus,
                 dueling = Duel != null, duel = Duel ?? new Duel(),
+                size = Map.Size, seed = Seed, realm = Realm, peace = (bool[])peace.Clone(), kings = AIs.ConvertAll(a => a.Save()).ToArray(),
                 nextId = nextId, time = Time, limited = Allowed != null,
                 tiles = Array.ConvertAll(Map.Tiles, t => (int)t), explored = PackExplored(),
                 players = Array.ConvertAll(Players, p => new SaveData.PlayerData
                 {
-                    stock = (float[])p.Stock.Clone(), gathered = (float[])p.GatheredOf.Clone(), age = p.Age, kills = p.Kills, losses = p.Losses, total = p.Gathered, medicine = p.Medicine
+                    stock = (float[])p.Stock.Clone(), gathered = (float[])p.GatheredOf.Clone(), age = p.Age, kills = p.Kills, losses = p.Losses, total = p.Gathered, medicine = p.Medicine, maxPop = p.MaxPop, name = p.Name, fallen = p.Fallen
                 }),
                 nodes = Nodes.FindAll(n => !n.Dead).ConvertAll(n => new SaveData.NodeData
                 {
@@ -100,14 +107,15 @@ namespace Lakpura.Sim
             if (Allowed != null) foreach (var t in Allowed) allowed.Add((int)t);
             s.allowed = allowed.ToArray();
             s.extraUnits = ExtraUnits.ConvertAll(t => (int)t).ToArray();
-            Mission.Save(s);
+            if (Mission != null) Mission.Save(s);
             return s;
         }
 
+        /// <summary>The mission is null for Four Kingdoms.</summary>
         public static Simulation Load(SaveData s, MissionDef def)
         {
             if (s.version != SaveData.CurrentVersion) throw new ArgumentException("The save is from another version");
-            var sim = new Simulation { Time = s.time, Drought = s.drought, Appetite = s.appetite, hunger = s.hunger, GatherBonus = s.gatherBonus };
+            var sim = new Simulation(s.size > 0 ? s.size : MapGenerator.MapSize) { Realm = s.realm, Seed = s.seed, Time = s.time, Drought = s.drought, Appetite = s.appetite, hunger = s.hunger, GatherBonus = s.gatherBonus };
             for (int i = 0; i < s.tiles.Length; i++)
             {
                 sim.Map.Tiles[i] = (Ground)s.tiles[i];
@@ -120,7 +128,9 @@ namespace Lakpura.Sim
                 Array.Copy(d.stock, p.Stock, 3);
                 Array.Copy(d.gathered, p.GatheredOf, 3);
                 p.Age = d.age; p.Kills = d.kills; p.Losses = d.losses; p.Gathered = d.total; p.Medicine = d.medicine;
+                if (s.size > 0) { p.MaxPop = d.maxPop; p.Name = d.name ?? ""; p.Fallen = d.fallen; }
             }
+            Array.Copy(s.peace, sim.peace, s.peace.Length); // before the gates are built
             foreach (var n in s.nodes)
             {
                 sim.nextId = n.id;
@@ -158,7 +168,8 @@ namespace Lakpura.Sim
             if (s.dueling) sim.Duel = s.duel;
             if (s.limited) { sim.Allowed = new HashSet<BuildingType>(); foreach (int t in s.allowed) sim.Allowed.Add((BuildingType)t); }
             foreach (int t in s.extraUnits) sim.ExtraUnits.Add((UnitType)t);
-            MissionRunner.Load(sim, def, s);
+            foreach (var k in s.kings) sim.AIs.Add(new EnemyAI(sim, k));
+            if (def != null) MissionRunner.Load(sim, def, s);
             sim.UnpackExplored(s.explored);
             sim.EnableFog();
             sim.UpdatePopulation();

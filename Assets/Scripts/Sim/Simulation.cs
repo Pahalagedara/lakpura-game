@@ -10,8 +10,9 @@ namespace Lakpura.Sim
     public partial class Simulation
     {
         public readonly GameMap Map;
-        public readonly Player[] Players = { new Player { Index = 0 }, new Player { Index = 1 }, new Player { Index = Neutral }, new Player { Index = Wild } };
-        public const int Neutral = 2, Wild = 3;
+        /// <summary>0 is the player and 1 the enemy. 4 and up are more kingdoms, in Four Kingdoms.</summary>
+        public readonly Player[] Players = new Player[Owners];
+        public const int Neutral = 2, Wild = 3, Owners = 6;
         public readonly List<Unit> Units = new List<Unit>();
         public readonly List<Building> Buildings = new List<Building>();
         public readonly List<ResourceNode> Nodes = new List<ResourceNode>();
@@ -33,9 +34,10 @@ namespace Lakpura.Sim
         int nextId = 1;
         float alertTimer;
 
-        internal Simulation()
+        internal Simulation(int size = MapGenerator.MapSize)
         {
-            Map = new GameMap(MapGenerator.MapSize);
+            for (int i = 0; i < Owners; i++) Players[i] = new Player { Index = i };
+            Map = new GameMap(size);
             pathfinder = new Pathfinder(Map);
         }
 
@@ -56,14 +58,11 @@ namespace Lakpura.Sim
             }
         }
 
-        /// <summary>Who fights on sight. Neutral people fight nobody, and animals are left alone until someone goes after them.</summary>
-        public static bool Hostile(int a, int b) { return a >= 0 && b >= 0 && a != b && a != Neutral && b != Neutral && a != Wild && b != Wild; }
-
         /// <summary>Sacred places, monks and the people with them, and archers on a tower: nobody attacks these.</summary>
         public static bool Safe(Entity e) { var b = e as Building; return b != null ? b.Def.Sacred : e is Unit && (((Unit)e).Def.Peaceful || ((Unit)e).Tower != 0); }
 
         /// <summary>Whether this owner's people fight it.</summary>
-        public static bool Foe(int owner, Entity e) { return Hostile(owner, e.Owner) && !Safe(e); }
+        public bool Foe(int owner, Entity e) { return Hostile(owner, e.Owner) && !Safe(e); }
 
         public bool CanBuildType(int owner, BuildingType t) { return !Defs.Of(t).Fixed && (owner != 0 || Allowed == null || Allowed.Contains(t)); }
 
@@ -421,7 +420,7 @@ namespace Lakpura.Sim
                 foreach (var o in Buildings) if (!o.Dead && o.Owner == owner) foreach (var q in o.Queue) if (q == type) have++;
                 if (have >= d.Limit) return "You can have " + d.Limit + " " + d.Plural.ToLower();
             }
-            if (p.PopUsed >= Defs.MaxPopulation) return "Population limit reached";
+            if (p.PopUsed >= p.MaxPop) return "Population limit reached";
             if (p.PopUsed >= p.PopCap) return "Build more houses";
             if (!p.CanAfford(d.Cost)) return "Not enough resources";
             p.Pay(d.Cost);
@@ -650,11 +649,12 @@ namespace Lakpura.Sim
                 if (b.Done) Players[b.Owner].PopCap += b.Def.Pop;
                 Players[b.Owner].PopUsed += b.Queue.Count;
             }
-            foreach (var p in Players) p.PopCap = Math.Min(p.PopCap, Defs.MaxPopulation);
+            foreach (var p in Players) p.PopCap = Math.Min(p.PopCap, p.MaxPop);
         }
 
         void CheckWinner()
         {
+            if (Realm) { CheckKingdoms(); return; }
             bool a = HasFinished(0, BuildingType.Palace), b = HasFinished(1, BuildingType.Palace);
             if (!a) Winner = 1; else if (!b) Winner = 0;
         }
@@ -814,7 +814,11 @@ namespace Lakpura.Sim
                     Emit(EventKind.UnitDied, u);
                     if (u.Owner == 0 && Mission != null && Mission.Returns(u.Type)) Emit(EventKind.HeroFell, u);
                 }
-                else Emit(EventKind.BuildingDestroyed, target);
+                else
+                {
+                    if (((Building)target).Type == BuildingType.Palace) Players[target.Owner].BeatenBy = attackerOwner;
+                    Emit(EventKind.BuildingDestroyed, target);
+                }
             }
             else if (u != null && u.Def.Animal) Provoke(u, source);
             else if (u != null && u.IsMilitary && u.Order == Order.Idle && source != null && !source.Dead)
