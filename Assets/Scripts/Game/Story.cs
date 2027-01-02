@@ -100,10 +100,10 @@ namespace Lakpura
     public static class Story
     {
         /// <summary>In playing order. Add a chapter here once its file exists.</summary>
-        public static readonly string[] Chapters = { "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6_ruhuna", "chapter6" };
+        public static readonly string[] Chapters = { "chapter1", "chapter2", "chapter3", "chapter4", "chapter5", "chapter6_ruhuna", "chapter6", "chapter7" };
 
         /// <summary>What the player sees: chapter 6 has two parts.</summary>
-        static readonly string[] Numbers = { "1", "2", "3", "4", "5", "6.1", "6.2" };
+        static readonly string[] Numbers = { "1", "2", "3", "4", "5", "6.1", "6.2", "7" };
         public static string Number(int chapter) { return Numbers[chapter]; }
 
         /// <summary>The tutorial. Lessons are never saved halfway, so they leave a saved chapter alone.</summary>

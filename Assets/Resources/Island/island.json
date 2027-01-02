@@ -4,5 +4,6 @@
  "towns": [{"name":"Jaffna","lon":80.025,"lat":9.668,"up":38},{"name":"Trincomalee","lon":81.23,"lat":8.57},{"name":"Kandy","lon":80.64,"lat":7.29},{"name":"Colombo","lon":79.85,"lat":6.93,"left":true},{"name":"Galle","lon":80.22,"lat":6.04,"left":true}],
  "chapters": [{"id":"chapter1","key":"ch1","lon":79.87,"lat":8.53,"km":18,"dx":-84,"dy":34},{"id":"chapter2","key":"ch2","lon":80.05,"lat":8.25,"km":28,"dx":-112,"dy":-34},{"id":"chapter3","key":"ch3","lon":80.65,"lat":8.115,"km":0,"dx":66,"dy":26},{"id":"chapter4","key":"ch4","lon":80.387,"lat":8.355,"km":0,"dx":14,"dy":62},{"id":"chapter5","key":"ch5","lon":80.508,"lat":8.35,"km":0,"dx":84,"dy":80},
   {"id":"chapter6_ruhuna","key":"ch61","lon":81.29,"lat":6.28,"km":0,"dx":-76,"dy":34},
-  {"id":"chapter6","key":"ch6","lon":80.53,"lat":8.0,"km": 14,"dx": -70,"dy": -40}]
+  {"id":"chapter6","key":"ch6","lon":80.53,"lat":8.0,"km": 14,"dx": -70,"dy": -40},
+  {"id":"chapter7","key":"ch7","lon":80.649,"lat":7.857,"km":0,"dx":92,"dy":-34}]
 }

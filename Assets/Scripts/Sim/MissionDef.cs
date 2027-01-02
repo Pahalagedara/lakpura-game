@@ -164,7 +164,9 @@ namespace Lakpura.Sim
     [Serializable] public class ChoiceDef { public string text, flag, next; public int value = 1; }
 
     /// <summary>Type: UnitDefeated (with unit), NoVillagers, NoPalace, NoArmy, DuelLost, NoHome (no villagers, and no palace to train more) or FewPeople (fewer than count during a drought).</summary>
-    [Serializable] public class LoseDef { public string type, unit, text; public int count; }
+    [Serializable] public class LoseDef { public string type, unit, text; public int count;
+        /// <summary>Steps: it only counts from this one on, and only until that one begins. Empty: always.</summary>
+        public string from, before; }
 
     [Serializable] public class DialogueDef { public string id; public LineDef[] lines = new LineDef[0]; }
     [Serializable] public class LineDef { public string speaker, text, portrait; }

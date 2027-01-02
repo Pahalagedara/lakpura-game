@@ -1,0 +1,468 @@
+{
+ "id": "chapter7",
+ "title": "ch7.title",
+ "tag": "tag.chronicle",
+ "date": "ch7.date",
+ "intro": "ch7.intro",
+ "win": "ch7.win",
+ "opening": "chapter7_opening",
+ "seed": 103,
+ "age": 1,
+ "food": 50,
+ "wood": 100,
+ "gold": 50,
+ "allow": ["House", "Storehouse", "Farm", "Reservoir"],
+ "wewas": ["Hill Wewa"],
+ "respawn": ["valagamba"],
+ "lose": [{"type": "NoArmy", "text": "ch7.lost", "before": "work"}, {"type": "NoVillagers", "text": "ch7.lost_camp", "from": "work"}],
+ "alarm": [
+  {"type": "ShowDialogue", "text": "alarm"},
+  {"type": "Spawn", "unit": "Horseman", "count": 2, "owner": 1, "x": 45, "y": 42, "send": true, "toX": 39, "toY": 35}
+ ],
+ "map": [
+  {"kind": "Clear", "x": 39, "y": 36, "count": 60},
+  {"kind": "Path", "x": 40, "y": 36, "count": 20},
+  {"kind": "Clear", "x": 15, "y": 15, "count": 150},
+  {"kind": "Path", "x": 15, "y": 13, "count": 40},
+  {"kind": "Clear", "x": 47, "y": 47, "count": 190},
+  {"kind": "Path", "x": 46, "y": 45, "count": 60},
+  {"kind": "Path", "x": 31, "y": 23, "count": 14},
+  {"kind": "Path", "x": 20, "y": 33, "count": 14},
+  {"kind": "Path", "x": 31, "y": 12, "count": 14},
+  {"kind": "Path", "x": 44, "y": 22, "count": 14},
+  {"kind": "Clear", "x": 31, "y": 25, "count": 36},
+  {"kind": "Clear", "x": 20, "y": 35, "count": 36},
+  {"kind": "Clear", "x": 31, "y": 14, "count": 36},
+  {"kind": "Clear", "x": 44, "y": 24, "count": 36},
+  {"kind": "Path", "x": 18, "y": 43, "count": 22},
+  {"kind": "Path", "x": 41, "y": 18, "count": 22},
+  {"kind": "Path", "x": 50, "y": 31, "count": 22},
+  {"kind": "Clear", "x": 18, "y": 43, "count": 50},
+  {"kind": "Clear", "x": 41, "y": 18, "count": 50},
+  {"kind": "Clear", "x": 50, "y": 31, "count": 50},
+  {"kind": "Path", "shape": "Line", "x": 45, "y": 43, "x2": 40, "y2": 36, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 40, "y": 36, "x2": 36, "y2": 29, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 36, "y": 29, "x2": 31, "y2": 23, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 31, "y": 23, "x2": 20, "y2": 33, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 20, "y": 33, "x2": 22, "y2": 22, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 22, "y": 22, "x2": 31, "y2": 12, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 31, "y": 23, "x2": 31, "y2": 12, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 31, "y": 12, "x2": 15, "y2": 13, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 20, "y": 33, "x2": 18, "y2": 42, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 15, "y": 13, "x2": 16, "y2": 30, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 16, "y": 30, "x2": 18, "y2": 42, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 31, "y": 12, "x2": 41, "y2": 18, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 41, "y": 18, "x2": 50, "y2": 30, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 50, "y": 30, "x2": 46, "y2": 43, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 31, "y": 23, "x2": 44, "y2": 22, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 44, "y": 22, "x2": 50, "y2": 30, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 18, "y": 42, "x2": 30, "y2": 46, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 30, "y": 46, "x2": 45, "y2": 45, "w": 3},
+  {"kind": "Water", "x": 40, "y": 50, "count": 26},
+  {"kind": "Water", "x": 52, "y": 38, "count": 12},
+  {"kind": "Water", "x": 25, "y": 9, "count": 10},
+  {"kind": "Food", "x": 8, "y": 20, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 20, "y": 11, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 20, "y": 23, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 12, "y": 26, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 37, "y": 15, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 30, "y": 42, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 47, "y": 20, "count": 6, "amount": 150},
+  {"kind": "Gold", "x": 21, "y": 17, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 9, "y": 24, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 38, "y": 20, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 20, "y": 39, "count": 5, "amount": 400},
+  {"kind": "Gold", "x": 44, "y": 15, "count": 5, "amount": 400},
+  {"kind": "Wood", "x": 6, "y": 15, "count": 16},
+  {"kind": "Wood", "x": 10, "y": 10, "count": 16},
+  {"kind": "Wood", "x": 18, "y": 7, "count": 18},
+  {"kind": "Wood", "x": 24, "y": 15, "count": 26},
+  {"kind": "Wood", "x": 8, "y": 30, "count": 24},
+  {"kind": "Wood", "x": 17, "y": 24, "count": 24},
+  {"kind": "Wood", "x": 22, "y": 29, "count": 30},
+  {"kind": "Wood", "x": 15, "y": 35, "count": 24},
+  {"kind": "Wood", "x": 31, "y": 30, "count": 26},
+  {"kind": "Wood", "x": 35, "y": 23, "count": 26},
+  {"kind": "Wood", "x": 27, "y": 10, "count": 20},
+  {"kind": "Wood", "x": 37, "y": 11, "count": 20},
+  {"kind": "Wood", "x": 27, "y": 45, "count": 26},
+  {"kind": "Wood", "x": 33, "y": 40, "count": 26},
+  {"kind": "Wood", "x": 34, "y": 49, "count": 24},
+  {"kind": "Wood", "x": 46, "y": 22, "count": 22},
+  {"kind": "Wood", "x": 52, "y": 24, "count": 16},
+  {"kind": "Wood", "x": 14, "y": 44, "count": 12},
+  {"kind": "Wood", "x": 43, "y": 31, "count": 12},
+  {"kind": "Wood", "x": 23, "y": 52, "count": 16},
+  {"kind": "Wood", "x": 40, "y": 26, "count": 12},
+  {"kind": "Wood", "x": 31, "y": 36, "count": 18}
+ ],
+ "setup": [
+  {"type": "Spawn", "building": "Cave", "owner": 2, "x": 30, "y": 24},
+  {"type": "Spawn", "building": "Cave", "owner": 2, "x": 19, "y": 34},
+  {"type": "Spawn", "building": "Cave", "owner": 2, "x": 30, "y": 13},
+  {"type": "Spawn", "building": "Cave", "owner": 2, "x": 43, "y": 23},
+  {"type": "Spawn", "building": "Cave", "owner": 2, "x": 13, "y": 15},
+  {"type": "Spawn", "building": "YakkhaHut", "owner": 2, "x": 9, "y": 17},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 19, "y": 18},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 10, "y": 11},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 35, "y": 31},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 28, "y": 28},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 17, "y": 32},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 24, "y": 38},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 27, "y": 16},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 35, "y": 12},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 10, "y": 20},
+  {"type": "Spawn", "building": "Rock", "owner": 2, "x": 18, "y": 21},
+  {"type": "Spawn", "building": "Palace", "owner": 1, "x": 48, "y": 48},
+  {"type": "Spawn", "building": "Barracks", "owner": 1, "x": 43, "y": 49},
+  {"type": "Spawn", "building": "House", "owner": 1, "x": 52, "y": 45},
+  {"type": "Spawn", "building": "House", "owner": 1, "x": 49, "y": 53},
+  {"type": "Spawn", "building": "House", "owner": 1, "x": 45, "y": 53},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 43, "y": 46},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 48, "y": 43},
+  {"type": "Spawn", "building": "Storehouse", "owner": 1, "x": 18, "y": 44, "name": "store_west"},
+  {"type": "Spawn", "building": "Storehouse", "owner": 1, "x": 41, "y": 19, "name": "store_south"},
+  {"type": "Spawn", "building": "Storehouse", "owner": 1, "x": 50, "y": 32, "name": "store_east"},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 53, "y": 32},
+  {"type": "Spawn", "unit": "Valagamba", "count": 1, "owner": 0, "x": 39.5, "y": 36.5, "name": "valagamba"},
+  {"type": "Spawn", "unit": "Anula", "count": 1, "owner": 0, "x": 40.7, "y": 36.5, "name": "anula"},
+  {"type": "Spawn", "unit": "Swordsman", "count": 3, "owner": 0, "x": 40, "y": 38},
+  {"type": "Spawn", "unit": "Monk", "count": 1, "owner": 2, "x": 32.7, "y": 23.2, "name": "monk"},
+  {"type": "Spawn", "unit": "Tanasiva", "count": 1, "owner": 2, "x": 32.6, "y": 12.2, "name": "tanasiva"},
+  {"type": "Spawn", "unit": "Villager", "count": 7, "owner": 2, "x": 15.5, "y": 12.6},
+  {"type": "Spawn", "unit": "Swordsman", "count": 1, "owner": 1, "x": 31, "y": 31.4, "sentry": true, "patrol": true, "toX": 43, "toY": 31.4},
+  {"type": "Spawn", "unit": "Swordsman", "count": 1, "owner": 1, "x": 25.5, "y": 24, "sentry": true, "patrol": true, "toX": 25.5, "toY": 36},
+  {"type": "Spawn", "unit": "Spearman", "count": 1, "owner": 1, "x": 31, "y": 20, "sentry": true, "patrol": true, "toX": 18, "toY": 23},
+  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 18.5, "y": 41.2},
+  {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 18.5, "y": 46},
+  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 41.5, "y": 16.5},
+  {"type": "Spawn", "unit": "Swordsman", "count": 2, "owner": 1, "x": 42.5, "y": 21.4},
+  {"type": "Spawn", "unit": "Spearman", "count": 5, "owner": 1, "x": 49.5, "y": 29.4},
+  {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 1, "x": 51, "y": 34.2},
+  {"type": "Spawn", "unit": "Dathika", "count": 1, "owner": 1, "x": 48.5, "y": 45.6, "name": "dathika"},
+  {"type": "Spawn", "unit": "Spearman", "count": 8, "owner": 1, "x": 46.5, "y": 46.6},
+  {"type": "Spawn", "unit": "Swordsman", "count": 6, "owner": 1, "x": 50.5, "y": 46.9},
+  {"type": "Spawn", "unit": "Archer", "count": 8, "owner": 1, "x": 47, "y": 51.6},
+  {"type": "Spawn", "unit": "Elephant", "count": 2, "owner": 1, "x": 52.6, "y": 49.5},
+  {"type": "Spawn", "unit": "Deer", "count": 4, "owner": 3, "x": 20, "y": 26},
+  {"type": "Spawn", "unit": "Boar", "count": 2, "owner": 3, "x": 10, "y": 33},
+  {"type": "Spawn", "unit": "Leopard", "count": 1, "owner": 3, "x": 34.5, "y": 44},
+  {"type": "Hurt", "name": "valagamba", "value": 60}
+ ],
+ "steps": [
+  {
+   "id": "flee",
+   "objective": "ch7.step1",
+   "enter": [{"type": "MoveCamera", "x": 39.5, "y": 35}, {"type": "ShowDialogue", "text": "flee"}],
+   "when": [{"type": "EnterArea", "unit": "valagamba", "x": 31.5, "y": 25.5, "r": 3}]
+  },
+  {
+   "id": "hide",
+   "objective": "ch7.step2",
+   "enter": [
+    {"type": "ShowDialogue", "text": "hide"},
+    {"type": "Spawn", "unit": "Spearman", "count": 5, "owner": 1, "x": 43, "y": 20, "send": true, "toX": 27, "toY": 44}
+   ],
+   "when": [{"type": "HoldTime", "seconds": 30, "unit": "valagamba", "x": 31.5, "y": 25.5, "r": 3.3}]
+  },
+  {
+   "id": "second",
+   "objective": "ch7.step3",
+   "enter": [{"type": "ShowDialogue", "text": "second"}],
+   "when": [{"type": "EnterArea", "unit": "valagamba", "x": 20.5, "y": 35.5, "r": 3}]
+  },
+  {
+   "id": "third",
+   "objective": "ch7.step4",
+   "enter": [
+    {"type": "ShowDialogue", "text": "third"},
+    {"type": "Remove", "name": "monk"},
+    {"type": "Spawn", "unit": "Monk", "count": 1, "owner": 2, "x": 30.2, "y": 12, "name": "monk"}
+   ],
+   "when": [{"type": "EnterArea", "unit": "valagamba", "x": 31.5, "y": 14.5, "r": 3}]
+  },
+  {
+   "id": "hills",
+   "objective": "ch7.step5",
+   "guide": {"unit": "tanasiva", "follower": "valagamba", "x": 14.5, "y": 13.6},
+   "enter": [{"type": "ShowDialogue", "text": "hills"}],
+   "when": [{"type": "EnterArea", "unit": "valagamba", "x": 14.5, "y": 13.6, "r": 4}, {"type": "EnterArea", "unit": "tanasiva", "x": 14.5, "y": 13.6, "r": 3}],
+   "done": [
+    {"type": "ChangeOwner", "name": "tanasiva", "owner": 0},
+    {"type": "ChangeOwner", "from": 2, "owner": 0, "x": 14.5, "y": 15, "r": 9},
+    {"type": "StandDown", "toX": 46, "toY": 44},
+    {"type": "GiveResources", "food": 150, "wood": 150, "gold": 50}
+   ]
+  },
+  {
+   "id": "work",
+   "objective": "ch7.step6",
+   "enter": [{"type": "ShowDialogue", "text": "work"}],
+   "when": [{"type": "HaveResources", "food": 350, "wood": 250, "gathered": true}]
+  },
+  {
+   "id": "quarrel",
+   "objective": "ch7.step7",
+   "enter": [{"type": "MoveCamera", "x": 14.5, "y": 14}, {"type": "ShowDialogue", "text": "quarrel"}],
+   "when": [{"type": "Choice"}],
+   "choices": [
+    {"text": "ch7.words", "flag": "ch7_tanasiva", "value": 1, "next": "peace"},
+    {"text": "ch7.bow", "flag": "ch7_tanasiva", "value": 0, "next": "shot"}
+   ]
+  },
+  {"id": "peace", "objective": "ch7.step7", "next": "name", "enter": [{"type": "ShowDialogue", "text": "peace"}], "when": [{"type": "DialogueEnded"}]},
+  {
+   "id": "shot",
+   "objective": "ch7.step7",
+   "enter": [
+    {"type": "Remove", "name": "tanasiva"},
+    {"type": "Remove", "unit": "Villager", "owner": 0, "count": 3, "keep": 4, "x": 14, "y": 14},
+    {"type": "ShowDialogue", "text": "shot"}
+   ],
+   "when": [{"type": "DialogueEnded"}]
+  },
+  {
+   "id": "name",
+   "objective": "ch7.step8",
+   "enter": [
+    {"type": "ShowDialogue", "text": "name"},
+    {"type": "Spawn", "unit": "Swordsman", "count": 4, "owner": 0, "x": 17.5, "y": 11.5},
+    {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 0, "x": 17.5, "y": 9.6},
+    {"type": "Allow", "list": ["Barracks", "Hospital", "Watchtower", "ElephantStable", "Wall", "Gate"]}
+   ],
+   "when": [{"type": "BuildingFinished", "building": "Barracks", "count": 1}]
+  },
+  {
+   "id": "raids",
+   "objective": "ch7.step9",
+   "counts": "Stores",
+   "enter": [{"type": "ShowDialogue", "text": "raids"}],
+   "later": [
+    {"type": "Spawn", "unit": "Spearman", "count": 5, "owner": 1, "x": 45, "y": 42, "send": true, "toX": 15, "toY": 14, "at": 200},
+    {"type": "Spawn", "unit": "Horseman", "count": 4, "owner": 1, "x": 45, "y": 42, "send": true, "toX": 15, "toY": 14, "at": 360}
+   ],
+   "when": [{"type": "TasksDone", "count": 3}],
+   "tasks": [
+    {
+     "id": "store_south",
+     "objective": "ch7.task_south",
+     "when": [{"type": "UnitDefeated", "unit": "store_south"}],
+     "done": [{"type": "GiveResources", "food": 150, "wood": 150, "gold": 120}, {"type": "ShowDialogue", "text": "store_south"}]
+    },
+    {
+     "id": "store_west",
+     "objective": "ch7.task_west",
+     "when": [{"type": "UnitDefeated", "unit": "store_west"}],
+     "done": [{"type": "GiveResources", "food": 150, "wood": 150, "gold": 120}, {"type": "ShowDialogue", "text": "store_west"}]
+    },
+    {
+     "id": "store_east",
+     "objective": "ch7.task_east",
+     "when": [{"type": "UnitDefeated", "unit": "store_east"}],
+     "done": [{"type": "GiveResources", "food": 150, "wood": 150, "gold": 120}, {"type": "ShowDialogue", "text": "store_east"}]
+    }
+   ]
+  },
+  {
+   "id": "anger",
+   "objective": "ch7.step10",
+   "enter": [{"type": "ShowDialogue", "text": "anger"}],
+   "when": [{"type": "Choice"}],
+   "choices": [
+    {"text": "ch7.pass", "flag": "ch7_kapisisa", "value": 1, "next": "stay"},
+    {"text": "ch7.punish", "flag": "ch7_kapisisa", "value": 0, "next": "leave"}
+   ]
+  },
+  {"id": "stay", "objective": "ch7.step10", "next": "camp", "enter": [{"type": "ShowDialogue", "text": "stay"}], "when": [{"type": "DialogueEnded"}]},
+  {
+   "id": "leave",
+   "objective": "ch7.step11",
+   "enter": [
+    {"type": "Remove", "unit": "Swordsman", "owner": 0, "count": 4, "x": 16, "y": 14},
+    {"type": "Remove", "unit": "Archer", "owner": 0, "count": 4, "x": 16, "y": 14},
+    {"type": "ShowDialogue", "text": "leave"},
+    {"type": "Spawn", "unit": "Swordsman", "count": 5, "owner": 1, "x": 24, "y": 31, "group": "robbers", "hp": 45}
+   ],
+   "when": [{"type": "GroupDefeated", "group": "robbers", "x": 24, "y": 31.5, "r": 4}],
+   "done": [
+    {"type": "Spawn", "unit": "Swordsman", "count": 4, "owner": 0, "x": 26, "y": 32},
+    {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 0, "x": 26, "y": 30.6},
+    {"type": "ShowDialogue", "text": "back"}
+   ]
+  },
+  {
+   "id": "camp",
+   "objective": "ch7.step12",
+   "enter": [{"type": "ShowDialogue", "text": "camp"}],
+   "later": [
+    {"type": "Spawn", "unit": "Spearman", "count": 7, "owner": 1, "x": 45, "y": 42, "group": "h1", "send": true, "toX": 15, "toY": 14, "at": 40},
+    {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 1, "x": 46, "y": 44, "group": "h2", "send": true, "toX": 15, "toY": 14, "at": 40},
+    {"type": "Spawn", "unit": "Swordsman", "count": 5, "owner": 1, "x": 45, "y": 42, "group": "h3", "send": true, "toX": 15, "toY": 14, "at": 75},
+    {"type": "Spawn", "unit": "Elephant", "count": 1, "owner": 1, "x": 46, "y": 44, "group": "h4", "send": true, "toX": 15, "toY": 14, "at": 75}
+   ],
+   "when": [
+    {"type": "HoldTime", "seconds": 80},
+    {"type": "GroupDefeated", "group": "h1", "x": 14.5, "y": 14, "r": 6},
+    {"type": "GroupDefeated", "group": "h2"},
+    {"type": "GroupDefeated", "group": "h3"},
+    {"type": "GroupDefeated", "group": "h4"}
+   ],
+   "done": [{"type": "GiveResources", "food": 200, "wood": 150, "gold": 150}]
+  },
+  {
+   "id": "march",
+   "objective": "ch7.step13",
+   "enter": [{"type": "ShowDialogue", "text": "march"}],
+   "when": [{"type": "UnitDefeated", "unit": "dathika"}],
+   "done": [{"type": "ChangeOwner", "from": 1, "owner": 0, "x": 48, "y": 47, "r": 14}]
+  },
+  {"id": "home", "objective": "ch7.win", "enter": [{"type": "PlayScene", "text": "chapter7_ending"}]},
+  {"id": "end", "objective": "ch7.win", "enter": [{"type": "Win"}]}
+ ],
+ "dialogues": [
+  {
+   "id": "flee",
+   "lines": [
+    {"speaker": "name.swordsman", "portrait": "Swordsman_Blue", "text": "ch7.flee_1"},
+    {"speaker": "name.anula", "portrait": "Hero_Anula", "text": "ch7.flee_2"}
+   ]
+  },
+  {
+   "id": "hide",
+   "lines": [
+    {"speaker": "name.mahatissa", "portrait": "Monk", "text": "ch7.hide_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.hide_2"},
+    {"speaker": "name.mahatissa", "portrait": "Monk", "text": "ch7.hide_3"}
+   ]
+  },
+  {
+   "id": "second",
+   "lines": [
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.second_1"},
+    {"speaker": "name.mahatissa", "portrait": "Monk", "text": "ch7.second_2"}
+   ]
+  },
+  {
+   "id": "third",
+   "lines": [
+    {"speaker": "name.anula", "portrait": "Hero_Anula", "text": "ch7.third_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.third_2"}
+   ]
+  },
+  {
+   "id": "hills",
+   "lines": [
+    {"speaker": "name.mahatissa", "portrait": "Monk", "text": "ch7.hills_1"},
+    {"speaker": "name.tanasiva", "portrait": "Hero_Tanasiva", "text": "ch7.hills_2"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.hills_3"}
+   ]
+  },
+  {
+   "id": "work",
+   "lines": [
+    {"speaker": "name.tanasiva", "portrait": "Hero_Tanasiva", "text": "ch7.work_1"},
+    {"speaker": "name.anula", "portrait": "Hero_Anula", "text": "ch7.work_2"}
+   ]
+  },
+  {
+   "id": "quarrel",
+   "lines": [
+    {"speaker": "name.anula", "portrait": "Hero_Anula", "text": "ch7.quarrel_1"},
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch7.quarrel_2"}
+   ]
+  },
+  {
+   "id": "peace",
+   "lines": [
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.peace_1"},
+    {"speaker": "name.tanasiva", "portrait": "Hero_Tanasiva", "text": "ch7.peace_2"}
+   ]
+  },
+  {
+   "id": "shot",
+   "lines": [
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.shot_1"},
+    {"speaker": "name.anula", "portrait": "Hero_Anula", "text": "ch7.shot_2"}
+   ]
+  },
+  {
+   "id": "name",
+   "lines": [
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.name_1"},
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.name_2"}
+   ]
+  },
+  {
+   "id": "raids",
+   "lines": [
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.raids_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.raids_2"}
+   ]
+  },
+  {"id": "store_south", "lines": [{"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.store_south_1"}]},
+  {
+   "id": "store_west",
+   "lines": [
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.store_west_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.store_west_2"}
+   ]
+  },
+  {
+   "id": "store_east",
+   "lines": [
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.store_east_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.store_east_2"}
+   ]
+  },
+  {
+   "id": "anger",
+   "lines": [
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.anger_1"},
+    {"speaker": "name.anula", "portrait": "Hero_Anula", "text": "ch7.anger_2"}
+   ]
+  },
+  {
+   "id": "stay",
+   "lines": [
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.stay_1"},
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.stay_2"}
+   ]
+  },
+  {
+   "id": "leave",
+   "lines": [
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.leave_1"},
+    {"speaker": "name.anula", "portrait": "Hero_Anula", "text": "ch7.leave_2"}
+   ]
+  },
+  {
+   "id": "back",
+   "lines": [
+    {"speaker": "name.mahatissa", "portrait": "Monk", "text": "ch7.back_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.back_2"}
+   ]
+  },
+  {
+   "id": "camp",
+   "lines": [
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch7.camp_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.camp_2"}
+   ]
+  },
+  {
+   "id": "march",
+   "lines": [
+    {"speaker": "name.uttiya", "portrait": "Archer_Blue", "text": "ch7.march_1"},
+    {"speaker": "name.valagamba", "portrait": "Hero_Valagamba", "text": "ch7.march_2"}
+   ]
+  },
+  {"id": "alarm", "lines": [{"speaker": "name.swordsman", "portrait": "Swordsman_Blue", "text": "ch7.alarm_1"}]}
+ ],
+ "ending": [
+  {"portrait": "Dagoba", "text": "ch7.still1"},
+  {"portrait": "Hero_Somadevi", "text": "ch7.still2"},
+  {"portrait": "Hero_Tanasiva", "text": "ch7.still3"},
+  {"portrait": "Monk", "text": "ch7.still4"},
+  {"portrait": "Cave", "text": "ch7.still5"}
+ ]
+}

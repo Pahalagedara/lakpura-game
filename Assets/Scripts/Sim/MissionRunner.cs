@@ -93,7 +93,7 @@ namespace Lakpura.Sim
         internal void Step(float dt)
         {
             if (sim.Winner >= 0 || Waiting) return;
-            foreach (var l in Def.lose) if (IsLost(l)) { Lose(l.text); return; }
+            foreach (var l in Def.lose) if (Counts(l) && IsLost(l)) { Lose(l.text); return; }
             BringBackHeroes();
             if (alarmDue) { alarmDue = false; foreach (var a in Def.alarm) Do(a); }
             Lead(Current.guide);
@@ -210,7 +210,8 @@ namespace Lakpura.Sim
                 fallen[name] = ++ticks;
                 if (ticks * Defs.Tick < Defs.HeroReturnTime) continue;
                 var palace = sim.Buildings.Find(b => !b.Dead && b.Done && b.Owner == 0 && b.Type == BuildingType.Palace)
-                    ?? sim.Buildings.Find(b => !b.Dead && b.Owner == 0 && b.IsDropOff); // before there is a palace
+                    ?? sim.Buildings.Find(b => !b.Dead && b.Owner == 0 && b.IsDropOff) // before there is a palace
+                    ?? sim.Buildings.Find(b => b.Type == BuildingType.Cave); // or any home at all
                 var first = Array.Find(Def.setup, a => a.name == name);
                 if (palace == null || first == null) continue;
                 fallen.Remove(name);
@@ -228,6 +229,11 @@ namespace Lakpura.Sim
         }
 
         void Lose(string text) { LoseText = text; sim.Winner = 1; }
+
+        bool Counts(LoseDef l)
+        {
+            return (string.IsNullOrEmpty(l.from) || StepIndex >= Def.StepIndex(l.from)) && (string.IsNullOrEmpty(l.before) || StepIndex < Def.StepIndex(l.before));
+        }
 
         bool IsLost(LoseDef l)
         {

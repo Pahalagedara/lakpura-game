@@ -1,0 +1,85 @@
+{
+ "length": 42,
+ "dawnFrom": 18,
+ "dawnTo": 40,
+ "fadeOut": true,
+ "elsewhere": true,
+ "clear": [{"x": 40, "y": 38, "r": 14}],
+ "actors": [
+  {"id": "palace", "model": "Palace_Blue", "x": 40, "y": 43.2, "yaw": 0},
+  {"id": "h0", "model": "House_Blue", "x": 35, "y": 42, "yaw": 20},
+  {"id": "h1", "model": "House_Blue", "x": 45, "y": 42, "yaw": 340},
+  {"id": "b0", "model": "Banner_Blue", "x": 37.7, "y": 41, "yaw": 0},
+  {"id": "b1", "model": "Banner_Blue", "x": 42.3, "y": 41, "yaw": 0},
+  {"id": "king", "model": "Hero_Valagamba", "x": 40, "y": 38, "yaw": 180},
+  {"id": "anula", "model": "Hero_Anula", "x": 38.7, "y": 38.5, "yaw": 170},
+  {"id": "monk", "model": "Monk", "x": 41.5, "y": 38.2, "yaw": 215},
+  {"id": "soma", "model": "Hero_Somadevi", "x": 39.4, "y": 29, "yaw": 0, "moves": [{"t": 0, "seconds": 7.4, "x": 39.9, "y": 36.65, "face": 0}]},
+  {"id": "fire0", "model": "Campfire", "x": 37.6, "y": 39.6, "yaw": 0, "light": 6},
+  {"id": "fire1", "model": "Campfire", "x": 42.6, "y": 39.7, "yaw": 40, "light": 6},
+  {"id": "t0", "model": "Hero_Tanasiva", "x": 42.6, "y": 37.3, "yaw": 265, "flag": "ch7_tanasiva", "least": 1},
+  {"id": "p0", "model": "Swordsman_Blue", "x": 37.4, "y": 36.0, "yaw": 90},
+  {"id": "p1", "model": "Archer_Blue", "x": 42.6, "y": 36.0, "yaw": 270},
+  {"id": "p2", "model": "Villager_Blue", "x": 37.05, "y": 34.85, "yaw": 90},
+  {"id": "p3", "model": "Villager_Blue", "x": 42.95, "y": 34.85, "yaw": 270},
+  {"id": "p4", "model": "Swordsman_Blue", "x": 37.4, "y": 33.7, "yaw": 90},
+  {"id": "p5", "model": "Archer_Blue", "x": 42.6, "y": 33.7, "yaw": 270},
+  {"id": "p6", "model": "Villager_Blue", "x": 37.05, "y": 32.55, "yaw": 90},
+  {"id": "p7", "model": "Villager_Blue", "x": 42.95, "y": 32.55, "yaw": 270},
+  {"id": "p8", "model": "Swordsman_Blue", "x": 37.4, "y": 31.4, "yaw": 90},
+  {"id": "p9", "model": "Archer_Blue", "x": 42.6, "y": 31.4, "yaw": 270}
+ ],
+ "shots": [
+  {
+   "t": 0,
+   "seconds": 7.4,
+   "a": {"x": 40, "y": 33, "h": 0.5, "distance": 10, "pitch": 18, "yaw": 20},
+   "b": {"x": 40, "y": 35.8, "h": 0.6, "distance": 6.5, "pitch": 12, "yaw": 8}
+  },
+  {
+   "t": 7.5,
+   "seconds": 3.2,
+   "a": {"x": 40, "y": 38, "h": 0.75, "distance": 3.4, "pitch": 7, "yaw": 8},
+   "b": {"x": 40, "y": 38, "h": 0.75, "distance": 3.1, "pitch": 6, "yaw": 5}
+  },
+  {
+   "t": 10.8,
+   "seconds": 4.6,
+   "a": {"x": 39.9, "y": 36.65, "h": 0.75, "distance": 3.2, "pitch": 7, "yaw": 168},
+   "b": {"x": 39.9, "y": 36.65, "h": 0.75, "distance": 2.8, "pitch": 6, "yaw": 172}
+  },
+  {
+   "t": 15.5,
+   "seconds": 5,
+   "a": {"x": 40, "y": 37.5, "h": 0.7, "distance": 3.3, "pitch": 9, "yaw": 300},
+   "b": {"x": 40, "y": 37.5, "h": 0.7, "distance": 3.0, "pitch": 8, "yaw": 296}
+  },
+  {
+   "t": 20.6,
+   "seconds": 3.4,
+   "a": {"x": 38.7, "y": 38.5, "h": 0.75, "distance": 3.2, "pitch": 7, "yaw": 20},
+   "b": {"x": 38.7, "y": 38.5, "h": 0.75, "distance": 2.9, "pitch": 6, "yaw": 16}
+  },
+  {
+   "t": 24.1,
+   "seconds": 8.2,
+   "a": {"x": 40.7, "y": 38, "h": 0.7, "distance": 4.4, "pitch": 8, "yaw": 350},
+   "b": {"x": 40.6, "y": 38, "h": 0.7, "distance": 3.5, "pitch": 7, "yaw": 354}
+  },
+  {
+   "t": 32.4,
+   "seconds": 9.6,
+   "a": {"x": 41.4, "y": 38.1, "h": 0.7, "distance": 3.6, "pitch": 8, "yaw": 15},
+   "b": {"x": 40, "y": 38.5, "h": 0.6, "distance": 15, "pitch": 24, "yaw": 10}
+  }
+ ],
+ "captions": [
+  {"t": 7.7, "seconds": 2.9, "speaker": "name.valagamba", "text": "ch7.end1"},
+  {"t": 11, "seconds": 4.2, "speaker": "name.somadevi", "text": "ch7.end2"},
+  {"t": 15.7, "seconds": 4.6, "speaker": "name.valagamba", "text": "ch7.end3"},
+  {"t": 20.8, "seconds": 3.1, "speaker": "name.anula", "text": "ch7.end4"},
+  {"t": 24.3, "seconds": 7.8, "speaker": "name.valagamba", "text": "ch7.end5"},
+  {"t": 32.6, "seconds": 6.8, "speaker": "name.mahatissa", "text": "ch7.end6"}
+ ],
+ "sounds": []
+}
