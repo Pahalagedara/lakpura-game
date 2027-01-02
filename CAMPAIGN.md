@@ -2,7 +2,7 @@
 
 A single-player campaign that runs from Prince Vijaya's landing to the age of the great reservoirs. It follows the Mahavamsa and its continuation, the Culavamsa, and turns each episode into a mission.
 
-Chapters 1 to 6 are built. The rest can ship as updates.
+Chapters 1 to 7 are built. The rest can ship as updates.
 
 ## Progress and plan
 
@@ -18,6 +18,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 - [x] **Sinhala and English:** the whole game in both, chosen in the settings
 - [x] **Chapter 6.1, The Ten Warriors:** mission with ten warriors to find, two crossings to hold, opening, ending scene, ending pictures
 - [x] **Chapter 6.2, Two Kings:** two missions with a choice of side, walls and siege, three cases to judge, the duel on elephants, two openings, shared ending scene, ending pictures
+- [x] **Chapter 7, The King in the Caves:** flight from cave to cave, the hill camp, two choices, three raids, the return to the city, opening, ending scene, ending pictures
 - [x] **Tutorial, "Learn to play":** three lessons in the main menu, in any order and as often as the player likes: Villagers, The army, The town. `lesson1.json` to `lesson3.json`; an arrow shows the next button (`point` in a step). Lessons never change the saved chapter
 - [x] Mission system: steps, choices that carry over to later chapters, guides, saving
 - [x] Painted story map of the island, with real places and history notes
@@ -31,7 +32,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 ### To do next
 
 - [x] **Next chapter** button on the victory screen
-- [ ] Play all seven missions (6.1 and 6.2 are two) on a real phone, and note speed, text size and difficulty
+- [ ] Play all eight missions (6.1 and 6.2 are two) on a real phone, and note speed, text size and difficulty
 
 ### To do for chapter 6.2, Two Kings
 
@@ -61,11 +62,10 @@ Chapter 6 has two parts. 6.1 is under King Kavantissa, and 6.2, Two Kings, is un
 4. [x] Two parts under one chapter on the story map, unlocked in order, with old campaign saves still working. The choice of side stays in 6.2
 5. [x] Texts in English and Sinhala, opening and ending scene, tests that play it to the end
 
-### To do for chapters 7 to 11
+### To do for chapters 8 to 11
 
 | # | Chapter | New work it needs |
 |---|---|---|
-| 7 | The King in the Caves | Hidden camps to move between, supply raids, hero model for Valagamba |
 | 8 | The Tank Builder | Canals that link reservoirs, canal models, hero model for Mahasen |
 | 9 | The Lion Rock | Sigiriya model, high ground, a score for time held, hero model for Kashyapa |
 | 10 | The Long Return | Two cities to retake at once, hero model for Vijayabahu |
@@ -73,7 +73,7 @@ Chapter 6 has two parts. 6.1 is under King Kavantissa, and 6.2, Two Kings, is un
 
 ### To do before release
 
-- [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, the yakkha chiefs, and all of chapter 6: the ten warriors and their bodies (the chronicle only says that Gothaimbara was very short, Khanjadeva limped and Labhiyavasabha was handsome; the rest is our idea), Kavantissa's quarrel with his son, both intros, the three cases, and where Vijithapura and the tomb stood
+- [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, the yakkha chiefs, and all of chapter 6: the ten warriors and their bodies (the chronicle only says that Gothaimbara was very short, Khanjadeva limped and Labhiyavasabha was handsome; the rest is our idea), Kavantissa's quarrel with his son, both intros, the three cases, and where Vijithapura and the tomb stood. In chapter 7: the dates, the names of the kings in the city, the quarrel with Tanasiva and the death of Kapisisa (the player may choose better than the king did), and the links to Dambulla and Aluvihara, which are tradition
 - [ ] Someone who knows Buddhism well reads chapter 5
 - [ ] A native speaker reads all Sinhala texts (391 in `story.json`, and those in `ui.json`). They were written in simple spoken Sinhala for children, and nobody has checked them yet
 - [ ] Tamil texts. All are still empty, so they would show in English, and the settings have no Tamil button yet
@@ -107,8 +107,8 @@ Chapter 6 has two parts. 6.1 is under King Kavantissa, and 6.2, Two Kings, is un
 | 5 | The Hill of Mihintale | Devanampiya Tissa | 3rd century BCE | History | Build and escort | Monks, dagoba | Done |
 | 6.1 | The Ten Warriors | Kavantissa and Gemunu | before 161 BCE | Chronicle | Find ten warriors, then hold the river | Small tasks, heroes with a job each | Done |
 | 6.2 | Two Kings | Dutugemunu or Elara | 161 BCE | Chronicle | Siege and duel, playable from both sides | Elephants, walls, gates | Done |
-| 7 | The King in the Caves | Valagamba | about 103 to 89 BCE | Chronicle | Survive, then return | Raids with few units | Next |
-| 8 | The Tank Builder | Mahasen | 3rd to 4th century CE | History | Large building mission | Canals, many reservoirs | Planned |
+| 7 | The King in the Caves | Valagamba | about 103 to 89 BCE | Chronicle | Survive, then return | Raids with few units | Done |
+| 8 | The Tank Builder | Mahasen | 3rd to 4th century CE | History | Large building mission | Canals, many reservoirs | Next |
 | 9 | The Lion Rock | Kashyapa I | late 5th century CE | History | Defend a fortress | Watchtowers, high ground | Planned |
 | 10 | The Long Return | Vijayabahu I | 1070 CE | History | Retake two cities | Two fronts | Planned |
 | 11 | Not One Drop | Parakramabahu I | 1153 to 1186 CE | History | Finale: unite and build | Everything | Planned |
@@ -250,11 +250,35 @@ Fair judgments bring volunteers before the last attack: 12 soldiers for three, 6
 
 **Ending, the same for both:** Dutugemunu stops the drums at Elara's tomb, and orders that everyone who passes must honour him.
 
+## Chapter 7: The King in the Caves
+
+Source: Mahavamsa, chapter 33. Mission `chapter7`, tests `Chapter7Tests` and `CaveTests`.
+
+**Opening:** the lost battle. Somadevi steps down from the chariot to make it lighter, and the king gives her the crown jewel. A man called Giri laughs at him.
+
+| Step | Objective | Trigger |
+|---|---|---|
+| 1 | Reach the cave in the forest unseen | The king gets there. If a sentry sees him, horsemen come |
+| 2 | Stay hidden while the soldiers pass | 30 seconds in the cave |
+| 3 | Move on to the second and third caves | The king gets there |
+| 4 | Follow Tanasiva to the hills, then work with his people | Food and wood brought in |
+| 5 | **Choice:** Tanasiva comes with his bow. Talk, or shoot first | Player chooses |
+| 6 | Tell his name and build a barracks | It is finished |
+| 7 | Destroy 3 stores | Three tasks done. Each brings news of the next king in the city |
+| 8 | **Choice:** Kapisisa didn't bow. Let it pass, or punish him | Player chooses. If punished, the men leave and must be saved from robbers |
+| 9 | Defend the camp | All attackers beaten |
+| 10 | Defeat King Dathika in the city | He is beaten: ending scene, **win** |
+
+**Lose if** the king has no soldiers left during the flight, or later if no villager is left. A raid that fails doesn't end the mission.
+
+**Caves:** up to 8 units that stand still in a cave can't be seen and get well slowly. Whoever is being hit isn't hidden. A cave of the player's own is a home and a storehouse.
+
+**What is ours:** the chronicle says that the king killed both Tanasiva and Kapisisa. The player may do better, and the ending tells what the chronicle says. The raids are our idea, and so are all faces and bodies.
+
 ## Later chapters in short
 
 - **4. The First Wewa:** bring water to the new city before the dry season. Dig the reservoir, feed 40 people and survive one failed monsoon.
 - **5. The Hill of Mihintale:** the king meets the monk Mahinda. Escort the visitors, then build the first great dagoba and protect the sapling of the sacred Bo tree on its journey. No enemy army.
-- **7. The King in the Caves:** hide, move between camps, raid supplies and rebuild an army from nothing.
 - **8. The Tank Builder:** build Minneriya. Link 4 reservoirs by canal and reach a food target.
 - **9. The Lion Rock:** Kashyapa took the throne from his father and knows his brother is coming. Build Sigiriya, then hold it. The last battle is lost, as in the chronicle, and the score counts how long you held.
 - **10. The Long Return:** from Ruhuna, retake Polonnaruwa and Anuradhapura from the Chola empire.
@@ -273,6 +297,7 @@ Fair judgments bring volunteers before the last attack: 12 soldiers for three, 6
 | Gemunu | | | *Call of Ruhuna:* nearby soldiers hit 25% harder | 60 s |
 | Elara | 290 | 13 | *Bell of Justice:* nearby enemies stop and listen for 5 s | 60 s |
 | Kandula | 420 | 18 | *Gate Breaker:* hits gates and buildings twice as hard for 10 s | 50 s |
+| Valagamba | 270 | 13 | *Gone Like Smoke:* hides himself and up to 8 units for 8 s | 50 s |
 | Both kings in the duel | 700 | 16 | *Charge:* runs at the other king, and hurts twice as much while he is dizzy | 12 s |
 
 A hero who falls in battle ends the mission only where the chapter says so. Otherwise they return at the palace after 45 seconds.
@@ -288,14 +313,15 @@ A hero who falls in battle ends the mission only where the chapter says so. Othe
 | Chapter 3 | `Villager`, `Spearman`, `Horseman` | None: `Hero_Pandukabhaya` is made |
 | Chapter 5 | `Dagoba`, `Monk`, `Hero_Tissa`, `BoSapling`, `SaplingBearers`, `Boulder` as the rocks of the hill | None |
 | Chapter 6 | `Gate`, `Wall`, `WallCorner`, `Hero_Dutugemunu`, `Hero_Elara`, `Hero_Kandula`, both kings mounted, `BellOfJustice`, `ElaraTomb` | None |
-| Chapters 7 to 11 | The same | Canal pieces, Sigiriya rock, the heroes of each chapter |
+| Chapter 7 | `Hero_Valagamba`, `Hero_Anula`, `Hero_Somadevi`, `Hero_Mahaculika`, `Hero_Tanasiva`, `Hero_Dathika`, `RoyalChariot`, `Cave` | None |
+| Chapters 8 to 11 | The same | Canal pieces, Sigiriya rock, the heroes of each chapter |
 
 ## How to build it
 
 1. Describe missions as data (ScriptableObject or JSON): map, starting units, a list of steps, and win and lose conditions.
 2. Each step has an objective text, a trigger and a list of actions. Triggers needed for chapters 1 to 3: `EnterArea`, `HaveResources`, `BuildingFinished`, `UnitDefeated`, `BuildingDestroyed`, `HoldTime`, `DialogueEnded`, `Choice`.
 3. Actions needed: `Spawn`, `Remove`, `ChangeOwner`, `ShowDialogue`, `SetFlag`, `GiveResources`, `MoveCamera`, `SetObjective`, `Win`, `Lose`.
-4. Save choices as flags between missions: `sirisavatthu_terms`, `abhaya_spared`, `ch6_side`, `ch6_fair`.
+4. Save choices as flags between missions: `sirisavatthu_terms`, `abhaya_spared`, `ch6_side`, `ch6_fair`, `ch7_tanasiva`, `ch7_kapisisa`.
 5. Put all text in a localisation table from the start, in Sinhala, Tamil and English.
 6. Each mission should take 10 to 15 minutes and save automatically at every step.
 
