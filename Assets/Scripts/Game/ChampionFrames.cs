@@ -36,6 +36,7 @@ namespace Lakpura
             { "RoyalChariot", new Frame("BackL FrontL BackR FrontR BackL FrontL BackR FrontR Skirt Skirt Skirt Skirt Skirt Skirt Tail Tail Skirt Body Body Skirt Skirt Skirt Skirt Skirt Skirt Skirt Skirt Head Head Skirt Body Body Head Head Skirt Head Head Head Head Head Head Skirt Skirt") },
             { "Deer_Doe", new Frame("BackL FrontL BackR FrontR BackL FrontL BackR FrontR Body Body Tail Body Body Body Body Body Body Head Body Body Body Body Body Body Head Head Head Head Head") },
             { "Elder", new Frame("Tool LegB LegA Body ArmFree Body Body Body ArmTool Head Head Head Head Tool Head Head Head Head", 0.282f, 0.086f, 0.162f, 0.611f, 0.649f, -0.221f, 0.456f, 0.190f) },
+            { "Yakadura", new Frame("LegB LegA Body Tool ArmFree Body Body ArmTool Head Tool Head Head Head Tool Head Head Head Head Tool Head Head Head Head Head Head Head Head Head Head", 0.300f, 0.095f, 0.180f, 0.650f, 0.690f, -0.246f, 0.487f, 0.200f) },
         };
     }
 }

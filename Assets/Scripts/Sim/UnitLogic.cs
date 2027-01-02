@@ -21,6 +21,7 @@ namespace Lakpura.Sim
             u.Working = false;
 
             if (u.Def.Animal) { UpdateAnimal(u, dt); return; }
+            if (u.Type == UnitType.Ghost || u.Type == UnitType.Yakadura) return; // see Night.cs
             if (u.ScoldTime > 0) { u.ScoldTime -= dt; return; }
             if (u.ListenTime > 0) { u.ListenTime -= dt; return; }
             if (u.Tower != 0) { ShootFromTower(u); return; }
@@ -160,7 +161,7 @@ namespace Lakpura.Sim
             u.Working = true;
             if (u.Cooldown > 0) return;
             u.Cooldown = d.Cooldown;
-            float dmg = d.Damage * Defs.Multiplier(u.Type, target) * (u.BoostTime <= 0 ? 1f : u.Type != UnitType.Kandula ? Defs.LionsCallBonus : target is Building ? Defs.GateBreakerBonus : 1f) * (u.VeilTime > 0 ? Defs.AmbushBonus : 1f);
+            float dmg = d.Damage * (0.5f + 0.5f * Spirit(u)) * Defs.Multiplier(u.Type, target) * (u.BoostTime <= 0 ? 1f : u.Type != UnitType.Kandula ? Defs.LionsCallBonus : target is Building ? Defs.GateBreakerBonus : 1f) * (u.VeilTime > 0 ? Defs.AmbushBonus : 1f);
             if (Duel != null && target.Id == Duel.Foe && Duel.Now == Duel.Part.Dazed) dmg *= Defs.DazedHurt;
             u.VeilTime = 0; // striking gives them away
             if (d.Ranged) Shoot(u, target, dmg); else Damage(target, dmg, u.Owner, u);
@@ -219,7 +220,7 @@ namespace Lakpura.Sim
         float Skill(Unit u) { return u.Owner == 0 ? 1f + GatherBonus : 1f; }
 
         /// <summary>Villagers near King Tissa work faster for a while, and those of a beautiful city always.</summary>
-        float Haste(Unit u) { return u.IsWorker ? (u.BoostTime > 0 ? Defs.HelpingBonus : 1f) * BeautyBonus(u.Owner) : 1f; }
+        float Haste(Unit u) { return u.IsWorker ? (u.BoostTime > 0 ? Defs.HelpingBonus : 1f) * BeautyBonus(u.Owner) * Spirit(u) : 1f; }
 
         static bool Works(Unit farmer, Building farm)
         {
@@ -446,7 +447,7 @@ namespace Lakpura.Sim
         {
             float d = Dist(u.X, u.Z, x, z);
             if (d < 0.001f) return true;
-            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Wandering ? Defs.AnimalCalmSpeed : 1f) * (!u.Def.Animal && Map.Tiles[Map.Index((int)u.X, (int)u.Z)] == Ground.Road ? Defs.RoadSpeed : 1f);
+            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Wandering ? Defs.AnimalCalmSpeed : 1f) * (!u.Def.Animal && Map.Tiles[Map.Index((int)u.X, (int)u.Z)] == Ground.Road ? Defs.RoadSpeed : 1f) * (u.Sick != Ill.None ? 0.75f : 1f);
             float step = Math.Min(d, speed * dt);
             float nx = u.X + (x - u.X) / d * step, nz = u.Z + (z - u.Z) / d * step;
             if (!Map.WalkableAt(nx, nz, u.Owner) && Map.WalkableAt(u.X, u.Z, u.Owner)) return false;
@@ -462,11 +463,11 @@ namespace Lakpura.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 var a = Units[i];
-                if (a.Dead || a.Tower != 0) continue;
+                if (a.Dead || a.Tower != 0 || a.Type == UnitType.Ghost || a.Type == UnitType.Yakadura) continue;
                 for (int j = i + 1; j < Units.Count; j++)
                 {
                     var b = Units[j];
-                    if (b.Dead || b.Tower != 0) continue;
+                    if (b.Dead || b.Tower != 0 || b.Type == UnitType.Ghost || b.Type == UnitType.Yakadura) continue;
                     float min = a.Def.Radius + b.Def.Radius + 0.05f;
                     float dx = b.X - a.X, dz = b.Z - a.Z;
                     if (Math.Abs(dx) >= min || Math.Abs(dz) >= min) continue;

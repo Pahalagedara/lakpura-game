@@ -36,10 +36,14 @@ public class FriendshipTests
         Assert.AreEqual(5100, sim.Players[Mathota].Get(ResKind.Gold));
         Assert.AreEqual("Your messenger is still on the way", sim.CmdGift(0, Mathota, ResKind.Gold));
         sim.Time += 100;
-        Assert.IsNull(sim.CmdAskPeace(0, Mathota));
+        Assert.IsNotNull(sim.CmdAskPeace(0, Mathota), "one gift is not enough");
+        for (int i = 0; i < 2; i++) { sim.Time += 100; Assert.IsNull(sim.CmdGift(0, Mathota, ResKind.Gold)); }
+        sim.Time += 100;
+        Assert.IsNull(sim.CmdAskPeace(0, Mathota), "three are");
         Assert.IsFalse(sim.Hostile(0, Mathota));
         Assert.IsTrue(sim.Hostile(0, Maya), "the others are still at war with the player");
-        Assert.AreEqual(Bond.Peace, sim.BondWith(Mathota, 0));
+        Assert.GreaterOrEqual(sim.BondWith(Mathota, 0), Bond.Peace);
+        Assert.Less(sim.BondWith(Mathota, 0), Bond.Friend);
     }
 
     [Test]
@@ -64,7 +68,11 @@ public class FriendshipTests
         var p = sim.Buildings.Find(b => b.Owner == 0 && b.Type == BuildingType.Palace);
         for (int i = 0; i < 4; i++) sim.SpawnUnit(0, UnitType.Spearman, p.X + 3 + i, p.Z + 4);
         sim.Time += 100;
-        Assert.IsNull(sim.CmdAskPeace(0, Ruhunu), "four against none");
+        Assert.IsNotNull(sim.CmdAskPeace(0, Ruhunu), "four against none, but no gifts");
+        for (int i = 0; i < 2; i++) { sim.Time += 100; Assert.IsNull(sim.CmdGift(0, Ruhunu, ResKind.Gold)); }
+        Assert.Less(sim.Feeling(Ruhunu, 0), Defs.PeaceFeeling);
+        sim.Time += 100;
+        Assert.IsNull(sim.CmdAskPeace(0, Ruhunu), "the army counts as well");
     }
 
     [Test]

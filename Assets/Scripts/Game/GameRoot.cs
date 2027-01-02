@@ -103,6 +103,18 @@ namespace Lakpura
             Shader.SetGlobalColor("_RtsTint", night ? new Color(0.46f, 0.54f, 0.78f) : Color.white);
         }
 
+        /// <summary>From 0 in daylight to 1 at night, with a red evening and morning between. Not as dark as a night in the story: this one is played in for a long time.</summary>
+        void SetDusk(float k)
+        {
+            float red = Mathf.Clamp01(1f - Mathf.Abs(k - 0.4f) / 0.4f), dark = Mathf.SmoothStep(0, 1, k) * 0.85f;
+            sun.color = Color.Lerp(Color.Lerp(new Color(1f, 0.95f, 0.85f), new Color(0.62f, 0.72f, 1f), dark), new Color(1f, 0.66f, 0.42f), red * 0.6f);
+            sun.intensity = Mathf.Lerp(1.1f, 0.62f, dark);
+            RenderSettings.ambientLight = Color.Lerp(new Color(0.55f, 0.57f, 0.62f), new Color(0.30f, 0.35f, 0.52f), dark);
+            var tint = Color.Lerp(Color.Lerp(Color.white, new Color(0.46f, 0.54f, 0.78f), dark), new Color(1f, 0.74f, 0.58f), red * 0.45f);
+            Shader.SetGlobalColor("_RtsTint", tint);
+            Cam.Sky(new Color(0.84f, 0.88f, 0.92f) * tint);
+        }
+
         /// <summary>The hard yellow light of a drought, from 0 to 1.</summary>
         void SetDry(float k)
         {
@@ -161,6 +173,7 @@ namespace Lakpura
         {
             EndScene();
             dry = sim.Drought ? 1f : 0f;
+            Cam.Sky(new Color(0.84f, 0.88f, 0.92f));
             SetNight(sim.Mission != null && sim.Mission.Def.night);
             Sfx.Calm();
             if (View != null) { View.HideGhost(); View.Destroy(); }
@@ -320,6 +333,7 @@ namespace Lakpura
             else if (InGame) Controls.Cancel();
             else if (!InGame) Cam.MoveBy(new Vector3(Mathf.Sin(Time.time * 0.05f), 0, Mathf.Cos(Time.time * 0.07f)) * dt);
 
+            if (Sim.Realm && Scene == null) SetDusk(Sim.Darkness);
             if (Scene == null && (dry > 0 || Sim.Drought)) SetDry(dry = Mathf.MoveTowards(dry, Sim.Drought ? 1f : 0f, dt / 4f));
             FollowMission();
             FollowDuel();
@@ -394,6 +408,15 @@ namespace Lakpura
                 else if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the " + Defs.Ages[Sim.Players[1].Age].Name);
                 if (e.Kind == EventKind.Scolded && InSight(e.X, e.Z)) Sfx.Play(Sound.Error);
                 if (e.Kind == EventKind.Beautiful) { hud.Toast("Your city is beautiful: " + (int)Sim.Beauty(0) + " of 100. People work faster"); Sfx.Play(Sound.Ready); hud.Refresh(); }
+                if (e.Kind == EventKind.GhostsCome) { hud.Toast(Sim.Buildings.Exists(b => b.Owner == 0 && b.Done && b.Type == BuildingType.YakaduraHouse) ? "Ghosts are about! Hold a ceremony at the yakadura's house" : "Ghosts are about! A yakadura can drive them away"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Ghost); }
+                if (e.Kind == EventKind.CeremonyDone && e.Owner == 0) { hud.Toast("The ghosts are gone for tonight"); Sfx.Play(Sound.Ready); hud.Refresh(); }
+                if (e.Kind == EventKind.FellIll)
+                {
+                    var ill = Sim.Get(e.EntityId) as Unit;
+                    bool healer = Sim.Buildings.Exists(b => b.Owner == 0 && b.Done && (b.Type == BuildingType.Wedagedara || b.Type == BuildingType.Hospital));
+                    if (ill != null) hud.Toast(ill.Sick == Ill.Bite ? healer ? "A snake bit a villager, who goes to the healer" : "A snake bit a villager! Build a wedagedara" : healer ? "A villager has a fever, and goes to the healer" : "A villager has a fever. Build a wedagedara");
+                    hud.PingMinimap(e.X, e.Z);
+                }
                 if (e.Kind == EventKind.FriendComes) { hud.Toast(Sim.Players[e.Owner].Name + " sends soldiers to protect you"); Sfx.Play(Sound.Ready); }
                 if (e.Kind == EventKind.PeaceBroken && Sim.Hostile(0, e.Owner)) { hud.Toast(Sim.Players[e.Owner].Name + " breaks the peace with you"); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.KingdomFell && e.Owner != 0) { hud.Toast("The kingdom of " + Sim.Players[e.Owner].Name + " has fallen"); Sfx.Play(Sound.Alarm); }
@@ -791,6 +814,7 @@ namespace Lakpura
         }
 
         public void Train(UnitType type) { Report(Sim.CmdTrain(0, SelectedBuildingEntity, type)); }
+        public void Ceremony() { Report(Sim.CmdCeremony(0, SelectedBuildingEntity)); }
         public void Medicine() { Report(Sim.CmdMedicine(0, SelectedBuildingEntity)); }
         public void Advance() { Report(Sim.CmdAdvance(0, SelectedBuildingEntity)); }
         public void TakeDown()

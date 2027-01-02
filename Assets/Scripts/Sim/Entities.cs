@@ -44,6 +44,7 @@ namespace Lakpura.Sim
         public float RallyX, RallyZ;
         public int RallyTargetId;
         public float Cooldown;
+        public float Ceremony; // seconds of the yakadura's dance left
         public int FarmerId; // villager working this paddy field
         public float RepairTime; // above 0 while someone is mending it
         public bool Spotted; // the player has seen it
@@ -81,6 +82,12 @@ namespace Lakpura.Sim
         public float YoungTime;    // seconds until it is grown up
         public int MotherId;
         internal float MateTimer;  // seconds until the next young one
+        public float Fear;         // from 0 to 100
+        public Ill Sick;
+        public float SickTime;     // seconds until it's over by itself
+        public int CareId, JobId;  // the place it has gone to for help, and the work it left
+        internal float CareX, CareZ, CareWait; // where it stands there; seconds until it goes again by itself
+        internal float GhostTime;  // seconds of scaring left
         public float ScoldTime;    // seconds that it stands and is told off
         public bool Healing;       // a hospital is taking care of it
         internal float HurtTime;   // seconds until care can begin
@@ -148,7 +155,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit, KingdomFell, PeaceBroken, FriendComes, Scolded, Beautiful }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit, KingdomFell, PeaceBroken, FriendComes, Scolded, Beautiful, GhostsCome, FellIll, CeremonyDone }
 
     public struct SimEvent
     {

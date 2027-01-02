@@ -136,6 +136,8 @@ namespace Lakpura
                 case UnitType.Anula:
                 case UnitType.ElaraMounted: return "Hero_" + t;
                 case UnitType.Elder:
+                case UnitType.Ghost:
+                case UnitType.Yakadura:
                 case UnitType.Monk:
                 case UnitType.SaplingBearers:
                 case UnitType.YakkhaWarrior:
@@ -175,7 +177,9 @@ namespace Lakpura
                 case BuildingType.GemPit:
                 case BuildingType.Moonstone:
                 case BuildingType.GuardStone:
-                case BuildingType.Pond: return t.ToString();
+                case BuildingType.Pond:
+                case BuildingType.Wedagedara:
+                case BuildingType.YakaduraHouse: return t.ToString();
                 default: return t + Team(owner);
             }
         }

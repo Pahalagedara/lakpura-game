@@ -46,6 +46,7 @@ namespace Lakpura
         readonly KingdomsUi kingdoms;
         readonly RoundButton kingdomsButton;
         readonly RawImage ownFlag;
+        Text day;          // which day or night it is, in Four Kingdoms
         Image speech;      // what the old villager says
         Text speechText;
         bool cityPage;     // the second page of things to build, in Four Kingdoms
@@ -94,6 +95,8 @@ namespace Lakpura
             UiKit.Place(population, 0, 0.5f, 408, 0, 90, 40);
             age = UiKit.Label(top.transform, "", 19, TextAnchor.MiddleRight, UiKit.Muted);
             UiKit.Place(age, 1, 0.5f, -14, 0, 135, 40);
+            day = UiKit.Label(top.transform, "", 15, TextAnchor.MiddleRight, UiKit.Accent);
+            UiKit.Place(day, 1, 0.5f, -14, -13, 135, 22);
 
             var menuButton = MakeRound("Menu", 80, 1, 1, -54, -50, () => root.SetPaused(true));
             for (int i = 0; i < 3; i++) UiKit.Place(UiKit.Box(menuButton.Inside, "Bar", UiKit.Ink, false), 0.5f, 0.5f, 0, 18 - i * 12, 34, 7);
@@ -154,7 +157,7 @@ namespace Lakpura
 
             // Actions
             actions = UiKit.Box(game, "Actions", UiKit.Panel);
-            for (int i = 0; i < 12; i++) buttons.Add(MakeAction(actions.transform));
+            for (int i = 0; i < 15; i++) buttons.Add(MakeAction(actions.transform));
             infoGroup = info.gameObject.AddComponent<CanvasGroup>();
             actionsGroup = actions.gameObject.AddComponent<CanvasGroup>();
 
@@ -531,6 +534,8 @@ namespace Lakpura
             Set(population, p.PopUsed + "/" + p.PopCap);
             population.color = p.PopUsed >= p.PopCap ? new Color(1f, 0.5f, 0.4f) : UiKit.Ink;
             Set(age, Defs.Ages[p.Age].Name);
+            if (day.gameObject.activeSelf != root.Sim.Realm) { day.gameObject.SetActive(root.Sim.Realm); UiKit.Place(age, 1, 0.5f, -14, root.Sim.Realm ? 10 : 0, 135, root.Sim.Realm ? 24 : 40); }
+            if (root.Sim.Realm) Set(day, (root.Sim.Darkness > 0 ? "Night " : "Day ") + (root.Sim.Day + 1));
             int resting = root.IdleVillagers;
             idle.Button.gameObject.SetActive(resting > 0);
             Set(idleText, resting.ToString());
@@ -633,6 +638,8 @@ namespace Lakpura
                 else if (b.Def.Trains.Length > 0) s += "\nTap the map to set where units go";
                 else if (b.Type == BuildingType.Hospital && root.Sim.Patients(b) > 0) s += "\nTaking care of " + root.Sim.Patients(b) + (root.Sim.Patients(b) == 1 ? " person" : " people");
                 else if (b.Type == BuildingType.Hospital && root.Sim.WhyNoMedicine(0, b) == null) s += "\nHeals people nearby. Strong medicine: +15% health for everyone";
+                else if (b.Ceremony > 0) { s += "\nThe drums are already beating"; progress = 1f - b.Ceremony / Defs.CeremonyTime; }
+                else if (b.Type == BuildingType.YakaduraHouse) s += "\n" + (root.Sim.WhyNoCeremony(0, b) ?? b.Def.Help);
                 else if (b.Type == BuildingType.Watchtower) s += "\nArchers on top: " + root.Sim.OnTop(b) + " of " + Defs.TowerRoom + (root.Sim.OnTop(b) == 0 ? ". Choose archers, then tap the tower" : "");
                 else if (b.Type == BuildingType.Farm && root.Sim.Drought) s += root.Sim.Watered(b) ? "\nThe wewa keeps it green" : "\nDry. Nothing grows here without a wewa nearby";
                 else if (b.Type == BuildingType.Farm && root.Sim.FarmBonus(b) > 1f) s += "\nWatered by a wewa: +40% food";
@@ -644,7 +651,9 @@ namespace Lakpura
                 var u = root.Selection[0];
                 Set(title, u.Def.Name);
                 string s = "Health " + Mathf.CeilToInt(u.Hp) + "/" + (int)u.MaxHp + (u.Def.Damage > 0 ? "   Attack " + u.Def.Damage : "");
-                if (u.Carrying) s += "\nCarrying " + (int)u.CarryAmount + " " + u.CarryKind.ToString().ToLower();
+                if (u.Sick != Ill.None) s += u.Sick == Ill.Fever ? "\nFever: slow and weak. A wedagedara helps" : "\nSnake bite: slow and weak. A wedagedara helps";
+                else if (u.Fear >= Defs.Afraid) s += "\nFrightened by a ghost. Works slowly";
+                else if (u.Carrying) s += "\nCarrying " + (int)u.CarryAmount + " " + u.CarryKind.ToString().ToLower();
                 else if (!u.IsWorker) s += "\n" + (u.Def.Ability != null ? u.Def.Ability + ": " + u.Def.AbilityHelp : u.Def.Hint);
                 else s += "\n" + (u.Order == Order.Idle ? "Idle" : u.Order == Order.Build ? "Building" : u.Order == Order.Hunt ? "Hunting" : u.Order == Order.Gather ? "Gathering" : "Walking");
                 Set(details, s);
@@ -735,6 +744,8 @@ namespace Lakpura
                 }
                 if (root.Sim.WhyNoMedicine(0, b) == null)
                     Add("Strong medicine", Catalog.BuildingIcon(BuildingType.Hospital), Defs.MedicineCost.ToString(), UiKit.Accent, () => p.CanAfford(Defs.MedicineCost), root.Medicine);
+                if (b.Done && b.Type == BuildingType.YakaduraHouse)
+                    Add("Ceremony", Catalog.UnitIcon(UnitType.Yakadura), Defs.CeremonyCost.ToString(), UiKit.Accent, () => root.Sim.WhyNoCeremony(0, b) == null && p.CanAfford(Defs.CeremonyCost), root.Ceremony);
                 if (b.Done && b.Def.Trains.Length > 0) Add("Cancel\nlast", null, "", UiKit.Bad, () => b.Queue.Count > 0, root.CancelTrain);
                 if (b.Done && b.Type == BuildingType.Watchtower) Add("Come\ndown", null, "", UiKit.Button, () => root.Sim.OnTop(b) > 0, root.ComeDown);
                 if (root.Sim.WhyKeep(0, b) == null)
@@ -760,7 +771,7 @@ namespace Lakpura
             {
                 // Most used first
                 BuildingType[] order = { BuildingType.House, BuildingType.Farm, BuildingType.Storehouse, BuildingType.Barracks,
-                    BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Wall, BuildingType.Gate, BuildingType.Dagoba, BuildingType.Palace };
+                    BuildingType.Wedagedara, BuildingType.YakaduraHouse, BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Wall, BuildingType.Gate, BuildingType.Dagoba, BuildingType.Palace };
                 foreach (var type in order)
                 {
                     if (type == BuildingType.Dagoba && root.Sim.Realm) continue; // on the other page
@@ -787,7 +798,7 @@ namespace Lakpura
 
             actions.gameObject.SetActive(used > 0);
             closeButton.SetActive(!root.Placing);
-            int cols = used > 4 ? 4 : Mathf.Max(1, used), rows = (used + cols - 1) / cols;
+            int cols = used > 12 ? 5 : used > 4 ? 4 : Mathf.Max(1, used), rows = (used + cols - 1) / cols;
             UiKit.Place(actions, 1, 0, -10, 10, cols * (ButtonSize + Gap) + Gap, rows * (ButtonSize + Gap) + Gap);
             for (int i = 0; i < buttons.Count; i++)
             {

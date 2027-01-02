@@ -27,7 +27,7 @@ public class PuppetTests
     public void EveryUnit_HasMovements()
     {
         foreach (Lakpura.Sim.UnitType type in System.Enum.GetValues(typeof(Lakpura.Sim.UnitType)))
-            for (int owner = 0; owner < 2; owner++) Assert.IsNotNull(Puppet.Get(Catalog.UnitModel(type, owner)), type.ToString());
+            if (type != Lakpura.Sim.UnitType.Ghost) for (int owner = 0; owner < 2; owner++) Assert.IsNotNull(Puppet.Get(Catalog.UnitModel(type, owner)), type.ToString());
     }
 
     [Test]

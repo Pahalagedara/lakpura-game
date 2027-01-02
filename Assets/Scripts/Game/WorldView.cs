@@ -27,7 +27,7 @@ namespace Lakpura
             public Transform Flag;           // of a kingdom, beside its palace
         }
 
-        public static Material Land, Ground, Paving, Bars, Ghost, Veil, Dry;
+        public static Material Land, Ground, Paving, Bars, Ghost, Veil, Haunting, Dry;
 
         readonly GameRoot root;
         readonly Transform parent;
@@ -85,6 +85,8 @@ namespace Lakpura
             Ghost.SetFloat("_ZTest", 4);
             Veil = new Material(Ghost);
             Veil.SetColor("_Tint", new Color(0.55f, 1f, 0.65f, 0.45f));
+            Haunting = new Material(Ghost);
+            Haunting.SetColor("_Tint", new Color(0.86f, 0.94f, 1f, 0.72f));
         }
 
         public void Destroy() { clouds.Destroy(); Object.Destroy(groundMap); Object.Destroy(terrain); Object.Destroy(parent.gameObject); }
@@ -433,9 +435,13 @@ namespace Lakpura
             {
                 FireGlow(floor, b.X, b.Z, b.Id, 1f);
             }
+            if (b.Ceremony > 0) { Fire(b.X + Defs.FireX, b.Z + Defs.FireZ, right, up); root.Sfx.Play(Sound.Drums); }
+            if (Sim.Realm && b.Done && !b.Def.Line && !b.Def.Flat && b.Def.Beauty <= 0 && b.Owner >= 0 && b.Type != BuildingType.Farm && Sim.Darkness > 0)
+                for (int i = 0; i < 9; i++) floor.Disc(new Vector3(b.X, 0.013f + i * 0.001f, b.Z), b.Size * 0.5f + 1.5f - i * 0.16f, new Color32(255, 190, 90, (byte)(9 * Sim.Darkness)), 24); // lamps
             bool selected = root.SelectedBuilding == b.Id;
             if (selected)
             {
+                if (b.Owner == 0 && (b.Type == BuildingType.Wedagedara || b.Type == BuildingType.YakaduraHouse)) floor.Ring(new Vector3(b.X, 0.03f, b.Z), b.Type == BuildingType.Wedagedara ? Defs.CureRange : Defs.YakaduraCalm, 0.07f, new Color32(120, 235, 140, 150), 48);
                 if (b.Type == BuildingType.Hospital && b.Owner == 0) floor.Ring(new Vector3(b.X, 0.03f, b.Z), Defs.HospitalRange, 0.07f, new Color32(120, 235, 140, 150), 48);
                 floor.Frame(b.X, b.Z, b.Width + 0.1f, b.Depth + 0.1f, 0.08f, 0.04f, SelectColor(b.Owner));
                 if (b.HasRally && b.Owner == 0) floor.Ring(new Vector3(b.RallyX, 0.05f, b.RallyZ), 0.25f, 0.1f, new Color32(255, 220, 90, 230));
@@ -461,6 +467,19 @@ namespace Lakpura
                 if (v.Own == null) v.Own = r.sharedMaterial;
                 if (Dry == null) { Dry = new Material(v.Own); Dry.SetColor("_BaseColor", new Color(1f, 0.66f, 0.36f)); }
                 r.sharedMaterial = on ? Dry : v.Own;
+            }
+        }
+
+        /// <summary>The fire of the night ceremony.</summary>
+        void Fire(float x, float z, Vector3 right, Vector3 up)
+        {
+            FireGlow(floor, x, z, 1, 1f);
+            for (int i = 0; i < 9; i++)
+            {
+                float a = i * 2.4f, tall = (i < 5 ? 0.55f : 0.36f) * (0.8f + 0.3f * Mathf.Sin(Time.time * (9f + i) + i * 2f));
+                var at = new Vector3(x + Mathf.Cos(a) * 0.08f, 0.05f, z + Mathf.Sin(a) * 0.08f);
+                var tip = at + up * tall + right * (0.06f * Mathf.Sin(Time.time * 7f + i));
+                bars.Quad(at - right * 0.09f, tip, tip, at + right * 0.09f, i < 5 ? new Color32(255, 120, 30, 230) : new Color32(255, 215, 90, 240));
             }
         }
 
@@ -498,7 +517,7 @@ namespace Lakpura
             int swing = Swing(v.Phase);
             v.Phase += dt * (u.Moving ? v.Puppet != null ? StepRate(u, v.Puppet.Rig) : (big ? 7f : 12f) : u.Working ? 7f : 0f);
             if (u.Working && u.IsWorker && Swing(v.Phase) != swing) root.WorkSound(u);
-            SetVeil(v, u.VeilTime > 0);
+            if (u.Type == UnitType.Ghost) SetPale(v); else SetVeil(v, u.VeilTime > 0);
 
             float bob = 0, lean = 0, roll = 0;
             bool loaded = u.Carrying && u.Order != Order.Idle;
@@ -520,6 +539,8 @@ namespace Lakpura
             var duel = Sim.Duel != null && u.Id == Sim.Duel.Foe ? Sim.Duel : null;
             if (u.Warning > 0 || (duel != null && duel.Now == Duel.Part.Warn)) { roll = Mathf.Sin(Time.time * 7f) * 5f; lean = -4f; } // swaying, head up
             if (u.Tower != 0) { StandOnTower(v, u); return; }
+            if (u.Fear >= Defs.Afraid) roll += Mathf.Sin(Time.time * 42f + u.Id) * 2.5f; // trembling
+            if (u.Type == UnitType.Ghost) { bob = 0.16f + 0.1f * Mathf.Sin(Time.time * 2.2f + u.Id); lean = 7f; root.Sfx.Play(Sound.Ghost); }
             float full = u.YoungTime > 0 ? Mathf.Lerp(1f, 0.45f, u.YoungTime / Defs.YoungFor) : 1f;
             if (v.T.localScale.x != full) v.T.localScale = Vector3.one * full; // growing, or down from a tower again
             if (u.ScoldTime > 0) lean = 14f; // looks at the ground, ashamed
@@ -527,13 +548,16 @@ namespace Lakpura
             v.T.rotation = Quaternion.Euler(lean, v.Yaw, roll);
 
             float r = u.Def.Radius;
-            floor.Disc(new Vector3(v.Pos.x, 0.025f, v.Pos.z), r * 1.15f, new Color32(20, 30, 10, 80));
+            if (u.Type == UnitType.Ghost) { floor.Disc(new Vector3(v.Pos.x, 0.025f, v.Pos.z), 0.45f, new Color32(190, 215, 255, 40), 20); return; }
+            floor.Disc(new Vector3(v.Pos.x, 0.025f, v.Pos.z), Mathf.Max(r, 0.2f) * 1.15f, new Color32(20, 30, 10, 80));
             bool selected = root.IsSelected(u.Id);
             if (selected && u.Type == UnitType.Monk) floor.Ring(new Vector3(v.Pos.x, 0.03f, v.Pos.z), Defs.MonkRange, 0.07f, new Color32(120, 235, 140, 150), 48);
             if (u.Def.Hero && !selected) floor.Ring(new Vector3(v.Pos.x, 0.032f, v.Pos.z), r * 1.25f, 0.05f, new Color32(255, 205, 70, 200), 14);
             if (u.BoostTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(255, 190, 60, 220), 14);
             if (selected) floor.Ring(new Vector3(v.Pos.x, 0.04f, v.Pos.z), r * 1.25f, 0.06f, SelectColor(u.Owner), 14);
             var head = v.Pos + Vector3.up * u.Def.Tall;
+            if (u.Owner == 0 && u.Fear >= Defs.Afraid) bars.Bar(head + up * 0.16f, right, up, 0.5f, 0.1f, u.Fear / 100f, new Color32(178, 120, 255, 255));
+            if (u.Owner == 0 && u.Sick != Ill.None) bars.Bar(head + up * 0.29f, right, up, 0.5f, 0.1f, u.SickTime / Defs.SickFor, u.Sick == Ill.Fever ? new Color32(255, 130, 50, 255) : new Color32(190, 220, 60, 255));
             if (u.VeilTime > 0) floor.Ring(new Vector3(v.Pos.x, 0.035f, v.Pos.z), r * 1.1f, 0.05f, new Color32(120, 235, 140, 220), 14);
             if (u.Warning > 0)
             {
@@ -589,6 +613,31 @@ namespace Lakpura
         static int Swing(float phase) { return Mathf.FloorToInt((phase - Mathf.PI * 0.5f) / (Mathf.PI * 2f)); }
 
         /// <summary>Veiled people turn into green shadows of themselves.</summary>
+        static Mesh pale; // the ghost, with its colours in the corners, because see-through things have no texture
+
+        /// <summary>A ghost is see-through in its own colours.</summary>
+        static void SetPale(Visual v)
+        {
+            if (v.Veiled) return;
+            v.Veiled = true;
+            var r = v.T.GetComponentInChildren<MeshRenderer>();
+            if (pale == null)
+            {
+                var palette = (Texture2D)r.sharedMaterial.GetTexture("_BaseMap");
+                pale = Object.Instantiate(v.Shape.sharedMesh);
+                var uv = pale.uv;
+                var colors = new Color[uv.Length];
+                for (int i = 0; i < uv.Length; i++)
+                {
+                    var c = palette.GetPixel((int)(uv[i].x * palette.width), (int)(uv[i].y * palette.height));
+                    colors[i] = QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
+                }
+                pale.colors = colors;
+            }
+            v.Shape.sharedMesh = pale;
+            r.sharedMaterial = Haunting;
+        }
+
         static void SetVeil(Visual v, bool on)
         {
             if (v.Veiled == on) return;

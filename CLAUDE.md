@@ -179,3 +179,7 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Buildings | Moonstone | 336 | 0.94 x 0.09 x 0.46 |
 | Buildings | GuardStone | 164 | 0.72 x 1.02 x 0.40 |
 | Buildings | Pond | 412 | 1.99 x 0.49 x 1.99 |
+| Units | Ghost | 190 | 0.38 x 1.04 x 0.61 |
+| Units | Yakadura | 354 | 0.60 x 1.16 x 0.46 |
+| Buildings | YakaduraHouse | 528 | 1.80 x 1.59 x 1.98 |
+| Buildings | Wedagedara | 404 | 1.96 x 1.46 x 1.92 |

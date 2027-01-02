@@ -22,7 +22,9 @@ namespace Lakpura.Sim
             public bool sentry, patrol, guarding;
             public int tower, motherId;
             public bool mother;
-            public float young, mate;
+            public float young, mate, fear, sickTime;
+            public int sick, careId, jobId;
+            public float careX, careZ;
             public float guardTime, listen;
             public float postX, postZ, px, pz, px2, pz2;
         }
@@ -30,7 +32,7 @@ namespace Lakpura.Sim
         public class BuildingData
         {
             public int id, owner, type, x, y, farmer, rallyTarget;
-            public float hp, progress, train, advance, rallyX, rallyZ, brew;
+            public float hp, progress, train, advance, rallyX, rallyZ, brew, ceremony;
             public bool brewing, advancing, rally, spotted, turned;
             public int[] queue;
             public string title;
@@ -52,7 +54,7 @@ namespace Lakpura.Sim
         public bool realm;
         public bool[] peace = new bool[0];
         public int forest; // none in games from before the land was alive
-        public float scoldAfter, beautySeen;
+        public float scoldAfter, beautySeen, quietUntil;
         public float[] feeling = new float[0], waits = new float[0];
         public KingData[] kings = new KingData[0];
         public string explored; // one 0 or 1 per tile
@@ -81,7 +83,7 @@ namespace Lakpura.Sim
             {
                 drought = Drought, appetite = Appetite, hunger = hunger, gatherBonus = GatherBonus,
                 dueling = Duel != null, duel = Duel ?? new Duel(),
-                size = Map.Size, seed = Seed, realm = Realm, forest = forest, scoldAfter = scoldAfter, beautySeen = beautySeen, peace = (bool[])peace.Clone(), feeling = (float[])feeling.Clone(), waits = (float[])waits.Clone(), kings = AIs.ConvertAll(a => a.Save()).ToArray(),
+                size = Map.Size, seed = Seed, realm = Realm, forest = forest, scoldAfter = scoldAfter, beautySeen = beautySeen, quietUntil = quietUntil, peace = (bool[])peace.Clone(), feeling = (float[])feeling.Clone(), waits = (float[])waits.Clone(), kings = AIs.ConvertAll(a => a.Save()).ToArray(),
                 nextId = nextId, time = Time, limited = Allowed != null,
                 tiles = Array.ConvertAll(Map.Tiles, t => (int)t), explored = PackExplored(),
                 players = Array.ConvertAll(Players, p => new SaveData.PlayerData
@@ -93,19 +95,20 @@ namespace Lakpura.Sim
                     id = n.Id, kind = (int)n.Kind, x = n.TileX, y = n.TileY, amount = n.Amount, max = n.MaxAmount,
                     growing = n.Growing, mother = n.Mother, carcass = (int)n.Carcass, faceX = n.FaceX, faceZ = n.FaceZ
                 }).ToArray(),
-                units = Units.FindAll(u => !u.Dead && u.Type != UnitType.Elder).ConvertAll(u => new SaveData.UnitData
+                units = Units.FindAll(u => !u.Dead && !Passing(u.Type)).ConvertAll(u => new SaveData.UnitData
                 {
                     id = u.Id, owner = u.Owner, type = (int)u.Type, order = (int)u.Order, target = u.TargetId, carryKind = (int)u.CarryKind,
                     gatherKind = (int)u.GatherKind, prey = (int)u.Prey, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
                     carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime,
                     veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, calm = u.Calm, sentry = u.Sentry, tower = u.Tower, guardTime = u.GuardTime, listen = u.ListenTime,
-                    guarding = u.Guarding, postX = u.PostX, postZ = u.PostZ, patrol = u.Patrol, px = u.PatrolX, pz = u.PatrolZ, px2 = u.PatrolX2, pz2 = u.PatrolZ2, mother = u.Mother, motherId = u.MotherId, young = u.YoungTime, mate = u.MateTimer
+                    guarding = u.Guarding, postX = u.PostX, postZ = u.PostZ, patrol = u.Patrol, px = u.PatrolX, pz = u.PatrolZ, px2 = u.PatrolX2, pz2 = u.PatrolZ2, mother = u.Mother, motherId = u.MotherId, young = u.YoungTime, mate = u.MateTimer,
+                    fear = u.Fear, sick = (int)u.Sick, sickTime = u.SickTime, careId = u.CareId, jobId = u.JobId, careX = u.CareX, careZ = u.CareZ
                 }).ToArray(),
                 buildings = Buildings.FindAll(b => !b.Dead).ConvertAll(b => new SaveData.BuildingData
                 {
                     id = b.Id, owner = b.Owner, type = (int)b.Type, x = b.TileX, y = b.TileY, farmer = b.FarmerId, rallyTarget = b.RallyTargetId,
                     hp = b.Hp, progress = b.Progress, train = b.TrainProgress, advance = b.AdvanceProgress, rallyX = b.RallyX, rallyZ = b.RallyZ,
-                    brewing = b.Brewing, brew = b.BrewProgress, advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, turned = b.Turned, queue = b.Queue.ConvertAll(t => (int)t).ToArray(), title = b.Title
+                    brewing = b.Brewing, brew = b.BrewProgress, ceremony = b.Ceremony, advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, turned = b.Turned, queue = b.Queue.ConvertAll(t => (int)t).ToArray(), title = b.Title
                 }).ToArray()
             };
             var allowed = new List<int>();
@@ -149,7 +152,7 @@ namespace Lakpura.Sim
             {
                 sim.nextId = d.id;
                 var b = sim.SpawnBuilding(d.owner, (BuildingType)d.type, d.x, d.y, true, d.turned);
-                b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance; b.Brewing = d.brewing; b.BrewProgress = d.brew;
+                b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance; b.Brewing = d.brewing; b.BrewProgress = d.brew; b.Ceremony = d.ceremony;
                 b.Title = d.title ?? "";
                 sim.OpenGate(b); // only if it's finished
                 b.HasRally = d.rally; b.RallyX = d.rallyX; b.RallyZ = d.rallyZ; b.RallyTargetId = d.rallyTarget; b.FarmerId = d.farmer; b.Spotted = d.spotted;
@@ -167,6 +170,7 @@ namespace Lakpura.Sim
                 u.Patrol = d.patrol; u.PatrolX = d.px; u.PatrolZ = d.pz; u.PatrolX2 = d.px2; u.PatrolZ2 = d.pz2;
                 if (d.max > 0) u.MaxHp = d.max;
                 u.Mother = d.mother; u.MotherId = d.motherId; u.YoungTime = d.young; u.MateTimer = d.mate;
+                u.Fear = d.fear; u.Sick = (Ill)d.sick; u.SickTime = d.sickTime; u.CareId = d.careId; u.JobId = d.jobId; u.CareX = d.careX; u.CareZ = d.careZ;
                 u.GuardTime = d.guardTime; u.ListenTime = d.listen;
                 if (d.tower != 0) { u.Tower = d.tower; u.X = d.x; u.Z = d.z; }
             }
@@ -175,7 +179,7 @@ namespace Lakpura.Sim
             if (s.limited) { sim.Allowed = new HashSet<BuildingType>(); foreach (int t in s.allowed) sim.Allowed.Add((BuildingType)t); }
             foreach (int t in s.extraUnits) sim.ExtraUnits.Add((UnitType)t);
             foreach (var k in s.kings) sim.AIs.Add(new EnemyAI(sim, k));
-            sim.forest = s.forest; sim.scoldAfter = s.scoldAfter; sim.beautySeen = s.beautySeen;
+            sim.forest = s.forest; sim.scoldAfter = s.scoldAfter; sim.beautySeen = s.beautySeen; sim.quietUntil = s.quietUntil;
             if (sim.Realm && s.forest == 0) sim.WakeLand();
             if (sim.Realm) foreach (int r in Rulers) sim.Admire(r);
             if (s.feeling.Length > 0) { Array.Copy(s.feeling, sim.feeling, s.feeling.Length); Array.Copy(s.waits, sim.waits, s.waits.Length); }

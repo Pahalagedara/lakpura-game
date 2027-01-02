@@ -31,15 +31,24 @@ Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (M
    - [x] **Living land:** planted trees grow up in 4 minutes, forests spread until there are as many trees as at the start (never closing a path), berry bushes fill again in 5 minutes, deer and boar have young where there is forest, and a gem pit gives a little gold for ever. Gold mines don't grow back. Kings plant trees and dig gem pits too
    - [x] **The angry villager** (a rare joke): mother animals walk with their young. When someone kills a mother, now and then an old villager comes running, scolds the hunter with a funny line, and walks away again. Nobody is hurt and nothing is lost
    - [x] **Beautiful city:** roads that people walk faster on, grass to cover roads and bare ground, stone carvings, statues of kings, lions and elephants, ponds. Beauty makes people work a little faster and the other kings trust more. No Buddha statues, unless they are sacred and can't be attacked
-4. [ ] **Day and night, fear and ghosts,** and three healers: wedagedara (wounds, fever, snake bites), yakadura (fear, with a night ceremony), monk (calm)
+4. [x] **Day and night, fear and ghosts,** and three healers: wedagedara (wounds, fever, snake bites), yakadura (fear, with a night ceremony), monk (calm)
 5. [ ] **Seasons, events, a fourth age and the ways to win:** defeat all, a great dagoba, survive 20 years, or One Island: all four are friends and face one great danger together
 
 ## Trust
 
-Each king trusts the player from 0 to 100. 40 is enough for peace, 50 for trade, 70 makes a friend and 90 a brother kingdom; friends pay more when they trade. Below 12 a king breaks the peace himself. Friends send half of their free soldiers, brothers three quarters; asking costs 5 trust, and they rest for 3 minutes.
+Each king trusts the player from 0 to 100. 55 is enough for peace (about 3 gifts to a king who likes them, 4 on Hard), 60 for trade, 70 makes a friend and 90 a brother kingdom; friends pay more when they trade. Below 12 a king breaks the peace himself. Friends send half of their free soldiers, brothers three quarters; asking costs 5 trust, and they rest for 3 minutes.
 
 - **Up:** gifts (Pihiti likes food, Ruhunu gold, Maya wood, Mathota gold most of all), trade, time at peace, a common enemy. Ruhunu also counts the player's soldiers.
 - **Down:** killing their people, destroying buildings, gifts to their enemies, being the friend of their enemy, and breaking the peace with anyone.
+
+## Night and healers
+
+The rules are in `Night.cs`, the numbers in `Defs.cs`.
+
+- A day lasts 5 minutes, the night a bit under 2 of them. The first night is quiet.
+- **Ghosts** float to people who are out in the dark. Near the palace, a yakadura's house, a dagoba or a monk people are safe and calm down. From 30 fear people tremble and work slowly; from 70 villagers run to the nearest safe place, and go back to their work by themselves. Only the player's people are haunted.
+- **Yakadura:** the ceremony (60 food, 30 gold, at night) takes 14 seconds and ends the ghosts for that night. A beautiful city sees fewer ghosts.
+- **Wedagedara:** cures fever and snake bites in 10 seconds and heals wounds at half the speed of a hospital. The sick go there by themselves. Without help it passes after 160 seconds. Nobody dies of it.
 
 ## Beauty
 

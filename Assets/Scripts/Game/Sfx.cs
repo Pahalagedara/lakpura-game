@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Lakpura
 {
-    public enum Sound { Select, Order, Error, Hit, ArrowHit, Shoot, Crash, Done, Ready, Alarm, AgeUp, Ability, Victory, Defeat, Tap, Chop, Mine, Hammer, Harvest }
+    public enum Sound { Select, Order, Error, Hit, ArrowHit, Shoot, Crash, Done, Ready, Alarm, AgeUp, Ability, Victory, Defeat, Tap, Chop, Mine, Hammer, Harvest, Ghost, Drums }
 
     /// <summary>Plays the pack's sounds and the two looping tunes.</summary>
     public class Sfx : MonoBehaviour
@@ -45,6 +45,8 @@ namespace Lakpura
             Add(Sound.Mine, 0.3f, 0.25f, "Mine_1", "Mine_2", "Mine_3");
             Add(Sound.Hammer, 0.35f, 0.22f, "Hammer_1", "Hammer_2", "Hammer_3");
             Add(Sound.Harvest, 0.25f, 1.2f, "Harvest");
+            Add(Sound.Ghost, 0.35f, 9f, "Ghost_Wail");
+            Add(Sound.Drums, 0.8f, 2.58f, "Ceremony_Drums");
         }
 
         AudioSource Source(string music)

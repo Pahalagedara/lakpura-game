@@ -560,6 +560,7 @@ namespace Lakpura.Sim
             UpdatePopulation();
             StepFriendship(dt);
             StepLand(dt);
+            StepNight(dt);
             if (Mission != null) Mission.Step(dt); else CheckWinner();
         }
 
@@ -685,6 +686,7 @@ namespace Lakpura.Sim
             if (!b.Done) return;
             if (b.RepairTime > 0) b.RepairTime -= dt;
             if (b.Type == BuildingType.Hospital) Heal(b, Defs.HospitalRange, Defs.HospitalHeals, dt);
+            if (b.Type == BuildingType.Wedagedara) Heal(b, Defs.CureRange, Defs.WedagedaraHeals, dt);
             var d = b.Def;
 
             if (b.Queue.Count > 0)

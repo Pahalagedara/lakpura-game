@@ -4,9 +4,9 @@ namespace Lakpura.Sim
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
     public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers, Dutugemunu, Elara, Kandula, DutugemunuMounted, ElaraMounted,
-        Kavantissa, Gemunu, Nandhimitta, Suranimila, Mahasona, Gothaimbara, Theraputtabhaya, Bharana, Velusumana, Khanjadeva, Phussadeva, Labhiyavasabha, Valagamba, Tanasiva, Dathika, Anula, Elder } // saved, so only ever add to the end
+        Kavantissa, Gemunu, Nandhimitta, Suranimila, Mahasona, Gothaimbara, Theraputtabhaya, Bharana, Velusumana, Khanjadeva, Phussadeva, Labhiyavasabha, Valagamba, Tanasiva, Dathika, Anula, Elder, Ghost, Yakadura } // saved, so only ever add to the end
     public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate, Bell, Cave,
-        Sapling, GemPit, Road, Lawn, StatueKing, StatueLion, StatueElephant, Moonstone, GuardStone, Pond } // saved, so only ever add to the end
+        Sapling, GemPit, Road, Lawn, StatueKing, StatueLion, StatueElephant, Moonstone, GuardStone, Pond, Wedagedara, YakaduraHouse } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -102,14 +102,14 @@ namespace Lakpura.Sim
             new KingdomDef { Name = "Pihiti", DirX = 1, DirY = 1, // builds wewas and fields, and grows
                 Style = new KingStyle { FirstAttack = 1.3f, Between = 1.3f, Villagers = 4, Farms = 16, Reservoirs = 2, GoldenArmy = 8, Gifts = new float[] { 9, 6, 5 } } },    // north, also called Rajarata
             new KingdomDef { Name = "Ruhunu", DirX = -1, DirY = -1, // strong soldiers, early and often
-                Style = new KingStyle { FirstAttack = 0.7f, Between = 0.7f, Army = 1.3f, Villagers = -3, Towers = 1, Barracks = 3, ArmyFirst = 6, Trust = 15, Gifts = new float[] { 5, 5, 7 }, Respect = 25, Likes = UnitType.Swordsman } },  // south
+                Style = new KingStyle { FirstAttack = 0.7f, Between = 0.7f, Army = 1.3f, Villagers = -3, Towers = 1, Barracks = 3, ArmyFirst = 6, Trust = 15, Gifts = new float[] { 5, 5, 7 }, Respect = 30, Likes = UnitType.Swordsman } },  // south
             new KingdomDef { Name = "Maya", DirX = 1, DirY = -1, // stays home behind towers full of archers
                 Style = new KingStyle { FirstAttack = 1.6f, Between = 1.6f, Army = 0.8f, Towers = 5, MansTowers = true, Gifts = new float[] { 5, 9, 6 }, Likes = UnitType.Archer } },     // east
             new KingdomDef { Name = "Mathota", DirX = -1, DirY = 1, // rich: gold pays for elephants
                 Style = new KingStyle { FirstAttack = 1.2f, Army = 0.9f, Villagers = 2, Gold = 0.14f, ArmyBeforeStable = 8, Trust = 32, Gifts = new float[] { 4, 4, 10 }, Pays = 82, Likes = UnitType.Elephant } },  // west: the old port near Mannar
         };
         // Friendship between kingdoms: trust goes from 0 to 100
-        public const float PeaceFeeling = 40, TradeFeeling = 50, FriendFeeling = 70, BrotherFeeling = 90;
+        public const float PeaceFeeling = 55, TradeFeeling = 60, FriendFeeling = 70, BrotherFeeling = 90;
         public const float WarFeeling = 12, PeaceBegins = 30; // below the first a king breaks the peace
         public const int GiftSize = 100;
         public const float GiftWait = 40, AskWait = 45, TradeWait = 20; // seconds until the next messenger
@@ -123,6 +123,16 @@ namespace Lakpura.Sim
         public const int MostDeer = 110, MostBoar = 24, TreesForYoung = 4;
         public const float ScoldChance = 0.2f, ScoldTime = 7f, ScoldRest = 600f;
         public const int ScoldLines = 5;
+        // Day and night
+        public const float DayLength = 300, Dusk = 0.58f, Twilight = 0.07f; // seconds; parts of a day
+        public const float GhostFrom = 9, GhostRange = 2.2f, GhostFear = 13, GhostScares = 9; // fear in a second; seconds until it has had enough
+        public const float Afraid = 30, RunsHome = 70, FearFades = 0.4f, CalmRate = 7; // fear that slows people, and that makes them run
+        public const float PalaceCalm = 4.5f, YakaduraCalm = 7, DagobaCalm = 8;
+        public const float FeverEvery = 110, BiteEvery = 70, FirstFever = 200, SickFor = 160, CureTime = 10, CureRange = 4.5f, CarePatience = 40;
+        public const int MostSick = 3;
+        public const float WedagedaraHeals = 0.025f; // half as good for wounds as the hospital
+        public const float CeremonyTime = 14, CeremonyRange = 14, FireX = -0.42f, FireZ = -0.74f;
+        public static readonly Cost CeremonyCost = new Cost(60, 0, 30);
         // The beautiful city
         public const float CityRange = 20, BeautyWork = 0.15f, RoadSpeed = 1.3f; // around the palace; how much faster people work at 100
         public const int SameBeauty = 3;           // of one kind that count in full
@@ -286,6 +296,10 @@ namespace Lakpura.Sim
                 TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "She shares the years in the forest. Nobody harms her" },
             new UnitDef { Name = "Old Villager", Plural = "Old villagers", Hp = 50, Speed = 4.2f, Radius = 0.25f, Range = 0.9f, Cooldown = 0.9f,
                 TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "Knows every animal in the forest by name" },
+            new UnitDef { Name = "Ghost", Plural = "Ghosts", Hp = 50, Speed = 1.5f, Radius = 0.01f, Range = 0.9f, Cooldown = 1f,
+                TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "Frightens people, but can't hurt them" },
+            new UnitDef { Name = "Yakadura", Plural = "Yakaduras", Hp = 50, Speed = 2.2f, Radius = 0.01f, Range = 0.9f, Cooldown = 0.9f,
+                TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "Dances until the ghosts are gone" },
         };
 
         /// <summary>The ten warriors of King Kavantissa.</summary>
@@ -349,6 +363,10 @@ namespace Lakpura.Sim
                 Cost = new Cost(0, 10, 40), Size = 1, BuildTime = 10, Hp = 300 },
             new BuildingDef { Name = "Pond", Help = "A stone bath with lotuses. Makes the city beautiful.", Realm = true, Beauty = 7,
                 Cost = new Cost(0, 80, 40), Size = 2, BuildTime = 20, Hp = 300 },
+            new BuildingDef { Name = "Wedagedara", Help = "Cures fever and snake bites, and heals wounds slowly.", Realm = true,
+                Cost = new Cost(0, 90, 0), Size = 2, BuildTime = 22, Hp = 350 },
+            new BuildingDef { Name = "Yakadura's House", Help = "Calms frightened people. A night ceremony drives the ghosts away.", Realm = true,
+                Cost = new Cost(0, 100, 20), Size = 2, BuildTime = 24, Hp = 350 },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }

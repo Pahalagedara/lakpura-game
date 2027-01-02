@@ -50,7 +50,7 @@ public class SinhalaTests
     {
         string table = string.Join("\n", All("ui").Select(e => e.en.ToLower()));
         var missing = new List<string>();
-        foreach (string file in new[] { "Game/Hud", "Game/GameRoot", "Game/StoryUi", "Game/StoryMap", "Game/CutsceneUi", "Game/KingdomsUi", "Sim/Friendship", "Sim/Simulation", "Sim/Duel" })
+        foreach (string file in new[] { "Game/Hud", "Game/GameRoot", "Game/StoryUi", "Game/StoryMap", "Game/CutsceneUi", "Game/KingdomsUi", "Sim/Friendship", "Sim/Simulation", "Sim/Night", "Sim/Duel" })
             foreach (string line in File.ReadAllLines("Assets/Scripts/" + file + ".cs"))
             {
                 if (file.StartsWith("Sim") && !line.Contains("return \"")) continue;
