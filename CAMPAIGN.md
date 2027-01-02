@@ -35,7 +35,7 @@ Finish each step before the next.
 
 1. [x] Walls and gates that the player can build, walls block by block. A mission has to list `Wall` and `Gate` in `allow`; `turned` on a `Spawn` stands a gate along y
 2. [ ] Siege: war elephants break gates, soldiers on watchtowers shoot over walls
-3. [ ] Hero models: Dutugemunu, Elara and the elephant Kandula
+3. [x] Hero models: Dutugemunu, Elara and the elephant Kandula. Blender file and script: `D:\Project\Graphics\Assets\lakpura`. The duel in step 7 still needs both kings on elephants
 4. [ ] Side choice before the mission, remembered by the campaign
 5. [ ] Dutugemunu's mission: march north, take Vijithapura, duel
 6. [ ] Elara's mission: three disputes to judge, hold the city, duel

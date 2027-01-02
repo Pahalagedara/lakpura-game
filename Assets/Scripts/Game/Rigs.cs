@@ -76,6 +76,9 @@ namespace Lakpura
                 case "Hero_Kuveni": return Kuveni();
                 case "Hero_Pandukabhaya": return Pandukabhaya();
                 case "Hero_Tissa": return Tissa();
+                case "Hero_Dutugemunu": return Dutugemunu();
+                case "Hero_Elara": return Elara();
+                case "Hero_Kandula": return Kandula();
                 case "Monk": return Monk();
                 case "SaplingBearers": return SaplingBearers();
                 case "Horseman": return Horseman();
@@ -286,6 +289,32 @@ namespace Lakpura
 
         static Rig Tissa() { return SwordAndCape(Person(17, new[] { 10 }, new[] { 5 }, new[] { 3, 4, 6, 8, 11 }, new[] { 12, 13, 14, 15, 16 })); }
 
+        static Rig Elara()
+        {
+            return SwordAndCape(Person(33, new[] { 16, 17, 20 }, new[] { 10, 11, 18 }, new[] { 4, 5, 6, 7, 8, 9, 12, 14 }, new[] { 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 }),
+                new[] { 13, 15 }, new[] { 2, 3 });
+        }
+
+        /// <summary>Fights like a spearman, in a cape.</summary>
+        static Rig Dutugemunu()
+        {
+            var r = new Rig(35).Add(Body, None, 0, 0.30f, 0, 7, 8, 9, 12, 13, 16, 17, 18).Add(Head, Body, 0, 0.69f, 0, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
+                .Add(ArmTool, Body, -0.18f, 0.65f, 0, 14, 15).Add(ArmFree, Body, 0.18f, 0.65f, 0, 10, 11).Add(Tool, ArmTool, -0.25f, 0.52f, 0.17f, 2, 31, 32, 33, 34)
+                .Add(LegB, None, -0.09f, 0.30f, 0, 0, 3).Add(LegA, None, 0.09f, 0.30f, 0, 1, 4).Add(Cape, Body, 0, 0.67f, -0.12f, 5, 6);
+            var spear = Spearman().Pose;
+            r.StandSeconds = 3.5f; r.StandFrames = 32;
+            r.Pose = (clip, t) =>
+            {
+                float s = S(t);
+                var p = spear(clip, t);
+                if (clip == Clip.Stand) { p[ArmFree] = new Turn(-4 + 3 * s); p[Cape] = new Turn(-3 - 3 * S(t - 0.15f)); }
+                else if (clip == Clip.Work) { float b = Lift(t), h = Hit(t); p[ArmFree] = new Turn(20 * b - 30 * h); var tool = p[Tool]; tool.Forward = -0.2f; p[Tool] = tool; /* the long spear slides back through the hand */ p[Cape] = new Turn(-8 - 8 * b - 28 * h, -6 * b + 8 * h); }
+                else { p[ArmFree] = new Turn(-26 * s); p[Cape] = new Turn(-18 - 6 * S(2 * t), 4 * s); }
+                return p;
+            };
+            return r;
+        }
+
         /// <summary>Walks calmly, with both hands on the bowl.</summary>
         static Rig Monk()
         {
@@ -326,9 +355,11 @@ namespace Lakpura
             return r;
         }
 
-        static Rig SwordAndCape(Rig r)
+        static Rig SwordAndCape(Rig r) { return SwordAndCape(r, new[] { 7, 9 }, new[] { 2 }); }
+
+        static Rig SwordAndCape(Rig r, int[] sword, int[] cape)
         {
-            r.Add(Tool, ArmTool, -0.25f, 0.49f, 0.20f, 7, 9).Add(Cape, Body, 0, 0.67f, -0.12f, 2);
+            r.Add(Tool, ArmTool, -0.25f, 0.49f, 0.20f, sword).Add(Cape, Body, 0, 0.67f, -0.12f, cape);
             r.StandSeconds = 3.5f; r.StandFrames = 32;
             r.Pose = (clip, t) =>
             {
@@ -613,6 +644,18 @@ namespace Lakpura
                 .Add(Body, None, 0, 0.64f, 0, 10).Add(Head, Body, 0, 1.10f, 0.52f, 11, 12, 13, 16, 17, 18).Add(Tail, Body, 0, 1f, -0.72f, 9)
                 .Add(Trunk, Head, 0, 1f, 0.97f, 8).Add(EarL, Head, -0.24f, 1.1f, 0.46f, 14).Add(EarR, Head, 0.24f, 1.1f, 0.46f, 15);
             r.Walk = 1.04f; r.Run = 1.5f; r.StandSeconds = 5; r.StandFrames = 48;
+            r.Pose = ElephantPose;
+            return r;
+        }
+
+        /// <summary>The war elephant's shape, 12% larger and with nobody on it.</summary>
+        static Rig Kandula()
+        {
+            var r = Legs(new Rig(37), 0.246f, 0.63f, -0.36f, 0.336f, new[] { 0, 4 }, new[] { 1, 5 }, new[] { 2, 6 }, new[] { 3, 7 })
+                .Add(Body, None, 0, 0.63f, 0, 10, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 36).Add(Head, Body, 0, 1.19f, 0.56f, 23, 24, 25, 26, 27, 30, 31, 32, 33, 34, 35)
+                .Add(Tail, Body, 0, 1.12f, -0.56f, 9, 11).Add(Trunk, Head, 0, 1.12f, 1.01f, 8, 12).Add(EarL, Head, -0.224f, 1.23f, 0.63f, 28).Add(EarR, Head, 0.224f, 1.23f, 0.63f, 29);
+            r.TrunkTop = 1.15f; r.TrunkFront = 1.03f; r.TrunkLength = 0.9f;
+            r.Walk = 1.2f; r.Run = 1.6f; r.StandSeconds = 5; r.StandFrames = 48;
             r.Pose = ElephantPose;
             return r;
         }
