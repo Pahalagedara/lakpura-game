@@ -3,7 +3,7 @@
 1. In Unity Hub, create a project with Unity 6000.7.1f1 and the **Universal 3D** template.
 2. Copy this pack's `Assets` folder into the project folder and merge it. Copy `CLAUDE.md` and `CAMPAIGN.md` next to it, in the project's main folder.
 3. Let Unity import, then run **Lakpura > Create Prefabs From Models**.
-4. Connect your Unity MCP plugin, open a terminal in the project folder and start `claude`. It reads `CLAUDE.md` by itself.
+4. Connect Unity and Blender to Claude Code, as in [MCP_SETUP.md](MCP_SETUP.md). Then open a terminal in the project folder and start `claude`. It reads `CLAUDE.md` by itself.
 
 A good first message: "Read CLAUDE.md, do the first steps, then build step 1."
 

@@ -43,9 +43,15 @@ namespace Lakpura
 
         public void Cancel() { mode = Mode.None; CircleNext = false; }
 
+        bool finishing;
+        /// <summary>Takes no notice of the finger that is down now. A quick tap on a menu button would otherwise also land on the map behind it.</summary>
+        public void IgnoreThisTouch() { Cancel(); finishing = true; }
+
         public void Update(float dt)
         {
             var touches = Touch.activeTouches;
+            if (finishing && touches.Count > 0) return;
+            finishing = false;
             if (touches.Count >= 2) { Pinch(); return; }
             if (mode == Mode.Pinch) mode = Mode.Ignore; // one finger left down after a pinch
 

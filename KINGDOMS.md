@@ -20,7 +20,8 @@ Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (M
 
 1. [x] **Big map, four colours and saving.** 128 x 128 tiles, a river with fords, the same land around every palace, war or peace for each pair of kingdoms, a fallen kingdom goes to whoever took its palace
 2. [x] **Kings with a style each.** They attack a different neighbour each time
-   - [ ] Speed test on a real phone
+   - [x] Speed test on a phone with a MediaTek MT6835, 4 GB and a 720 x 1600 screen: 60 fps in a large town and with 82 soldiers fighting around the palace, about 380 MB, battery from 32 to 36 °C in short tests while charging
+   - [ ] The same after an hour of play, and zoomed out as far as it goes
 3. [ ] **Friendship:** gifts, trade, promises, free villages, peace between two other kings
 4. [ ] **Day and night, fear and ghosts,** and three healers: wedagedara (wounds, fever, snake bites), yakadura (fear, with a night ceremony), monk (calm)
 5. [ ] **Seasons, events, a fourth age and the ways to win:** defeat all, a great dagoba, survive 20 years, or One Island: all four are friends and face one great danger together

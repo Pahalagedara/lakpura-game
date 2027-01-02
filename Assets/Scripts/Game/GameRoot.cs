@@ -171,7 +171,7 @@ namespace Lakpura
             Paused = false;
             Placing = false;
             AttackMove = false;
-            Controls.Cancel();
+            Controls.IgnoreThisTouch();
             ClearSelection();
             Cam.SetMap(Sim.Map.Size);
             foreach (var b in Sim.Buildings) if (b.Owner == 0 && (!Sim.Realm || b.Type == BuildingType.Palace)) Cam.LookAt(b.X + 1, b.Z + 1);

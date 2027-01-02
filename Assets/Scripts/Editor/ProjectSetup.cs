@@ -67,12 +67,16 @@ namespace Lakpura.EditorTools
             if (!File.Exists(ScenePath)) Setup();
             const string apk = "Build/Lakpura.apk";
             Directory.CreateDirectory("Build");
-            var started = System.DateTime.Now;
+            // The last APK steps aside, so that a file found afterwards is a new one. Its time can't tell:
+            // when nothing has changed, Unity copies the APK it already has, with the old time.
+            const string last = "Build/Lakpura.last.apk";
+            if (File.Exists(apk)) { File.Delete(last); File.Move(apk, last); }
             EditorUserBuildSettings.buildAppBundle = false;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, apk, BuildTarget.Android, BuildOptions.None);
             // Unity can report success without having packed the file, such as when the Android module was installed while it was open
-            bool made = File.Exists(apk) && File.GetLastWriteTime(apk) >= started;
+            bool made = File.Exists(apk);
+            if (made) File.Delete(last); else if (File.Exists(last)) File.Move(last, apk);
             if (report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded && made)
             {
                 Debug.Log("Android build finished: " + Path.GetFullPath(apk));
