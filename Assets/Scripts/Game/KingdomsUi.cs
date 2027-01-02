@@ -43,7 +43,7 @@ namespace Lakpura
             panel = UiKit.Box(parent, "Kingdoms panel", new Color(0.13f, 0.10f, 0.08f, 0.96f));
             UiKit.Place(panel, 0.5f, 0.5f, 0, -10, Width, 520);
             UiKit.Place(UiKit.Label(panel.transform, "The other kingdoms", 30, TextAnchor.MiddleCenter, UiKit.Accent, true), 0.5f, 1, 0, -12, 500, 44);
-            UiKit.Place(UiKit.MakeButton(panel.transform, "X", 22, UiKit.Button, () => Show(false)), 1, 1, -10, -8, 64, 52);
+            UiKit.Place(UiKit.MakeButton(panel.transform, "X", 22, UiKit.Button, () => Show(false)), 1, 1, -6, -4, 110, 62);
             for (int i = 0; i < 3; i++) rows[i] = MakeRow(i);
             answer = UiKit.Label(panel.transform, "", 19, TextAnchor.MiddleCenter, UiKit.Ink);
             UiKit.Place(answer, 0.5f, 0, 0, 8, Width - 32, 36);
@@ -122,6 +122,12 @@ namespace Lakpura
             switch (now)
             {
                 case Choosing.Nothing:
+                    if (bond >= Bond.Friend) Put(r, 0, "Ask for help", UiKit.Good, () =>
+                    {
+                        int foe;
+                        string no = sim.CmdAskHelp(0, k, out foe);
+                        Done(no, foe < 0 ? name + " sends soldiers to protect you" : name + " sends soldiers against " + sim.Players[foe].Name);
+                    });
                     Put(r, 1, "Send a gift", UiKit.Button, () => Choose(Choosing.Gift, k));
                     Put(r, 2, "Trade", bond >= Bond.Trade ? UiKit.Button : new Color(0.2f, 0.16f, 0.13f), () =>
                     {

@@ -85,6 +85,7 @@ namespace Lakpura.Sim
 
             AssignVillagers(villagers);
             Defend(army, palace);
+            if (sim.Realm) LookAfterFriends(army, palace);
             if (style.MansTowers) ManTowers(army);
 
             // Growth
@@ -211,6 +212,46 @@ namespace Lakpura.Sim
                 var up = army.FindAll(u => u.Type == UnitType.Archer && u.Order == Order.Idle && u.Tower == 0);
                 if (up.Count > room) up.RemoveRange(room, up.Count - room);
                 if (up.Count > 0) sim.CmdTarget(me, up, b);
+            }
+        }
+
+        /// <summary>Sends a part of the soldiers who are free: to the threat, or against the kingdom 'foe'. False when there are too few.</summary>
+        internal bool Help(Unit threat, int foe, float share)
+        {
+            var palace = sim.Buildings.Find(b => !b.Dead && b.Owner == me && b.Type == BuildingType.Palace);
+            if (palace == null) return false;
+            var free = sim.Units.FindAll(u => !u.Dead && u.Owner == me && u.IsMilitary && u.Tower == 0 && u.Order == Order.Idle);
+            int n = (int)Math.Ceiling(free.Count * share);
+            if (free.Count < 4) return false;
+            Entity target = threat;
+            if (target == null)
+            {
+                float best = float.MaxValue;
+                foreach (var b in sim.Buildings)
+                {
+                    if (b.Dead || b.IsBarrier || b.Owner != foe) continue;
+                    float d = Simulation.Dist(b, palace);
+                    if (d < best) { best = d; target = b; }
+                }
+            }
+            if (target == null) return false;
+            free.RemoveRange(n, free.Count - n);
+            sim.CmdMove(me, free, target.X, target.Z, true);
+            return true;
+        }
+
+        /// <summary>Soldiers who came to help stay until the friend's town is safe, and then go home.</summary>
+        void LookAfterFriends(List<Unit> army, Building palace)
+        {
+            foreach (int friend in Simulation.Rulers)
+            {
+                if (friend == me || sim.Hostile(me, friend)) continue;
+                var guests = army.FindAll(u => u.Order == Order.Idle && Simulation.Dist(u, palace) > 25f
+                    && sim.Buildings.Exists(b => !b.Dead && b.Owner == friend && Simulation.Dist(u, b) < 12f));
+                if (guests.Count == 0) continue;
+                var threat = sim.Threat(friend, me);
+                if (threat != null) sim.CmdMove(me, guests, threat.X, threat.Z, true);
+                else sim.CmdMove(me, guests, palace.X, palace.Z, false);
             }
         }
 

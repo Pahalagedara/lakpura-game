@@ -141,7 +141,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit, KingdomFell, PeaceBroken }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit, KingdomFell, PeaceBroken, FriendComes }
 
     public struct SimEvent
     {

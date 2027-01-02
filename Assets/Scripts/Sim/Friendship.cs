@@ -10,8 +10,11 @@ namespace Lakpura.Sim
     {
         /// <summary>What a king thinks of another ruler, from 0 to 100, by [king * Owners + other].</summary>
         readonly float[] feeling = new float[Owners * Owners];
-        enum Errand { Gift, Ask, Trade }
-        readonly float[] waits = new float[Owners * 3]; // the time when a king next receives the player's messenger
+        enum Errand { Gift, Ask, Trade, Help }
+        readonly float[] waits = new float[Owners * 4]; // the time when a king next receives the player's messenger
+
+        /// <summary>The place in 'waits'. Help came later, so it stands behind the others: older saves stay right.</summary>
+        static int At(int king, Errand what) { return what == Errand.Help ? Owners * 3 + king : king * 3 + (int)what; }
 
         public float Feeling(int king, int other) { return feeling[king * Owners + other]; }
         bool Rules(int owner) { return Realm && Players[owner].Name.Length > 0 && !Players[owner].Fallen; }
@@ -43,8 +46,8 @@ namespace Lakpura.Sim
         string Send(Errand what, int king, float wait)
         {
             if (!Rules(king)) return "That kingdom has fallen";
-            if (Time < waits[king * 3 + (int)what]) return "Your messenger is still on the way";
-            waits[king * 3 + (int)what] = Time + wait;
+            if (Time < waits[At(king, what)]) return "Your messenger is still on the way";
+            waits[At(king, what)] = Time + wait;
             return null;
         }
 
@@ -107,6 +110,62 @@ namespace Lakpura.Sim
             return null;
         }
 
+        /// <summary>
+        /// A friend sends soldiers: to the player's town when an enemy of both is there, and otherwise against an enemy of both.
+        /// 'foe' is that enemy, or -1 when they come to protect.
+        /// </summary>
+        public string CmdAskHelp(int owner, int king, out int foe)
+        {
+            foe = -1;
+            if (!Rules(king)) return "That kingdom has fallen";
+            if (BondWith(king, owner) < Bond.Friend) return "Only friends send soldiers";
+            if (Time < waits[At(king, Errand.Help)]) return "Their soldiers need a rest first";
+            var ai = AIs.Find(a => a.Owner == king);
+            if (ai == null) return "They need their soldiers at home";
+            var threat = Threat(owner, king);
+            if (threat == null)
+            {
+                var mine = Buildings.Find(b => !b.Dead && b.Owner == owner && b.Type == BuildingType.Palace);
+                float best = float.MaxValue;
+                foreach (var b in Buildings)
+                {
+                    if (b.Dead || b.Type != BuildingType.Palace || !Hostile(owner, b.Owner) || !Hostile(king, b.Owner)) continue;
+                    float d = mine == null ? 0 : Dist(b, mine);
+                    if (d < best) { best = d; foe = b.Owner; }
+                }
+                if (foe < 0) return "They are not at war with your enemies";
+            }
+            if (!ai.Help(threat, foe, BondWith(king, owner) == Bond.Brother ? 0.75f : 0.5f)) return "They need their soldiers at home";
+            waits[At(king, Errand.Help)] = Time + Defs.HelpWait;
+            Feel(king, owner, -Defs.HelpCosts);
+            return null;
+        }
+
+        /// <summary>A soldier in the town of 'owner' who is an enemy of both.</summary>
+        internal Unit Threat(int owner, int friend)
+        {
+            foreach (var u in Units)
+            {
+                if (u.Dead || !u.IsMilitary || !Hostile(owner, u.Owner) || !Hostile(friend, u.Owner)) continue;
+                foreach (var b in Buildings) if (!b.Dead && b.Owner == owner && !b.IsBarrier && Dist(u, b) < 9f) return u;
+            }
+            return null;
+        }
+
+        /// <summary>A brother kingdom doesn't wait to be asked when the player's town is attacked.</summary>
+        void BrothersCome()
+        {
+            foreach (var ai in AIs)
+            {
+                int k = ai.Owner;
+                if (!Rules(k) || !Rules(0) || BondWith(k, 0) != Bond.Brother || Time < waits[At(k, Errand.Help)]) continue;
+                var threat = Threat(0, k);
+                if (threat == null || !ai.Help(threat, -1, 0.75f)) continue;
+                waits[At(k, Errand.Help)] = Time + Defs.HelpWait;
+                EmitFor(k, EventKind.FriendComes);
+            }
+        }
+
         // ---------------------------------------------------------------- As time goes by
 
         /// <summary>Somebody of a kingdom was killed, or a building destroyed. The victims remember, and their other enemies are glad.</summary>
@@ -121,6 +180,7 @@ namespace Lakpura.Sim
         void StepFriendship(float dt)
         {
             if (!Realm || (int)(Time / 5f) == (int)((Time - dt) / 5f)) return; // every 5 seconds
+            BrothersCome();
             foreach (int k in Rulers)
             {
                 if (!Rules(k)) continue;

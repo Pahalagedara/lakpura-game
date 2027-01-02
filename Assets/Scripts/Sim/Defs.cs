@@ -108,6 +108,7 @@ namespace Lakpura.Sim
         public const float WarFeeling = 12, PeaceBegins = 30; // below the first a king breaks the peace
         public const int GiftSize = 100;
         public const float GiftWait = 40, AskWait = 45, TradeWait = 20; // seconds until the next messenger
+        public const float HelpWait = 180, HelpCosts = 5; // trust: a favour is paid back with gifts
         public const float JealousOfGift = 2, TradeTrust = 2;
         public const int CarryCapacity = 10;
         public const int WallLimit = 30;       // tiles of wall in one go

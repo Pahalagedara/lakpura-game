@@ -74,6 +74,8 @@ public class SinhalaTests
     [TestCase("12 units")]
     [TestCase("You gave 100 food and got 70 gold")]
     [TestCase("Ruhunu agrees to peace")]
+    [TestCase("Ruhunu sends soldiers against Maya")]
+    [TestCase("Mathota sends soldiers to protect you")]
     [TestCase("Mathota breaks the peace with you")]
     [TestCase("House (Maya)")]
     [TestCase("70 s")]

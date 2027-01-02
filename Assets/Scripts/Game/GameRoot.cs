@@ -392,6 +392,7 @@ namespace Lakpura
                 if (e.Kind == EventKind.BuildingDestroyed && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Crash);
                 if (e.Kind == EventKind.AgeUp && Sim.Realm && e.Owner != 0) hud.Toast(Sim.Players[e.Owner].Name + " has reached the " + Defs.Ages[Sim.Players[e.Owner].Age].Name);
                 else if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the " + Defs.Ages[Sim.Players[1].Age].Name);
+                if (e.Kind == EventKind.FriendComes) { hud.Toast(Sim.Players[e.Owner].Name + " sends soldiers to protect you"); Sfx.Play(Sound.Ready); }
                 if (e.Kind == EventKind.PeaceBroken && Sim.Hostile(0, e.Owner)) { hud.Toast(Sim.Players[e.Owner].Name + " breaks the peace with you"); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.KingdomFell && e.Owner != 0) { hud.Toast("The kingdom of " + Sim.Players[e.Owner].Name + " has fallen"); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.Warned) { hud.Toast("A wild elephant is warning you. Move away!"); hud.PingMinimap(e.X, e.Z); Sfx.Play(Sound.Alarm); }

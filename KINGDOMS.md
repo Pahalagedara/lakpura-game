@@ -24,15 +24,16 @@ Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (M
    - [ ] The same after an hour of play, and zoomed out as far as it goes
 3. [ ] **Friendship**
    - [x] The Kingdoms button: what each king thinks of you, gifts, asking for peace, trade, and breaking the peace
+   - [x] Friends send soldiers when asked; a brother kingdom comes by itself when the town is attacked
    - [ ] Kings who ask the player for peace or help
    - [ ] Free villages to help or capture
-   - [ ] Peace between two other kings, and friends who fight on your side
+   - [ ] Peace between two other kings
 4. [ ] **Day and night, fear and ghosts,** and three healers: wedagedara (wounds, fever, snake bites), yakadura (fear, with a night ceremony), monk (calm)
 5. [ ] **Seasons, events, a fourth age and the ways to win:** defeat all, a great dagoba, survive 20 years, or One Island: all four are friends and face one great danger together
 
 ## Trust
 
-Each king trusts the player from 0 to 100. 40 is enough for peace, 50 for trade, 70 makes a friend and 90 a brother kingdom; friends pay more when they trade. Below 12 a king breaks the peace himself.
+Each king trusts the player from 0 to 100. 40 is enough for peace, 50 for trade, 70 makes a friend and 90 a brother kingdom; friends pay more when they trade. Below 12 a king breaks the peace himself. Friends send half of their free soldiers, brothers three quarters; asking costs 5 trust, and they rest for 3 minutes.
 
 - **Up:** gifts (Pihiti likes food, Ruhunu gold, Maya wood, Mathota gold most of all), trade, time at peace, a common enemy. Ruhunu also counts the player's soldiers.
 - **Down:** killing their people, destroying buildings, gifts to their enemies, being the friend of their enemy, and breaking the peace with anyone.

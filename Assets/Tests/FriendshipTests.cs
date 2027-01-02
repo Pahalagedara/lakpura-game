@@ -151,6 +151,61 @@ public class FriendshipTests
         foreach (var u in party) Assert.Less(Simulation.Dist(u, home), 30, "home again");
     }
 
+    static List<Unit> Army(Simulation sim, int king, int n)
+    {
+        var p = sim.Buildings.Find(b => b.Owner == king && b.Type == BuildingType.Palace);
+        var list = new List<Unit>();
+        for (int i = 0; i < n; i++) list.Add(sim.SpawnUnit(king, UnitType.Swordsman, p.X - 3 + i % 6, p.Z + 4 + i / 6));
+        sim.AIs.Add(new EnemyAI(sim, king, Difficulty.Normal));
+        return list;
+    }
+
+    [Test]
+    public void AFriendAttacksACommonEnemy()
+    {
+        var sim = World();
+        var army = Army(sim, Mathota, 8);
+        int foe;
+        Assert.AreEqual("Only friends send soldiers", sim.CmdAskHelp(0, Mathota, out foe));
+        GiveUntil(sim, Mathota, ResKind.Gold, Defs.FriendFeeling);
+        sim.SetPeace(0, Mathota, true);
+        sim.SetPeace(Mathota, Maya, true);
+        float trust = sim.Feeling(Mathota, 0);
+        Assert.IsNull(sim.CmdAskHelp(0, Mathota, out foe));
+        Assert.AreEqual(Ruhunu, foe, "Mathota is at peace with Maya");
+        Assert.AreEqual(4, army.FindAll(u => u.Order == Order.AttackMove).Count, "half of them");
+        Assert.Less(sim.Feeling(Mathota, 0), trust);
+        GiveUntil(sim, Mathota, ResKind.Gold, Defs.FriendFeeling);
+        Assert.AreEqual("Their soldiers need a rest first", sim.CmdAskHelp(0, Mathota, out foe));
+        sim.Time += Defs.HelpWait;
+        sim.SetPeace(Mathota, Ruhunu, true);
+        Assert.AreEqual("They are not at war with your enemies", sim.CmdAskHelp(0, Mathota, out foe));
+    }
+
+    /// <summary>Ruhunu attacks the town. The brothers come by themselves, win, and walk home again.</summary>
+    [Test]
+    public void ABrotherProtectsTheTownAndGoesHome()
+    {
+        var sim = World();
+        var army = Army(sim, Mathota, 10);
+        sim.SetPeace(0, Mathota, true);
+        GiveUntil(sim, Mathota, ResKind.Gold, 99);
+        var town = sim.Buildings.Find(b => b.Owner == 0 && b.Type == BuildingType.Palace);
+        var home = sim.Buildings.Find(b => b.Owner == Mathota && b.Type == BuildingType.Palace);
+        var enemy = sim.SpawnUnit(Ruhunu, UnitType.Spearman, town.X + 5, town.Z - 5);
+        enemy.Hp = enemy.MaxHp = 400;
+        sim.Events.Clear();
+        bool came = false;
+        for (int i = 0; i < 200 && !came; i++) { Run(sim, 1); came = army.Exists(u => !u.Dead && Simulation.Dist(u, town) < 12); }
+        Assert.IsTrue(sim.Events.Exists(e => e.Kind == EventKind.FriendComes && e.Owner == Mathota));
+        Assert.IsTrue(came, "they reach the town");
+        for (int i = 0; i < 60 && !enemy.Dead; i++) Run(sim, 1);
+        Assert.IsTrue(enemy.Dead);
+        Assert.Greater(sim.Players[Mathota].Kills, 0);
+        for (int i = 0; i < 150 && army.Exists(u => !u.Dead && Simulation.Dist(u, town) < 30); i++) Run(sim, 1);
+        Assert.IsFalse(army.Exists(u => !u.Dead && Simulation.Dist(u, town) < 30), "no guests stay behind");
+    }
+
     [Test]
     public void TrustIsSavedAndOldSavesStillOpen()
     {

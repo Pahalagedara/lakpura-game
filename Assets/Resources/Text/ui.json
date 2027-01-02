@@ -373,5 +373,12 @@
   { "en": "Get {0} wood", "si": "දැව {0}ක් ගන්න", "ta": "" },
   { "en": "{0} gold", "si": "රන් {0}", "ta": "" },
   { "en": "Give {0} gold", "si": "රන් {0}ක් දෙන්න", "ta": "" },
-  { "en": "Get {0} gold", "si": "රන් {0}ක් ගන්න", "ta": "" }
+  { "en": "Get {0} gold", "si": "රන් {0}ක් ගන්න", "ta": "" },
+  { "en": "Ask for help", "si": "උදව් ඉල්ලන්න", "ta": "" },
+  { "en": "Only friends send soldiers", "si": "සොල්දාදුවන් එවන්නේ මිතුරන් විතරයි", "ta": "" },
+  { "en": "Their soldiers need a rest first", "si": "ඔවුන්ගේ සොල්දාදුවන්ට මුලින් විවේකයක් ඕනෑ", "ta": "" },
+  { "en": "They need their soldiers at home", "si": "ඔවුන්ගේ සොල්දාදුවන් ගෙදරට ඕනෑ", "ta": "" },
+  { "en": "They are not at war with your enemies", "si": "ඔබේ සතුරන් එක්ක ඔවුන් යුද්ධයක නැහැ", "ta": "" },
+  { "en": "{0} sends soldiers to protect you", "si": "{0} ඔබව ආරක්ෂා කරන්න සොල්දාදුවන් එවනවා", "ta": "" },
+  { "en": "{0} sends soldiers against {1}", "si": "{0} සොල්දාදුවන් එවනවා. සතුරා: {1}", "ta": "" }
 ] }
