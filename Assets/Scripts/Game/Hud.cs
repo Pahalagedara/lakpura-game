@@ -20,15 +20,24 @@ namespace Lakpura
             public Func<bool> Ready;
         }
 
+        /// <summary>A picture in a ring, with its name on a tag below.</summary>
+        class RoundButton
+        {
+            public Button Button;
+            public Image Rim, Face;
+            public Transform Inside; // where the picture goes
+            public Text Name;
+        }
+
         readonly GameRoot root;
         readonly Canvas canvas;
         readonly RectTransform safe, game;
         readonly Text[] stock = new Text[3];
-        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats, circleText;
-        readonly Image toastBox, info, actions, progressBack, progressFill, circleButton, circleRim;
+        readonly Text population, age, toast, title, details, idleText, endTitle, endStats, wonTitle, wonStats;
+        readonly Image toastBox, info, actions, progressBack, progressFill;
         readonly CircleGraphic circle;
         readonly GameObject menu, pause, end, chapterWon, closeButton, exit;
-        readonly Button idleButton;
+        readonly RoundButton select, idle;
         readonly Minimap minimap;
         public readonly StoryUi Story;
         readonly CutsceneUi sceneUi;
@@ -75,11 +84,17 @@ namespace Lakpura
             age = UiKit.Label(top.transform, "", 19, TextAnchor.MiddleRight, UiKit.Muted);
             UiKit.Place(age, 1, 0.5f, -14, 0, 135, 40);
 
-            UiKit.Place(UiKit.MakeButton(game, "Menu", 20, UiKit.Button, () => root.SetPaused(true)), 1, 1, -10, -8, 90, 50);
-            UiKit.Place(UiKit.MakeButton(game, "Army", 20, UiKit.Button, root.SelectArmy), 1, 1, -106, -8, 90, 50);
-            idleButton = UiKit.MakeButton(game, "", 20, UiKit.Accent, root.SelectIdle);
-            UiKit.Place(idleButton, 1, 1, -202, -8, 110, 50);
-            idleText = UiKit.Label(idleButton.transform, "", 20, TextAnchor.MiddleCenter, UiKit.Ink, true);
+            var menuButton = MakeRound("Menu", 80, 1, 1, -54, -50, () => root.SetPaused(true));
+            for (int i = 0; i < 3; i++) UiKit.Place(UiKit.Box(menuButton.Inside, "Bar", UiKit.Ink, false), 0.5f, 0.5f, 0, 18 - i * 12, 34, 7);
+
+            var army = MakeRound("Army", 80, 1, 1, -146, -50, root.SelectArmy);
+            AddPicture(army, UnitType.Elephant, 0, 5, 76);
+
+            idle = MakeRound("Idle", 80, 1, 1, -238, -50, root.SelectIdle);
+            AddPicture(idle, UnitType.Villager, 0, 6, 66);
+            var badge = UiKit.Disc(idle.Button.transform, "How many", UiKit.Accent);
+            UiKit.Place(badge, 1, 1, 4, 4, 32, 32);
+            idleText = UiKit.Label(badge.transform, "", 19, TextAnchor.MiddleCenter, new Color(0.12f, 0.08f, 0.05f), true);
             UiKit.Fill(idleText);
 
             // Minimap
@@ -98,25 +113,13 @@ namespace Lakpura
             minimap.Init(root);
 
             // Circle select: round like what it draws, with soldiers in a ring
-            var select = UiKit.MakeButton(game, "", 17, UiKit.Accent, ToggleCircle);
-            var rim = UiKit.Place(select, 0, 0, 0, 0, 92, 92);
-            rim.pivot = new Vector2(0.5f, 0.5f); // it swells around its middle
-            rim.anchoredPosition = new Vector2(58, 284);
-            circleRim = (Image)select.targetGraphic;
-            circleButton = UiKit.Disc(select.transform, "Face", UiKit.Button);
-            UiKit.Fill(circleButton, 4);
-            circleRim.sprite = circleButton.sprite;
-            circleRim.type = Image.Type.Simple;
-            var ring = UiKit.Group(select.transform, "Ring").gameObject.AddComponent<CircleGraphic>();
+            select = MakeRound("Select", 92, 0, 0, 58, 284, ToggleCircle);
+            var ring = UiKit.Group(select.Inside, "Ring").gameObject.AddComponent<CircleGraphic>();
             ring.color = new Color(0.6f, 1f, 0.5f, 0.16f);
             ring.raycastTarget = false;
-            UiKit.Fill(ring, 11);
-            UiKit.Place(UiKit.Picture(select.transform, Catalog.UnitIcon(UnitType.Archer)), 0.5f, 0.5f, -14, 9, 58, 58);
-            UiKit.Place(UiKit.Picture(select.transform, Catalog.UnitIcon(UnitType.Spearman)), 0.5f, 0.5f, 11, 6, 72, 72);
-            var tag = UiKit.Box(select.transform, "Name", new Color(0.10f, 0.07f, 0.05f, 0.92f), false);
-            UiKit.Place(tag, 0.5f, 0, 0, -6, 76, 24);
-            circleText = UiKit.Label(tag.transform, "Select", 16, TextAnchor.MiddleCenter, UiKit.Ink, true);
-            UiKit.Fill(circleText);
+            UiKit.Fill(ring, 7);
+            AddPicture(select, UnitType.Archer, -14, 9, 58);
+            AddPicture(select, UnitType.Spearman, 11, 6, 72);
 
             // Selection details
             info = UiKit.Box(game, "Info", UiKit.Panel);
@@ -153,6 +156,32 @@ namespace Lakpura
             chapterWon = BuildDialog("", out wonTitle, out wonStats, ("Next chapter", UiKit.Good, root.StartNextChapter), ("Play again", UiKit.Button, root.Restart), ("Main menu", UiKit.Button, root.ShowMenu));
             exit = BuildDialog("Leave the game?", out _, out _, ("Stay", UiKit.Good, () => ShowExit(false)), ("Exit game", UiKit.Button, root.Quit));
             FitSafeArea();
+        }
+
+        /// <summary>x and y are its middle, measured from a corner of the screen.</summary>
+        RoundButton MakeRound(string name, float size, float ax, float ay, float x, float y, Action click)
+        {
+            var r = new RoundButton { Button = UiKit.MakeButton(game, "", 16, UiKit.Accent, click) };
+            var at = UiKit.Place(r.Button, ax, ay, 0, 0, size, size);
+            at.pivot = new Vector2(0.5f, 0.5f); // it swells around its middle
+            at.anchoredPosition = new Vector2(x, y);
+            r.Button.name = name;
+            r.Face = UiKit.Disc(at, "Face", UiKit.Button);
+            UiKit.Fill(r.Face, 4);
+            r.Inside = r.Face.transform;
+            r.Rim = (Image)r.Button.targetGraphic;
+            r.Rim.sprite = r.Face.sprite;
+            r.Rim.type = Image.Type.Simple;
+            var tag = UiKit.Box(at, "Name", new Color(0.10f, 0.07f, 0.05f, 0.92f), false);
+            UiKit.Place(tag, 0.5f, 0, 0, -6, size - 16, 24);
+            r.Name = UiKit.Label(tag.transform, name, 16, TextAnchor.MiddleCenter, UiKit.Ink, true);
+            UiKit.Fill(r.Name);
+            return r;
+        }
+
+        static void AddPicture(RoundButton b, UnitType who, float x, float y, float size)
+        {
+            UiKit.Place(UiKit.Picture(b.Inside, Catalog.UnitIcon(who)), 0.5f, 0.5f, x, y, size, size);
         }
 
         ActionButton MakeAction(Transform parent)
@@ -353,10 +382,10 @@ namespace Lakpura
             infoGroup.alpha = actionsGroup.alpha = Story.Talking ? 0 : 1; // the dialogue box sits on top of them
             minimap.Tick(dt);
             bool ready = root.Controls.CircleNext || root.Controls.CircleActive; // waiting for the drag: green, and gently swelling
-            circleButton.color = ready ? UiKit.Good : UiKit.Button;
-            circleRim.color = ready ? new Color(0.75f, 1f, 0.67f) : UiKit.Accent;
-            circleRim.transform.localScale = Vector3.one * (ready ? 1.04f + 0.04f * Mathf.Sin(Time.unscaledTime * 6f) : 1f);
-            Set(circleText, ready ? "Drag" : "Select");
+            select.Face.color = ready ? UiKit.Good : UiKit.Button;
+            select.Rim.color = ready ? new Color(0.75f, 1f, 0.67f) : UiKit.Accent;
+            select.Rim.transform.localScale = Vector3.one * (ready ? 1.04f + 0.04f * Mathf.Sin(Time.unscaledTime * 6f) : 1f);
+            Set(select.Name, ready ? "Drag" : "Select");
 
             refreshTimer -= dt;
             if (!dirty && refreshTimer > 0) return;
@@ -368,9 +397,9 @@ namespace Lakpura
             Set(population, p.PopUsed + "/" + p.PopCap);
             population.color = p.PopUsed >= p.PopCap ? new Color(1f, 0.5f, 0.4f) : UiKit.Ink;
             Set(age, Defs.Ages[p.Age].Name);
-            int idle = root.IdleVillagers;
-            idleButton.gameObject.SetActive(idle > 0);
-            Set(idleText, "Idle: " + idle);
+            int resting = root.IdleVillagers;
+            idle.Button.gameObject.SetActive(resting > 0);
+            Set(idleText, resting.ToString());
             UpdateInfo();
             foreach (var b in buttons)
             {

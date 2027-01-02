@@ -26,7 +26,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 
 ### To do next
 
-- [ ] **Next chapter** button on the victory screen
+- [x] **Next chapter** button on the victory screen
 - [ ] Play all five chapters on a real phone, and note speed, text size and difficulty
 
 ### To do for chapter 6, Two Kings
