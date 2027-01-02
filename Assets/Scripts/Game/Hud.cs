@@ -544,6 +544,7 @@ namespace Lakpura
                     s += "\nTraining " + d.Name + (b.Queue.Count > 1 ? " (+" + (b.Queue.Count - 1) + " waiting)" : "");
                     progress = b.TrainProgress / d.TrainTime;
                 }
+                else if (b.RepairTime > 0) { s += "\nVillagers are repairing it"; progress = b.Hp / b.MaxHp; }
                 else if (b.Def.Trains.Length > 0) s += "\nTap the map to set where units go";
                 else if (b.Type == BuildingType.Hospital && root.Sim.Patients(b) > 0) s += "\nTaking care of " + root.Sim.Patients(b) + (root.Sim.Patients(b) == 1 ? " person" : " people");
                 else if (b.Type == BuildingType.Hospital && root.Sim.WhyNoMedicine(0, b) == null) s += "\nHeals people nearby. Strong medicine: +15% health for everyone";

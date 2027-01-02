@@ -308,7 +308,7 @@ namespace Lakpura.Sim
             if (!Approach(u, b, 0.9f, dt)) return;
             Face(u, b);
             u.Working = true;
-            if (b.Done) { b.Hp = Math.Min(b.MaxHp, b.Hp + 8f * dt); return; }
+            if (b.Done) { b.Hp = Math.Min(b.MaxHp, b.Hp + 8f * dt); b.RepairTime = 0.5f; return; }
 
             float step = Math.Min(Haste(u) * dt / b.Def.BuildTime, 1f - b.Progress);
             b.Progress += step;

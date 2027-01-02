@@ -681,6 +681,7 @@ namespace Lakpura.Sim
         void UpdateBuilding(Building b, float dt)
         {
             if (!b.Done) return;
+            if (b.RepairTime > 0) b.RepairTime -= dt;
             if (b.Type == BuildingType.Hospital) Heal(b, Defs.HospitalRange, Defs.HospitalHeals, dt);
             var d = b.Def;
 

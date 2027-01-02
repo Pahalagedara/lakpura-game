@@ -43,6 +43,7 @@ namespace Lakpura.Sim
         public int RallyTargetId;
         public float Cooldown;
         public int FarmerId; // villager working this paddy field
+        public float RepairTime; // above 0 while someone is mending it
         public bool Spotted; // the player has seen it
         public string Title = ""; // its own name, if it has one
         public string FullName { get { return string.IsNullOrEmpty(Title) ? Def.Name : Title; } }

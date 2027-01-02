@@ -77,4 +77,28 @@ public class TakeDownTests
     }
 
     static float[] Stock() { return System.Array.ConvertAll(new[] { 0, 1, 2 }, k => (float)sim.Players[0].Stock[k]); }
+
+    [Test]
+    public void MendingABuildingShowsUntilItIsDone()
+    {
+        var sim = MissionRunner.Start(Lakpura.Story.Mission("lesson1"), null);
+        sim.Mission.CloseScene();
+        while (sim.Mission.Dialogue != null) sim.Mission.CloseDialogue();
+        var store = (Building)sim.Get(sim.Mission.Named["store"]);
+        store.Hp = store.MaxHp - 40;
+        sim.Step();
+        Assert.LessOrEqual(store.RepairTime, 0, "nobody is there yet");
+        var villager = sim.Units.Find(u => u.Owner == 0 && u.IsWorker);
+        sim.CmdTarget(0, new System.Collections.Generic.List<Unit> { villager }, store);
+        bool shown = false;
+        for (int i = 0; i < 20 * 60 && store.Hp < store.MaxHp; i++)
+        {
+            float hp = store.Hp;
+            sim.Step();
+            if (store.Hp > hp) { shown = true; Assert.Greater(store.RepairTime, 0); }
+        }
+        Assert.IsTrue(shown);
+        for (int i = 0; i < 20; i++) sim.Step();
+        Assert.LessOrEqual(store.RepairTime, 0, "the bar goes away");
+    }
 }

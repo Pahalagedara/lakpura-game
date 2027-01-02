@@ -379,7 +379,7 @@ namespace Lakpura
             }
             float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Wall ? 1.5f : b.Type == BuildingType.Dagoba ? 4.3f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
             var at = new Vector3(b.X, top, b.Z);
-            if ((selected && !b.Def.Sacred) || !b.Done || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
+            if ((selected && !b.Def.Sacred) || !b.Done || b.RepairTime > 0 || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
             if (b.Type == BuildingType.Watchtower && b.Owner == 0 && b.Done && scene == null)
             {
                 int men = Sim.OnTop(b); // one mark for each archer up there
