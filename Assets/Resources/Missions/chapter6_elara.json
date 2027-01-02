@@ -1,0 +1,594 @@
+{
+ "id": "chapter6_elara",
+ "chapter": "chapter6",
+ "title": "ch6.title",
+ "tag": "tag.chronicle",
+ "date": "ch6.date",
+ "intro": "ch6.e_intro",
+ "win": "ch6.e_win",
+ "opening": "chapter6_elara_opening",
+ "seed": 205,
+ "age": 1,
+ "food": 300,
+ "wood": 300,
+ "gold": 250,
+ "allow": [
+  "Palace",
+  "House",
+  "Storehouse",
+  "Farm",
+  "Reservoir",
+  "Hospital",
+  "Barracks",
+  "ElephantStable",
+  "Watchtower",
+  "Wall",
+  "Gate"
+ ],
+ "wewas": [
+  "Abhaya Wewa",
+  "Tissa Wewa"
+ ],
+ "arena": {"x": 18, "y": 18, "r": 6.5},
+ "respawn": [
+  "elara"
+ ],
+ "lose": [
+  {"type": "DuelLost", "text": "ch6.e_lost"},
+  {"type": "NoPalace", "text": "ch6.lost_city"}
+ ],
+ "map": [
+  {"kind": "Clear", "shape": "Rect", "x": 8, "y": 8, "w": 19, "h": 19},
+  {"kind": "Clear", "shape": "Rect", "x": 39, "y": 39, "w": 16, "h": 16},
+  {"kind": "Clear", "x": 38, "y": 38, "count": 120},
+  {"kind": "Path", "x": 18, "y": 18, "count": 90},
+  {"kind": "Path", "x": 37, "y": 37, "count": 60},
+  {"kind": "Path", "shape": "Line", "x": 39, "y": 37, "x2": 39, "y2": 22, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 37, "y": 39, "x2": 22, "y2": 39, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 39, "y": 23, "x2": 22, "y2": 20, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 22, "y": 39, "x2": 20, "y2": 22, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 22, "y": 39, "x2": 8, "y2": 37, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 39, "y": 22, "x2": 37, "y2": 7, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 37, "y": 38, "x2": 43, "y2": 41, "w": 3},
+  {"kind": "Food", "x": 53, "y": 42, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 36, "y": 51, "count": 6, "amount": 150},
+  {"kind": "Gold", "x": 54, "y": 45, "count": 5, "amount": 500},
+  {"kind": "Gold", "x": 31, "y": 52, "count": 5, "amount": 500},
+  {"kind": "Wood", "x": 33, "y": 49, "count": 26},
+  {"kind": "Wood", "x": 50, "y": 30, "count": 24},
+  {"kind": "Wood", "x": 56, "y": 31, "count": 10},
+  {"kind": "Wood", "x": 42, "y": 57, "count": 26},
+  {"kind": "Wood", "x": 58, "y": 40, "count": 10},
+  {"kind": "Wood", "x": 30, "y": 47, "count": 12},
+  {"kind": "Wood", "x": 14, "y": 45, "count": 30},
+  {"kind": "Wood", "x": 45, "y": 14, "count": 30},
+  {"kind": "Wood", "x": 30, "y": 14, "count": 26},
+  {"kind": "Wood", "x": 13, "y": 29, "count": 24},
+  {"kind": "Wood", "x": 20, "y": 50, "count": 26},
+  {"kind": "Wood", "x": 50, "y": 20, "count": 24},
+  {"kind": "Wood", "x": 31, "y": 22, "count": 12},
+  {"kind": "Gold", "x": 46, "y": 20, "count": 4, "amount": 400},
+  {"kind": "Food", "x": 18, "y": 44, "count": 5, "amount": 150}
+ ],
+ "setup": [
+  {"type": "Spawn", "building": "Palace", "owner": 0, "x": 42, "y": 42},
+  {"type": "Spawn", "building": "Bell", "owner": 0, "x": 32, "y": 40, "name": "bell"},
+  {"type": "Spawn", "building": "Barracks", "owner": 0, "x": 35, "y": 44},
+  {"type": "Spawn", "building": "ElephantStable", "owner": 0, "x": 45, "y": 35},
+  {"type": "Spawn", "building": "Storehouse", "owner": 0, "x": 40, "y": 48},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 48, "y": 42},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 48, "y": 45},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 45, "y": 48},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 31, "y": 43},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 42, "y": 31},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 45, "y": 31},
+  {"type": "Spawn", "building": "Reservoir", "owner": 0, "x": 50, "y": 36},
+  {"type": "Spawn", "building": "Farm", "owner": 0, "x": 54, "y": 36},
+  {"type": "Spawn", "building": "Farm", "owner": 0, "x": 50, "y": 33},
+  {"type": "Spawn", "building": "Farm", "owner": 0, "x": 53, "y": 33},
+  {"type": "Spawn", "building": "Farm", "owner": 0, "x": 54, "y": 39},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 28, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 29, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 30, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 31, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 32, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 33, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 34, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 35, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 36, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 37, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 41, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 42, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 43, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 44, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 45, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 46, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 47, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 48, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 49, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 50, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 51, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 52, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 53, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 54, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 55, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 56, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 57, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 58, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 59, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 60, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 61, "y": 27},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 29},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 30},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 31},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 32},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 33},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 34},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 36},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 37},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 41},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 42},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 43},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 44},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 45},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 46},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 47},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 48},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 49},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 50},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 51},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 52},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 53},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 54},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 55},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 56},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 57},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 58},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 59},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 60},
+  {"type": "Spawn", "building": "Wall", "owner": 0, "x": 27, "y": 61},
+  {"type": "Spawn", "building": "Gate", "owner": 0, "x": 38, "y": 27},
+  {"type": "Spawn", "building": "Gate", "owner": 0, "x": 27, "y": 38, "turned": true},
+  {"type": "Spawn", "building": "Watchtower", "owner": 0, "x": 35, "y": 29, "name": "tower_s"},
+  {"type": "Spawn", "building": "Watchtower", "owner": 0, "x": 29, "y": 35, "name": "tower_w"},
+  {"type": "Spawn", "unit": "Elara", "count": 1, "owner": 0, "x": 37.5, "y": 38.5, "name": "elara"},
+  {"type": "Spawn", "unit": "Villager", "count": 10, "owner": 0, "x": 37.5, "y": 40.4},
+  {"type": "Spawn", "unit": "Spearman", "count": 6, "owner": 0, "x": 31.5, "y": 32.5},
+  {"type": "Spawn", "unit": "Swordsman", "count": 4, "owner": 0, "x": 31.5, "y": 35.5},
+  {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 0, "x": 35.5, "y": 32},
+  {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 0, "x": 35, "y": 31, "tower": "tower_s"},
+  {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 0, "x": 31, "y": 35.5, "tower": "tower_w"},
+  {"type": "Spawn", "unit": "Deer", "count": 4, "owner": 3, "x": 33, "y": 55},
+  {"type": "Spawn", "unit": "Boar", "count": 2, "owner": 3, "x": 10, "y": 40}
+ ],
+ "steps": [
+  {
+   "id": "bell1",
+   "objective": "ch6.e_bell1",
+   "enter": [
+    {"type": "SetFlag", "flag": "ch6_side", "value": 2},
+    {"type": "SetFlag", "flag": "ch6_fair", "value": 0},
+    {"type": "MoveCamera", "x": 37.5, "y": 38},
+    {"type": "ShowDialogue", "text": "bell1"}
+   ],
+   "when": [
+    {"type": "EnterArea", "unit": "elara", "x": 32.5, "y": 40.5, "r": 2.2}
+   ]
+  },
+  {
+   "id": "case1",
+   "objective": "ch6.e_judge",
+   "enter": [
+    {"type": "ShowDialogue", "text": "case1"}
+   ],
+   "when": [
+    {"type": "Choice"}
+   ],
+   "choices": [
+    {"text": "ch6.calf_fair", "flag": "ch6_calf", "value": 1},
+    {"text": "ch6.calf_unfair", "flag": "ch6_calf", "value": 0}
+   ],
+   "done": [
+    {"type": "AddToFlag", "flag": "ch6_fair", "value": 1, "ifFlag": "ch6_calf", "ifValue": 1},
+    {"type": "ShowDialogue", "text": "fair1", "ifFlag": "ch6_calf", "ifValue": 1},
+    {"type": "ShowDialogue", "text": "unfair1", "ifFlag": "ch6_calf", "ifValue": 0}
+   ]
+  },
+  {
+   "id": "ready1",
+   "objective": "ch6.e_ready1",
+   "enter": [],
+   "when": [
+    {"type": "HoldTime", "seconds": 80}
+   ]
+  },
+  {
+   "id": "wave1",
+   "objective": "ch6.e_wave1",
+   "enter": [
+    {"type": "Spawn", "unit": "Spearman", "count": 5, "owner": 1, "x": 9, "y": 37.0, "send": true, "toX": 43.5, "toY": 41, "group": "wave1_0"},
+    {"type": "Spawn", "unit": "Swordsman", "count": 3, "owner": 1, "x": 37.0, "y": 8, "send": true, "toX": 43.5, "toY": 41, "group": "wave1_1"},
+    {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 39.6, "y": 8, "send": true, "toX": 43.5, "toY": 41, "group": "wave1_2"},
+    {"type": "ShowDialogue", "text": "wave1"}
+   ],
+   "later": [
+    {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 37, "y": 8, "send": true, "toX": 43.5, "toY": 41, "at": 35, "group": "wave1_late0"}
+   ],
+   "when": [
+    {"type": "GroupDefeated", "group": "wave1_0"},
+    {"type": "GroupDefeated", "group": "wave1_1"},
+    {"type": "GroupDefeated", "group": "wave1_2"},
+    {"type": "HoldTime", "seconds": 36},
+    {"type": "GroupDefeated", "group": "wave1_late0"}
+   ]
+  },
+  {
+   "id": "bell2",
+   "objective": "ch6.e_bell2",
+   "enter": [
+    {"type": "ShowDialogue", "text": "bell2"}
+   ],
+   "when": [
+    {"type": "EnterArea", "unit": "elara", "x": 32.5, "y": 40.5, "r": 2.2}
+   ]
+  },
+  {
+   "id": "case2",
+   "objective": "ch6.e_judge",
+   "enter": [
+    {"type": "ShowDialogue", "text": "case2"}
+   ],
+   "when": [
+    {"type": "Choice"}
+   ],
+   "choices": [
+    {"text": "ch6.rice_fair", "flag": "ch6_rice", "value": 1},
+    {"text": "ch6.rice_unfair", "flag": "ch6_rice", "value": 0}
+   ],
+   "done": [
+    {"type": "AddToFlag", "flag": "ch6_fair", "value": 1, "ifFlag": "ch6_rice", "ifValue": 1},
+    {"type": "ShowDialogue", "text": "fair2", "ifFlag": "ch6_rice", "ifValue": 1},
+    {"type": "ShowDialogue", "text": "unfair2", "ifFlag": "ch6_rice", "ifValue": 0},
+    {"type": "GiveResources", "food": -100, "ifFlag": "ch6_rice", "ifValue": 1}
+   ]
+  },
+  {
+   "id": "ready2",
+   "objective": "ch6.e_ready2",
+   "enter": [],
+   "when": [
+    {"type": "HoldTime", "seconds": 100}
+   ]
+  },
+  {
+   "id": "wave2",
+   "objective": "ch6.e_wave2",
+   "enter": [
+    {"type": "Spawn", "unit": "Spearman", "count": 6, "owner": 1, "x": 9, "y": 37.0, "send": true, "toX": 43.5, "toY": 41, "group": "wave2_0"},
+    {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 1, "x": 9, "y": 39.6, "send": true, "toX": 43.5, "toY": 41, "group": "wave2_1"},
+    {"type": "Spawn", "unit": "Horseman", "count": 4, "owner": 1, "x": 37.0, "y": 8, "send": true, "toX": 43.5, "toY": 41, "group": "wave2_2"},
+    {"type": "ShowDialogue", "text": "wave2"}
+   ],
+   "later": [
+    {"type": "Spawn", "unit": "Swordsman", "count": 6, "owner": 1, "x": 9, "y": 37, "send": true, "toX": 43.5, "toY": 41, "at": 45, "group": "wave2_late0"},
+    {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 1, "x": 37, "y": 8, "send": true, "toX": 43.5, "toY": 41, "at": 45, "group": "wave2_late1"}
+   ],
+   "when": [
+    {"type": "GroupDefeated", "group": "wave2_0"},
+    {"type": "GroupDefeated", "group": "wave2_1"},
+    {"type": "GroupDefeated", "group": "wave2_2"},
+    {"type": "HoldTime", "seconds": 46},
+    {"type": "GroupDefeated", "group": "wave2_late0"},
+    {"type": "GroupDefeated", "group": "wave2_late1"}
+   ]
+  },
+  {
+   "id": "bell3",
+   "objective": "ch6.e_bell3",
+   "enter": [
+    {"type": "ShowDialogue", "text": "bell3"}
+   ],
+   "when": [
+    {"type": "EnterArea", "unit": "elara", "x": 32.5, "y": 40.5, "r": 2.2}
+   ]
+  },
+  {
+   "id": "case3",
+   "objective": "ch6.e_judge",
+   "enter": [
+    {"type": "ShowDialogue", "text": "case3"}
+   ],
+   "when": [
+    {"type": "Choice"}
+   ],
+   "choices": [
+    {"text": "ch6.stones_fair", "flag": "ch6_stones", "value": 1},
+    {"text": "ch6.stones_unfair", "flag": "ch6_stones", "value": 0}
+   ],
+   "done": [
+    {"type": "AddToFlag", "flag": "ch6_fair", "value": 1, "ifFlag": "ch6_stones", "ifValue": 1},
+    {"type": "ShowDialogue", "text": "fair3", "ifFlag": "ch6_stones", "ifValue": 1},
+    {"type": "ShowDialogue", "text": "unfair3", "ifFlag": "ch6_stones", "ifValue": 0},
+    {"type": "GiveResources", "gold": -100, "ifFlag": "ch6_stones", "ifValue": 1}
+   ]
+  },
+  {
+   "id": "ready3",
+   "objective": "ch6.e_ready3",
+   "enter": [
+    {"type": "ShowDialogue", "text": "people3", "ifFlag": "ch6_fair", "ifValue": 3},
+    {"type": "ShowDialogue", "text": "people2", "ifFlag": "ch6_fair", "ifValue": 2},
+    {"type": "ShowDialogue", "text": "people1", "ifFlag": "ch6_fair", "ifValue": 1},
+    {"type": "ShowDialogue", "text": "people0", "ifFlag": "ch6_fair", "ifValue": 0},
+    {"type": "Spawn", "unit": "Spearman", "count": 8, "owner": 0, "x": 34, "y": 39, "ifFlag": "ch6_fair", "ifValue": 3},
+    {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 0, "x": 33.5, "y": 41.5, "ifFlag": "ch6_fair", "ifValue": 3},
+    {"type": "Spawn", "unit": "Spearman", "count": 6, "owner": 0, "x": 34, "y": 39, "ifFlag": "ch6_fair", "ifValue": 2},
+    {"type": "Remove", "unit": "Villager", "owner": 0, "count": 4, "keep": 4, "x": 28, "y": 39, "ifFlag": "ch6_fair", "ifValue": 0}
+   ],
+   "when": [
+    {"type": "HoldTime", "seconds": 120}
+   ]
+  },
+  {
+   "id": "wave3",
+   "objective": "ch6.e_wave3",
+   "enter": [
+    {"type": "Spawn", "unit": "Elephant", "count": 1, "owner": 1, "x": 9, "y": 37.0, "send": true, "toX": 43.5, "toY": 41, "group": "wave3_0"},
+    {"type": "Spawn", "unit": "Spearman", "count": 6, "owner": 1, "x": 9, "y": 39.6, "send": true, "toX": 43.5, "toY": 41, "group": "wave3_1"},
+    {"type": "Spawn", "unit": "Elephant", "count": 1, "owner": 1, "x": 37.0, "y": 8, "send": true, "toX": 43.5, "toY": 41, "group": "wave3_2"},
+    {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 1, "x": 39.6, "y": 8, "send": true, "toX": 43.5, "toY": 41, "group": "wave3_3"},
+    {"type": "ShowDialogue", "text": "wave3"}
+   ],
+   "later": [
+    {"type": "Spawn", "unit": "Elephant", "count": 1, "owner": 1, "x": 37, "y": 8, "send": true, "toX": 43.5, "toY": 41, "at": 60, "group": "wave3_late0"},
+    {"type": "Spawn", "unit": "Swordsman", "count": 6, "owner": 1, "x": 9, "y": 37, "send": true, "toX": 43.5, "toY": 41, "at": 60, "group": "wave3_late1"},
+    {"type": "Spawn", "unit": "Horseman", "count": 3, "owner": 1, "x": 37, "y": 8, "send": true, "toX": 43.5, "toY": 41, "at": 60, "group": "wave3_late2"}
+   ],
+   "when": [
+    {"type": "GroupDefeated", "group": "wave3_0"},
+    {"type": "GroupDefeated", "group": "wave3_1"},
+    {"type": "GroupDefeated", "group": "wave3_2"},
+    {"type": "GroupDefeated", "group": "wave3_3"},
+    {"type": "HoldTime", "seconds": 61},
+    {"type": "GroupDefeated", "group": "wave3_late0"},
+    {"type": "GroupDefeated", "group": "wave3_late1"},
+    {"type": "GroupDefeated", "group": "wave3_late2"}
+   ]
+  },
+  {
+   "id": "field",
+   "objective": "ch6.e_field",
+   "enter": [
+    {"type": "ShowDialogue", "text": "field"},
+    {"type": "Spawn", "unit": "Spearman", "count": 12, "owner": 1, "x": 13, "y": 14}
+   ],
+   "when": [
+    {"type": "EnterArea", "unit": "elara", "x": 23, "y": 22.5, "r": 3}
+   ]
+  },
+  {
+   "id": "parley",
+   "objective": "ch6.e_field",
+   "enter": [
+    {"type": "ShowDialogue", "text": "parley"}
+   ],
+   "when": [
+    {"type": "DialogueEnded"}
+   ]
+  },
+  {
+   "id": "duel",
+   "objective": "ch6.e_duel",
+   "enter": [
+    {"type": "Remove", "name": "elara"},
+    {
+     "type": "Duel",
+     "x": 18,
+     "y": 18,
+     "r": 6.5,
+     "hp": 350,
+     "list": [
+      "ElaraMounted",
+      "DutugemunuMounted"
+     ]
+    },
+    {"type": "ShowDialogue", "text": "duel"}
+   ],
+   "when": [
+    {"type": "DuelOver"}
+   ]
+  },
+  {
+   "id": "last",
+   "objective": "ch6.e_win",
+   "enter": [
+    {"type": "ShowDialogue", "text": "last"}
+   ],
+   "when": [
+    {"type": "DialogueEnded"}
+   ]
+  },
+  {
+   "id": "tomb",
+   "objective": "ch6.e_win",
+   "enter": [
+    {"type": "PlayScene", "text": "chapter6_ending"}
+   ]
+  },
+  {
+   "id": "end",
+   "objective": "ch6.e_win",
+   "enter": [
+    {"type": "Win"}
+   ]
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "bell1",
+   "lines": [
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch6.bell1a"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.bell1b"}
+   ]
+  },
+  {
+   "id": "case1",
+   "lines": [
+    {"speaker": "name.herdsman", "portrait": "Villager_Blue", "text": "ch6.calf1"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.calf2"},
+    {"speaker": "name.herdsman", "portrait": "Villager_Blue", "text": "ch6.calf3"}
+   ]
+  },
+  {
+   "id": "fair1",
+   "lines": [
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.calf_f1"},
+    {"speaker": "name.herdsman", "portrait": "Villager_Blue", "text": "ch6.calf_f2"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.calf_f3"}
+   ]
+  },
+  {
+   "id": "unfair1",
+   "lines": [
+    {"speaker": "name.herdsman", "portrait": "Villager_Blue", "text": "ch6.calf_u1"}
+   ]
+  },
+  {
+   "id": "wave1",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.wave1a"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.wave1b"}
+   ]
+  },
+  {
+   "id": "bell2",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.bell2a"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.bell2b"}
+   ]
+  },
+  {
+   "id": "case2",
+   "lines": [
+    {"speaker": "name.old_woman", "portrait": "Villager_Blue", "text": "ch6.rice1"},
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.rice2"},
+    {"speaker": "name.old_woman", "portrait": "Villager_Blue", "text": "ch6.rice3"}
+   ]
+  },
+  {
+   "id": "fair2",
+   "lines": [
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.rice_f1"},
+    {"speaker": "name.old_woman", "portrait": "Villager_Blue", "text": "ch6.rice_f2"}
+   ]
+  },
+  {
+   "id": "unfair2",
+   "lines": [
+    {"speaker": "name.old_woman", "portrait": "Villager_Blue", "text": "ch6.rice_u1"}
+   ]
+  },
+  {
+   "id": "wave2",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.wave2a"}
+   ]
+  },
+  {
+   "id": "bell3",
+   "lines": [
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.bell3a"},
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.bell3b"}
+   ]
+  },
+  {
+   "id": "case3",
+   "lines": [
+    {"speaker": "name.mason", "portrait": "Villager_Blue", "text": "ch6.stones1"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.stones2"},
+    {"speaker": "name.mason", "portrait": "Villager_Blue", "text": "ch6.stones3"}
+   ]
+  },
+  {
+   "id": "fair3",
+   "lines": [
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.stones_f1"},
+    {"speaker": "name.mason", "portrait": "Villager_Blue", "text": "ch6.stones_f2"}
+   ]
+  },
+  {
+   "id": "unfair3",
+   "lines": [
+    {"speaker": "name.mason", "portrait": "Villager_Blue", "text": "ch6.stones_u1"}
+   ]
+  },
+  {
+   "id": "people3",
+   "lines": [
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch6.people3a"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.people3b"}
+   ]
+  },
+  {
+   "id": "people2",
+   "lines": [
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch6.people2a"}
+   ]
+  },
+  {
+   "id": "people1",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.people1a"}
+   ]
+  },
+  {
+   "id": "people0",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.people0a"}
+   ]
+  },
+  {
+   "id": "wave3",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.wave3a"}
+   ]
+  },
+  {
+   "id": "field",
+   "lines": [
+    {"speaker": "name.envoy", "portrait": "Spearman_Red", "text": "ch6.field1"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.field2"}
+   ]
+  },
+  {
+   "id": "parley",
+   "lines": [
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.e_parley1"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.e_parley2"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.e_parley3"}
+   ]
+  },
+  {
+   "id": "duel",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.e_duel1"}
+   ]
+  },
+  {
+   "id": "last",
+   "lines": [
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.last1"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.last2"}
+   ]
+  }
+ ],
+ "ending": [
+  {"portrait": "ElaraTomb", "text": "ch6.still1"},
+  {"portrait": "BellOfJustice", "text": "ch6.still2"},
+  {"portrait": "Dagoba", "text": "ch6.still3"},
+  {"portrait": "Palace_Blue", "text": "ch6.still4"}
+ ]
+}
