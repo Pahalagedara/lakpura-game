@@ -542,6 +542,7 @@ namespace Lakpura.Sim
                 StepDuel(dt);
                 UpdateVision(dt);
                 if (Mission != null) Mission.Step(dt);
+                RemoveDead();
                 return;
             }
             foreach (var ai in AIs) ai.Step(dt);
