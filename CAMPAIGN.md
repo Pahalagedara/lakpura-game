@@ -2,7 +2,7 @@
 
 A single-player campaign that runs from Prince Vijaya's landing to the age of the great reservoirs. It follows the Mahavamsa and its continuation, the Culavamsa, and turns each episode into a mission.
 
-Chapters 1 to 5 are built. The rest can ship as updates.
+Chapters 1 to 6 are built. The rest can ship as updates.
 
 ## Progress and plan
 
@@ -15,6 +15,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 - [x] **Chapter 3, The Herdsman Prince:** mission with 4 villages and the choice about Abhaya, opening, ending scene, ending pictures
 - [x] **Chapter 4, The First Wewa:** city and drought mission, opening, ending scene, ending pictures
 - [x] **Chapter 5, The Hill of Mihintale:** build and escort mission, three scenes, ending pictures
+- [x] **Chapter 6, Two Kings:** two missions with a choice of side, walls and siege, three cases to judge, the duel on elephants, two openings, shared ending scene, ending pictures
 - [x] Mission system: steps, choices that carry over to later chapters, guides, saving
 - [x] Painted story map of the island, with real places and history notes
 - [x] Clouds over unexplored land, minimap, sounds, menus
@@ -27,7 +28,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 ### To do next
 
 - [x] **Next chapter** button on the victory screen
-- [ ] Play all five chapters on a real phone, and note speed, text size and difficulty
+- [ ] Play all six chapters on a real phone, and note speed, text size and difficulty
 
 ### To do for chapter 6, Two Kings
 
@@ -36,12 +37,12 @@ Finish each step before the next.
 1. [x] Walls and gates that the player can build, walls block by block. A mission has to list `Wall` and `Gate` in `allow`; `turned` on a `Spawn` stands a gate along y
 2. [x] Siege: war elephants break gates, soldiers on watchtowers shoot over walls. Only the player's archers climb by themselves ; a mission puts archers on a tower with `tower` on a `Spawn`
 3. [x] Hero models: Dutugemunu, Elara and the elephant Kandula. Blender file and script: `D:\Project\Graphics\Assets\lakpura`. Also both kings on elephants, the bell of justice and Elara's tomb (`kings_duel.py`)
-4. [ ] Side choice before the mission, remembered by the campaign
-5. [ ] Dutugemunu's mission: march north, take Vijithapura, duel
-6. [ ] Elara's mission: three disputes to judge, hold the city, duel
+4. [x] Side choice before the mission, remembered by the campaign as the flag `ch6_side` (1 Dutugemunu, 2 Elara). `chapter6.json` lists the two sides, and each side is its own mission file
+5. [x] Dutugemunu's mission: march north, take Vijithapura, duel
+6. [x] Elara's mission: three disputes to judge, hold the city, duel
 7. [x] The duel on elephants: step out of the other king's charge, then charge while he is dizzy
-8. [ ] The shared ending at Elara's tomb
-9. [ ] Tests that play both sides to the end
+8. [x] The shared ending at Elara's tomb
+9. [x] Tests that play both sides to the end
 
 Read the ground rules again before writing this chapter. The war is about a throne, both kings are honourable, and neither side is named after a people.
 
@@ -64,9 +65,9 @@ Read the ground rules again before writing this chapter. The war is about a thro
 
 ### To do before release
 
-- [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, and the yakkha chiefs
+- [ ] A historian checks all intro, history and ending texts. Ask especially about the meaning of "Abhaya", Kuveni as queen, the Thuparama text, the yakkha chiefs, and all of chapter 6: both intros, the three cases, and where Vijithapura and the tomb stood
 - [ ] Someone who knows Buddhism well reads chapter 5
-- [ ] Sinhala and Tamil story texts, written or checked by native speakers. All 259 are still empty, so the story is only in English
+- [ ] Sinhala and Tamil story texts, written or checked by native speakers. All 391 are still empty, so the story is only in English
 - [ ] App icon
 - [ ] Signing key for the store, kept safe and outside git
 - [ ] App bundle (AAB) for Google Play
@@ -95,8 +96,8 @@ Read the ground rules again before writing this chapter. The war is about a thro
 | 3 | The Herdsman Prince | Pandukabhaya | 437 BCE | Chronicle | Gather allies, win the throne | Training an army, alliances | Done |
 | 4 | The First Wewa | Pandukabhaya | after 437 BCE | Chronicle | Economy, no enemy | Wewa and paddy fields | Done |
 | 5 | The Hill of Mihintale | Devanampiya Tissa | 3rd century BCE | History | Build and escort | Monks, dagoba | Done |
-| 6 | Two Kings | Dutugemunu or Elara | 161 BCE | Chronicle | Siege and duel, playable from both sides | Elephants, walls, gates | Next |
-| 7 | The King in the Caves | Valagamba | about 103 to 89 BCE | Chronicle | Survive, then return | Raids with few units | Planned |
+| 6 | Two Kings | Dutugemunu or Elara | 161 BCE | Chronicle | Siege and duel, playable from both sides | Elephants, walls, gates | Done |
+| 7 | The King in the Caves | Valagamba | about 103 to 89 BCE | Chronicle | Survive, then return | Raids with few units | Next |
 | 8 | The Tank Builder | Mahasen | 3rd to 4th century CE | History | Large building mission | Canals, many reservoirs | Planned |
 | 9 | The Lion Rock | Kashyapa I | late 5th century CE | History | Defend a fortress | Watchtowers, high ground | Planned |
 | 10 | The Long Return | Vijayabahu I | 1070 CE | History | Retake two cities | Two fronts | Planned |
@@ -178,11 +179,39 @@ Read the ground rules again before writing this chapter. The war is about a thro
 - *Pandukabhaya:* "I learned to lead from cattle. They won't follow a man who shouts."
 - *Chittaraja:* "Your grandfathers' grandfathers broke their word to us." *Pandukabhaya:* "Then let me be the one who keeps it."
 
+## Chapter 6: Two Kings
+
+The player chooses a side. Both missions are on their own map and end in the same duel and the same scene.
+
+**Dutugemunu:** the prince, Kandula, 8 spearmen, 6 archers and 8 villagers in a camp south of the river. About 13 minutes.
+
+| Step | Objective | Trigger for the next step |
+|---|---|---|
+| 1 | Cross the river and take 2 forts | Both guards defeated. Each fort sends 4 soldiers |
+| 2 | Bring Dutugemunu to the walls of Vijithapura | He gets there |
+| 3 | Break a gate with Kandula and take the palace | The palace falls, and the town joins |
+| 4 | Take Dutugemunu to the field before the great city | He gets there |
+| 5 | Win the duel against Elara | Elara is beaten: **win** |
+
+**Elara:** the walled city with 10 villagers, 10 foot soldiers and 8 archers. About 9 minutes.
+
+| Step | Objective | Trigger for the next step |
+|---|---|---|
+| 1 | Three times: go to the bell and judge a case (the calf, the rice, the broken stones) | Player chooses |
+| 2 | After each case: get ready, then hold the city against an attack | The attackers are beaten |
+| 3 | Take Elara to the field | He gets there |
+| 4 | Fight with honour | Dutugemunu is down to half his strength: **win** |
+
+Fair judgments bring volunteers before the last attack: 12 soldiers for three, 6 for two, none for one. With none, 4 villagers leave. Elara wins his mission but not the war: he rides once more and falls, as the chronicle tells it.
+
+**Lose if** the duel is lost, or the camp (Dutugemunu) or the palace (Elara) is lost. The game offers to try again from the last step.
+
+**Ending, the same for both:** Dutugemunu stops the drums at Elara's tomb, and orders that everyone who passes must honour him.
+
 ## Later chapters in short
 
 - **4. The First Wewa:** bring water to the new city before the dry season. Dig the reservoir, feed 40 people and survive one failed monsoon.
 - **5. The Hill of Mihintale:** the king meets the monk Mahinda. Escort the visitors, then build the first great dagoba and protect the sapling of the sacred Bo tree on its journey. No enemy army.
-- **6. Two Kings:** choose a side. *Dutugemunu:* march north from Ruhuna, take the walls of Vijithapura with the elephant Kandula, then meet Elara in a duel on elephants. *Elara:* hold the city, judge three disputes fairly to keep the people loyal, and face the same duel. Both versions end at Elara's tomb, where the victor orders that all who pass must honour him.
 - **7. The King in the Caves:** hide, move between camps, raid supplies and rebuild an army from nothing.
 - **8. The Tank Builder:** build Minneriya. Link 4 reservoirs by canal and reach a food target.
 - **9. The Lion Rock:** Kashyapa took the throne from his father and knows his brother is coming. Build Sigiriya, then hold it. The last battle is lost, as in the chronicle, and the score counts how long you held.
@@ -197,6 +226,10 @@ Read the ground rules again before writing this chapter. The war is about a thro
 | Kuveni | 180 | 8 | *Forest Veil:* hides herself and 6 units near trees for 12 s | 75 s |
 | Pandukabhaya | 280 | 13 | *Common Cause:* heals nearby allies by 30% | 70 s |
 | Tissa | 250 | 12 | *Helping Hands:* nearby villagers work 50% faster for 15 s | 60 s |
+| Dutugemunu | 290 | 15 | *Ten Champions:* the 10 nearest soldiers take half the damage for 12 s | 60 s |
+| Elara | 290 | 13 | *Bell of Justice:* nearby enemies stop and listen for 5 s | 60 s |
+| Kandula | 420 | 18 | *Gate Breaker:* hits gates and buildings twice as hard for 10 s | 50 s |
+| Both kings in the duel | 700 | 16 | *Charge:* runs at the other king, and hurts twice as much while he is dizzy | 12 s |
 
 A hero who falls in battle ends the mission only where the chapter says so. Otherwise they return at the palace after 45 seconds.
 
@@ -210,14 +243,15 @@ A hero who falls in battle ends the mission only where the chapter says so. Othe
 | Chapter 2 | `YakkhaWarrior`, `Campfire` as signal fire | Story pictures for the ending |
 | Chapter 3 | `Villager`, `Spearman`, `Horseman` | None: `Hero_Pandukabhaya` is made |
 | Chapter 5 | `Dagoba`, `Monk`, `Hero_Tissa`, `BoSapling`, `SaplingBearers`, `Boulder` as the rocks of the hill | None |
-| Chapters 6 to 11 | `Gate`, `Wall`, `WallCorner` | Canal pieces, Sigiriya rock, the heroes of each chapter |
+| Chapter 6 | `Gate`, `Wall`, `WallCorner`, `Hero_Dutugemunu`, `Hero_Elara`, `Hero_Kandula`, both kings mounted, `BellOfJustice`, `ElaraTomb` | None |
+| Chapters 7 to 11 | The same | Canal pieces, Sigiriya rock, the heroes of each chapter |
 
 ## How to build it
 
 1. Describe missions as data (ScriptableObject or JSON): map, starting units, a list of steps, and win and lose conditions.
 2. Each step has an objective text, a trigger and a list of actions. Triggers needed for chapters 1 to 3: `EnterArea`, `HaveResources`, `BuildingFinished`, `UnitDefeated`, `BuildingDestroyed`, `HoldTime`, `DialogueEnded`, `Choice`.
 3. Actions needed: `Spawn`, `Remove`, `ChangeOwner`, `ShowDialogue`, `SetFlag`, `GiveResources`, `MoveCamera`, `SetObjective`, `Win`, `Lose`.
-4. Save choices as flags between missions: `sirisavatthu_terms`, `abhaya_spared`.
+4. Save choices as flags between missions: `sirisavatthu_terms`, `abhaya_spared`, `ch6_side`, `ch6_fair`.
 5. Put all text in a localisation table from the start, in Sinhala, Tamil and English.
 6. Each mission should take 10 to 15 minutes and save automatically at every step.
 
