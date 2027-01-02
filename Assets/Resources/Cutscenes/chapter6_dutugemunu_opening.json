@@ -1,0 +1,172 @@
+{
+ "length": 28.6,
+ "dawnFrom": 2,
+ "dawnTo": 18,
+ "keepBuildings": true,
+ "clear": [
+  {"x": 17, "y": 18, "r": 12}
+ ],
+ "actors": [
+  {
+   "id": "dutugemunu0",
+   "model": "Hero_Dutugemunu",
+   "x": 16.5,
+   "y": 17.5,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 16.5, "y": 17.5, "face": 180}
+   ]
+  },
+  {
+   "id": "kandula1",
+   "model": "Hero_Kandula",
+   "x": 20.5,
+   "y": 18.5,
+   "yaw": 250,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 20.5, "y": 18.5, "face": 180}
+   ]
+  },
+  {"id": "spearman2", "model": "Spearman_Blue", "x": 13.3, "y": 19.8, "yaw": 180},
+  {"id": "spearman3", "model": "Spearman_Blue", "x": 14.1, "y": 19.8, "yaw": 180},
+  {"id": "spearman4", "model": "Spearman_Blue", "x": 14.9, "y": 19.8, "yaw": 180},
+  {"id": "spearman5", "model": "Spearman_Blue", "x": 15.7, "y": 19.8, "yaw": 180},
+  {"id": "spearman6", "model": "Spearman_Blue", "x": 13.3, "y": 20.7, "yaw": 180},
+  {"id": "spearman7", "model": "Spearman_Blue", "x": 14.1, "y": 20.7, "yaw": 180},
+  {"id": "spearman8", "model": "Spearman_Blue", "x": 14.9, "y": 20.7, "yaw": 180},
+  {"id": "spearman9", "model": "Spearman_Blue", "x": 15.7, "y": 20.7, "yaw": 180},
+  {"id": "archer10", "model": "Archer_Blue", "x": 13.3, "y": 21.8, "yaw": 180},
+  {"id": "archer11", "model": "Archer_Blue", "x": 14.1, "y": 21.8, "yaw": 180},
+  {"id": "archer12", "model": "Archer_Blue", "x": 14.9, "y": 21.8, "yaw": 180},
+  {"id": "archer13", "model": "Archer_Blue", "x": 15.7, "y": 21.8, "yaw": 180},
+  {"id": "archer14", "model": "Archer_Blue", "x": 13.3, "y": 22.7, "yaw": 180},
+  {"id": "archer15", "model": "Archer_Blue", "x": 14.1, "y": 22.7, "yaw": 180},
+  {
+   "id": "villager16",
+   "model": "Villager_Blue",
+   "x": 13.3,
+   "y": 16.6,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 13.3, "y": 16.6, "face": 180}
+   ]
+  },
+  {
+   "id": "villager17",
+   "model": "Villager_Blue",
+   "x": 14.1,
+   "y": 16.6,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 14.1, "y": 16.6, "face": 180}
+   ]
+  },
+  {
+   "id": "villager18",
+   "model": "Villager_Blue",
+   "x": 14.9,
+   "y": 16.6,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 14.9, "y": 16.6, "face": 180}
+   ]
+  },
+  {
+   "id": "villager19",
+   "model": "Villager_Blue",
+   "x": 15.7,
+   "y": 16.6,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 15.7, "y": 16.6, "face": 180}
+   ]
+  },
+  {
+   "id": "villager20",
+   "model": "Villager_Blue",
+   "x": 13.3,
+   "y": 17.5,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 13.3, "y": 17.5, "face": 180}
+   ]
+  },
+  {
+   "id": "villager21",
+   "model": "Villager_Blue",
+   "x": 14.1,
+   "y": 17.5,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 14.1, "y": 17.5, "face": 180}
+   ]
+  },
+  {
+   "id": "villager22",
+   "model": "Villager_Blue",
+   "x": 14.9,
+   "y": 17.5,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 14.9, "y": 17.5, "face": 180}
+   ]
+  },
+  {
+   "id": "villager23",
+   "model": "Villager_Blue",
+   "x": 15.7,
+   "y": 17.5,
+   "yaw": 0,
+   "moves": [
+    {"t": 24, "seconds": 0.01, "x": 15.7, "y": 17.5, "face": 180}
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "t": 0,
+   "seconds": 5.4,
+   "a": {"x": 17, "y": 20, "h": 0.3, "distance": 17, "pitch": 24, "yaw": 200},
+   "b": {"x": 17, "y": 18.6, "h": 0.5, "distance": 9.5, "pitch": 18, "yaw": 212}
+  },
+  {
+   "t": 5.6,
+   "seconds": 4.6,
+   "a": {"x": 16.5, "y": 17.5, "h": 0.8, "distance": 3.1, "pitch": 7, "yaw": 172},
+   "b": {"x": 16.5, "y": 17.5, "h": 0.8, "distance": 2.8, "pitch": 6, "yaw": 174}
+  },
+  {
+   "t": 10.4,
+   "seconds": 3.2,
+   "a": {"x": 14.9, "y": 20, "h": 0.6, "distance": 5, "pitch": 10, "yaw": 40},
+   "b": {"x": 14.9, "y": 20, "h": 0.6, "distance": 4.5, "pitch": 9, "yaw": 42}
+  },
+  {
+   "t": 13.8,
+   "seconds": 5.6,
+   "a": {"x": 16.5, "y": 17.5, "h": 0.85, "distance": 2.9, "pitch": 7, "yaw": 174},
+   "b": {"x": 16.5, "y": 17.5, "h": 0.85, "distance": 2.4, "pitch": 6, "yaw": 177}
+  },
+  {
+   "t": 19.6,
+   "seconds": 4.3,
+   "a": {"x": 18.7, "y": 18.2, "h": 0.8, "distance": 7, "pitch": 12, "yaw": 215},
+   "b": {"x": 18.7, "y": 18.2, "h": 0.8, "distance": 6.2, "pitch": 11, "yaw": 212}
+  },
+  {
+   "t": 24,
+   "seconds": 4.6,
+   "a": {"x": 16.5, "y": 18, "h": 0.3, "distance": 11, "pitch": 36, "yaw": 45},
+   "b": {"x": 16.5, "y": 18, "h": 0, "distance": 21, "pitch": 48, "yaw": 45}
+  }
+ ],
+ "captions": [
+  {"t": 1.2, "seconds": 4.2, "speaker": "name.spearman", "text": "ch6.d_open1"},
+  {"t": 5.8, "seconds": 4.3, "speaker": "name.dutugemunu", "text": "ch6.d_open2"},
+  {"t": 10.6, "seconds": 2.9, "speaker": "name.spearman", "text": "ch6.d_open3"},
+  {"t": 14, "seconds": 5.3, "speaker": "name.dutugemunu", "text": "ch6.d_open4"},
+  {"t": 19.8, "seconds": 2.2, "speaker": "name.spearman", "text": "ch6.d_open5"},
+  {"t": 22.2, "seconds": 2.6, "speaker": "name.dutugemunu", "text": "ch6.d_open6"}
+ ],
+ "sounds": []
+}

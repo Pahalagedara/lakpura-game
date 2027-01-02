@@ -1,0 +1,383 @@
+{
+ "id": "chapter6_dutugemunu",
+ "chapter": "chapter6",
+ "title": "ch6.title",
+ "tag": "tag.chronicle",
+ "date": "ch6.date",
+ "intro": "ch6.d_intro",
+ "win": "ch6.d_win",
+ "opening": "chapter6_dutugemunu_opening",
+ "seed": 161,
+ "age": 1,
+ "food": 300,
+ "wood": 300,
+ "gold": 200,
+ "allow": [
+  "Palace",
+  "House",
+  "Storehouse",
+  "Farm",
+  "Reservoir",
+  "Hospital",
+  "Barracks",
+  "ElephantStable",
+  "Watchtower",
+  "Wall",
+  "Gate"
+ ],
+ "wewas": [
+  "Tissa Wewa of the south"
+ ],
+ "arena": {"x": 47, "y": 47, "r": 6.5},
+ "respawn": [
+  "dutugemunu",
+  "kandula"
+ ],
+ "lose": [
+  {"type": "DuelLost", "text": "ch6.d_lost"},
+  {"type": "NoHome", "text": "ch6.lost_home"}
+ ],
+ "map": [
+  {"kind": "Clear", "shape": "Rect", "x": 39, "y": 39, "w": 20, "h": 20},
+  {"kind": "Clear", "x": 15, "y": 16, "count": 120},
+  {"kind": "Path", "x": 16, "y": 20, "count": 40},
+  {"kind": "Path", "x": 34, "y": 34, "count": 75},
+  {"kind": "Path", "x": 15, "y": 37, "count": 45},
+  {"kind": "Path", "x": 38, "y": 15, "count": 45},
+  {"kind": "Path", "x": 47, "y": 47, "count": 90},
+  {"kind": "Path", "shape": "Line", "x": 16, "y": 19, "x2": 24, "y2": 24, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 24, "y": 24, "x2": 34, "y2": 26, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 15, "y": 20, "x2": 15, "y2": 36, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 19, "y": 15, "x2": 37, "y2": 15, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 16, "y": 37, "x2": 26, "y2": 34, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 38, "y": 17, "x2": 34, "y2": 26, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 24, "y": 24, "x2": 25, "y2": 34, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 25, "y": 34, "x2": 25, "y2": 43, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 25, "y": 43, "x2": 42, "y2": 45, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 38, "y": 17, "x2": 44, "y2": 28, "w": 3},
+  {"kind": "Path", "shape": "Line", "x": 44, "y": 28, "x2": 44, "y2": 42, "w": 3},
+  {"kind": "Water", "shape": "Line", "x": 2, "y": 41, "x2": 41, "y2": 2, "w": 3},
+  {"kind": "Food", "x": 8, "y": 24, "count": 6, "amount": 150},
+  {"kind": "Food", "x": 22, "y": 7, "count": 6, "amount": 150},
+  {"kind": "Gold", "x": 23, "y": 13, "count": 5, "amount": 500},
+  {"kind": "Gold", "x": 11, "y": 26, "count": 4, "amount": 400},
+  {"kind": "Food", "x": 20, "y": 42, "count": 5, "amount": 150},
+  {"kind": "Gold", "x": 45, "y": 20, "count": 5, "amount": 400},
+  {"kind": "Food", "x": 42, "y": 23, "count": 5, "amount": 150},
+  {"kind": "Gold", "x": 20, "y": 33, "count": 4, "amount": 400},
+  {"kind": "Wood", "x": 6, "y": 21, "count": 14},
+  {"kind": "Wood", "x": 24, "y": 9, "count": 26},
+  {"kind": "Wood", "x": 19, "y": 23, "count": 10},
+  {"kind": "Wood", "x": 9, "y": 30, "count": 24},
+  {"kind": "Wood", "x": 29, "y": 8, "count": 20},
+  {"kind": "Wood", "x": 21, "y": 29, "count": 26},
+  {"kind": "Wood", "x": 30, "y": 21, "count": 26},
+  {"kind": "Wood", "x": 8, "y": 38, "count": 24},
+  {"kind": "Wood", "x": 36, "y": 8, "count": 24},
+  {"kind": "Wood", "x": 20, "y": 47, "count": 30},
+  {"kind": "Wood", "x": 48, "y": 24, "count": 30},
+  {"kind": "Wood", "x": 51, "y": 33, "count": 28},
+  {"kind": "Wood", "x": 33, "y": 49, "count": 30},
+  {"kind": "Wood", "x": 12, "y": 46, "count": 15},
+  {"kind": "Wood", "x": 48, "y": 13, "count": 20}
+ ],
+ "setup": [
+  {"type": "Spawn", "building": "Palace", "owner": 0, "x": 13, "y": 13},
+  {"type": "Spawn", "building": "Barracks", "owner": 0, "x": 18, "y": 11},
+  {"type": "Spawn", "building": "ElephantStable", "owner": 0, "x": 8, "y": 19},
+  {"type": "Spawn", "building": "Storehouse", "owner": 0, "x": 18, "y": 15},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 9, "y": 15},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 12, "y": 9},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 15, "y": 9},
+  {"type": "Spawn", "building": "House", "owner": 0, "x": 18, "y": 8},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 15, "y": 38, "name": "fort_a_tower"},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 12, "y": 39},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 17, "y": 40},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 38, "y": 15, "name": "fort_b_tower"},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 39, "y": 12},
+  {"type": "Spawn", "building": "House", "owner": 2, "x": 41, "y": 17},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 11, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 12, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 13, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 17, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 18, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 19, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 35, "y": 11},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 35, "y": 12},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 35, "y": 13},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 35, "y": 17},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 35, "y": 18},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 35, "y": 19},
+  {"type": "Spawn", "building": "Palace", "owner": 1, "x": 34, "y": 35},
+  {"type": "Spawn", "building": "Barracks", "owner": 1, "x": 30, "y": 36},
+  {"type": "Spawn", "building": "House", "owner": 1, "x": 37, "y": 32},
+  {"type": "Spawn", "building": "House", "owner": 1, "x": 38, "y": 36},
+  {"type": "Spawn", "building": "House", "owner": 1, "x": 31, "y": 32},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 31, "y": 29, "name": "tower_s1"},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 37, "y": 29, "name": "tower_s2"},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 29, "y": 31, "name": "tower_w1"},
+  {"type": "Spawn", "building": "Watchtower", "owner": 1, "x": 29, "y": 38, "name": "tower_w2"},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 29, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 30, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 31, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 32, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 36, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 37, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 38, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 39, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 28},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 29},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 29},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 30},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 30},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 31},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 31},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 32},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 32},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 33},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 34},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 35},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 36},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 36},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 37},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 37},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 38},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 38},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 39},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 39},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 28, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 29, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 30, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 31, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 32, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 33, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 34, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 35, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 36, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 37, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 38, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 39, "y": 40},
+  {"type": "Spawn", "building": "Wall", "owner": 1, "x": 40, "y": 40},
+  {"type": "Spawn", "building": "Gate", "owner": 1, "x": 33, "y": 28},
+  {"type": "Spawn", "building": "Gate", "owner": 1, "x": 28, "y": 33, "turned": true},
+  {"type": "Spawn", "unit": "Dutugemunu", "count": 1, "owner": 0, "x": 16.5, "y": 17.5, "name": "dutugemunu"},
+  {"type": "Spawn", "unit": "Kandula", "count": 1, "owner": 0, "x": 20.5, "y": 18.5, "name": "kandula"},
+  {"type": "Spawn", "unit": "Spearman", "count": 8, "owner": 0, "x": 14.5, "y": 19.8},
+  {"type": "Spawn", "unit": "Archer", "count": 6, "owner": 0, "x": 14.5, "y": 21.8},
+  {"type": "Spawn", "unit": "Villager", "count": 8, "owner": 0, "x": 14.5, "y": 16.6},
+  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 15.5, "y": 36.6, "group": "fort_a"},
+  {"type": "Spawn", "unit": "Swordsman", "count": 2, "owner": 1, "x": 15.5, "y": 39.5, "group": "fort_a2"},
+  {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 15, "y": 39.7, "tower": "fort_a_tower"},
+  {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 37.5, "y": 16.5, "group": "fort_b"},
+  {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 1, "x": 37.5, "y": 12.5, "group": "fort_b2"},
+  {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 38, "y": 16.5, "tower": "fort_b_tower"},
+  {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 31.5, "y": 30.5, "tower": "tower_s1"},
+  {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 37.5, "y": 30.5, "tower": "tower_s2"},
+  {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 30.5, "y": 31, "tower": "tower_w1"},
+  {"type": "Spawn", "unit": "Archer", "count": 1, "owner": 1, "x": 30.2, "y": 39, "tower": "tower_w2"},
+  {"type": "Spawn", "unit": "Spearman", "count": 7, "owner": 1, "x": 34.5, "y": 30.3},
+  {"type": "Spawn", "unit": "Swordsman", "count": 3, "owner": 1, "x": 35.5, "y": 33.5},
+  {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 1, "x": 35.5, "y": 34.3},
+  {"type": "Spawn", "unit": "Elephant", "count": 1, "owner": 1, "x": 37.5, "y": 38.9},
+  {"type": "Spawn", "unit": "Deer", "count": 4, "owner": 3, "x": 9, "y": 25},
+  {"type": "Spawn", "unit": "Boar", "count": 2, "owner": 3, "x": 27, "y": 10}
+ ],
+ "steps": [
+  {
+   "id": "forts",
+   "objective": "ch6.d_step1",
+   "counts": "Forts",
+   "enter": [
+    {"type": "SetFlag", "flag": "ch6_side", "value": 1},
+    {"type": "MoveCamera", "x": 16.5, "y": 18},
+    {"type": "ShowDialogue", "text": "river"}
+   ],
+   "later": [
+    {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 25.5, "y": 28, "send": true, "toX": 15, "toY": 16, "at": 200},
+    {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 25.5, "y": 28, "send": true, "toX": 15, "toY": 16, "at": 360},
+    {"type": "Spawn", "unit": "Archer", "count": 2, "owner": 1, "x": 25.5, "y": 29.5, "send": true, "toX": 15, "toY": 16, "at": 360}
+   ],
+   "when": [
+    {"type": "TasksDone", "count": 2}
+   ],
+   "tasks": [
+    {
+     "id": "fort_a",
+     "objective": "ch6.task_fort_a",
+     "when": [
+      {"type": "GroupDefeated", "group": "fort_a", "x": 15.5, "y": 37.5, "r": 5},
+      {"type": "GroupDefeated", "group": "fort_a2"}
+     ],
+     "done": [
+      {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 0, "x": 15.5, "y": 33},
+      {"type": "GiveResources", "food": 150, "wood": 100, "gold": 100},
+      {"type": "ShowDialogue", "text": "fort_a"}
+     ]
+    },
+    {
+     "id": "fort_b",
+     "objective": "ch6.task_fort_b",
+     "when": [
+      {"type": "GroupDefeated", "group": "fort_b", "x": 37.5, "y": 15.5, "r": 5},
+      {"type": "GroupDefeated", "group": "fort_b2"}
+     ],
+     "done": [
+      {"type": "Spawn", "unit": "Archer", "count": 4, "owner": 0, "x": 33, "y": 15},
+      {"type": "GiveResources", "food": 150, "wood": 100, "gold": 100},
+      {"type": "ShowDialogue", "text": "fort_b"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "walls",
+   "objective": "ch6.d_step2",
+   "enter": [
+    {"type": "ShowDialogue", "text": "north"}
+   ],
+   "when": [
+    {"type": "EnterArea", "unit": "dutugemunu", "x": 25, "y": 24.5, "r": 3.5}
+   ]
+  },
+  {
+   "id": "siege",
+   "objective": "ch6.d_step3",
+   "enter": [
+    {"type": "ShowDialogue", "text": "siege"}
+   ],
+   "later": [
+    {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 25.5, "y": 30, "send": true, "toX": 15, "toY": 16, "at": 150},
+    {"type": "Spawn", "unit": "Horseman", "count": 3, "owner": 1, "x": 25.5, "y": 30, "send": true, "toX": 15, "toY": 16, "at": 320},
+    {"type": "Spawn", "unit": "Spearman", "count": 4, "owner": 1, "x": 25.5, "y": 30, "send": true, "toX": 15, "toY": 16, "at": 480},
+    {"type": "Spawn", "unit": "Archer", "count": 3, "owner": 1, "x": 25.5, "y": 31.5, "send": true, "toX": 15, "toY": 16, "at": 480}
+   ],
+   "when": [
+    {"type": "BuildingDestroyed", "building": "Palace", "owner": 1, "count": 1}
+   ]
+  },
+  {
+   "id": "city",
+   "objective": "ch6.d_step4",
+   "enter": [
+    {"type": "ChangeOwner", "from": 1, "owner": 0, "x": 34.5, "y": 34.5, "r": 9},
+    {"type": "ShowDialogue", "text": "taken"},
+    {"type": "Spawn", "unit": "Spearman", "count": 12, "owner": 1, "x": 50, "y": 51.5}
+   ],
+   "when": [
+    {"type": "EnterArea", "unit": "dutugemunu", "x": 42.5, "y": 43.5, "r": 3}
+   ]
+  },
+  {
+   "id": "parley",
+   "objective": "ch6.d_step4",
+   "enter": [
+    {"type": "ShowDialogue", "text": "parley"}
+   ],
+   "when": [
+    {"type": "DialogueEnded"}
+   ]
+  },
+  {
+   "id": "duel",
+   "objective": "ch6.d_step5",
+   "enter": [
+    {"type": "Remove", "name": "dutugemunu"},
+    {"type": "Remove", "name": "kandula"},
+    {
+     "type": "Duel",
+     "x": 47,
+     "y": 47,
+     "r": 6.5,
+     "list": [
+      "DutugemunuMounted",
+      "ElaraMounted"
+     ]
+    },
+    {"type": "ShowDialogue", "text": "duel"}
+   ],
+   "when": [
+    {"type": "DuelOver"}
+   ]
+  },
+  {
+   "id": "tomb",
+   "objective": "ch6.d_win",
+   "enter": [
+    {"type": "PlayScene", "text": "chapter6_ending"}
+   ]
+  },
+  {
+   "id": "end",
+   "objective": "ch6.d_win",
+   "enter": [
+    {"type": "Win"}
+   ]
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "river",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.river1"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.river2"}
+   ]
+  },
+  {
+   "id": "fort_a",
+   "lines": [
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch6.fort_a1"}
+   ]
+  },
+  {
+   "id": "fort_b",
+   "lines": [
+    {"speaker": "name.villager", "portrait": "Villager_Blue", "text": "ch6.fort_b1"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.fort_b2"}
+   ]
+  },
+  {
+   "id": "north",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.north1"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.north2"}
+   ]
+  },
+  {
+   "id": "siege",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.siege1"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.siege2"},
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.siege3"}
+   ]
+  },
+  {
+   "id": "taken",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.taken1"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.taken2"}
+   ]
+  },
+  {
+   "id": "parley",
+   "lines": [
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.parley1"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.parley2"},
+    {"speaker": "name.elara", "portrait": "Hero_Elara", "text": "ch6.parley3"},
+    {"speaker": "name.dutugemunu", "portrait": "Hero_Dutugemunu", "text": "ch6.parley4"}
+   ]
+  },
+  {
+   "id": "duel",
+   "lines": [
+    {"speaker": "name.spearman", "portrait": "Spearman_Blue", "text": "ch6.d_duel1"}
+   ]
+  }
+ ],
+ "ending": [
+  {"portrait": "ElaraTomb", "text": "ch6.still1"},
+  {"portrait": "BellOfJustice", "text": "ch6.still2"},
+  {"portrait": "Dagoba", "text": "ch6.still3"},
+  {"portrait": "Palace_Blue", "text": "ch6.still4"}
+ ]
+}
