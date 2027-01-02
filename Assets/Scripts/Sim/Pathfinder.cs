@@ -14,7 +14,7 @@ namespace Lakpura.Sim
         readonly float[] g, f;
         readonly int[] parent, seen, closed, heap;
         readonly List<int> tiles = new List<int>();
-        int heapCount, stamp;
+        int heapCount, stamp, who;
 
         public Pathfinder(GameMap map)
         {
@@ -29,10 +29,12 @@ namespace Lakpura.Sim
         /// Finds a path from a point to the rectangle (gx, gy, w, h), grown by <paramref name="grow"/> tiles.
         /// Fills <paramref name="path"/> and returns true when the goal is reachable. If it isn't,
         /// the path leads to the closest reachable tile and the result is false.
+        /// The owner decides which gates are open.
         /// </summary>
-        public bool Find(float sx, float sz, int gx, int gy, int w, int h, int grow, List<Vec2> path)
+        public bool Find(float sx, float sz, int gx, int gy, int w, int h, int grow, List<Vec2> path, int owner = -1)
         {
             path.Clear();
+            who = owner;
             int size = map.Size;
             int startX = Clamp((int)Math.Floor(sx)), startY = Clamp((int)Math.Floor(sz));
             int x0 = gx - grow, y0 = gy - grow, x1 = gx + w - 1 + grow, y1 = gy + h - 1 + grow;
@@ -54,7 +56,7 @@ namespace Lakpura.Sim
                 if (closed[cur] == stamp) continue;
                 closed[cur] = stamp;
                 int cx = cur % size, cy = cur / size;
-                bool curOpen = map.Walkable(cx, cy);
+                bool curOpen = map.Walkable(cx, cy, who);
 
                 if (curOpen && cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) { best = cur; found = true; break; }
                 float curH = f[cur] - g[cur];
@@ -67,10 +69,10 @@ namespace Lakpura.Sim
                     int n = ny * size + nx;
                     if (closed[n] == stamp) continue;
                     // A unit that starts on a blocked tile (something was built on it) may walk out.
-                    if (curOpen && !map.Walkable(nx, ny)) continue;
-                    if (d >= 4 && curOpen && (!map.Walkable(cx, ny) || !map.Walkable(nx, cy))) continue;
+                    if (curOpen && !map.Walkable(nx, ny, who)) continue;
+                    if (d >= 4 && curOpen && (!map.Walkable(cx, ny, who) || !map.Walkable(nx, cy, who))) continue;
 
-                    float ng = g[cur] + (d >= 4 ? Diagonal : 1f) + (map.Blocked[n] ? 4f : 0f);
+                    float ng = g[cur] + (d >= 4 ? Diagonal : 1f) + (map.Walkable(nx, ny, who) ? 0f : 4f);
                     if (seen[n] == stamp && ng >= g[n]) continue;
                     seen[n] = stamp;
                     g[n] = ng;
@@ -109,7 +111,7 @@ namespace Lakpura.Sim
             }
         }
 
-        public bool Clear(float ax, float az, float bx, float bz)
+        bool Clear(float ax, float az, float bx, float bz)
         {
             const float r = 0.25f;
             float dx = bx - ax, dz = bz - az;
@@ -117,8 +119,8 @@ namespace Lakpura.Sim
             for (int s = 0; s <= steps; s++)
             {
                 float t = (float)s / steps, x = ax + dx * t, z = az + dz * t;
-                if (!map.WalkableAt(x - r, z - r) || !map.WalkableAt(x + r, z - r) ||
-                    !map.WalkableAt(x - r, z + r) || !map.WalkableAt(x + r, z + r)) return false;
+                if (!map.WalkableAt(x - r, z - r, who) || !map.WalkableAt(x + r, z - r, who) ||
+                    !map.WalkableAt(x - r, z + r, who) || !map.WalkableAt(x + r, z + r, who)) return false;
             }
             return true;
         }

@@ -154,7 +154,7 @@ namespace Lakpura.Sim
             float best = float.MaxValue;
             foreach (var b in sim.Buildings)
             {
-                if (b.Dead || !Simulation.Hostile(me, b.Owner)) continue;
+                if (b.Dead || b.IsBarrier || !Simulation.Hostile(me, b.Owner)) continue; // walls are only broken to get past them
                 float d = Simulation.Dist(b, palace) - (b.Type == BuildingType.Palace ? 12f : 0f);
                 if (d < best) { best = d; target = b; }
             }

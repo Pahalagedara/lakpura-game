@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Lakpura.Sim
 {
@@ -15,6 +16,12 @@ namespace Lakpura.Sim
         /// <summary>Radius of the playable circle. It stops short of the grid, so the outermost tiles are always cloud.</summary>
         public readonly float Radius;
         readonly bool[] inside;
+        readonly byte[] pass;         // one bit for each owner whose people can walk through a blocked tile: an open gate
+        readonly int[][] regions = new int[4][];
+        readonly int[] regionsOf = { -1, -1, -1, -1 };
+        readonly Stack<int> flood = new Stack<int>();
+        /// <summary>Goes up whenever something is built or cleared away.</summary>
+        public int Version { get; private set; }
 
         public GameMap(int size)
         {
@@ -24,6 +31,7 @@ namespace Lakpura.Sim
             Blocked = new bool[size * size];
             Explored = new bool[size * size];
             inside = new bool[size * size];
+            pass = new byte[size * size];
             Radius = size * 0.5f - 1.5f;
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
@@ -38,6 +46,48 @@ namespace Lakpura.Sim
         public int Index(int x, int y) { return y * Size + x; }
         public bool Walkable(int x, int y) { return Inside(x, y) && !Blocked[y * Size + x]; }
         public bool WalkableAt(float x, float z) { return Walkable((int)Math.Floor(x), (int)Math.Floor(z)); }
+        /// <summary>Also counts the open gates of this owner and their friends.</summary>
+        public bool Walkable(int x, int y, int owner) { return Walkable(x, y) || (owner >= 0 && Inside(x, y) && (pass[y * Size + x] >> owner & 1) != 0); }
+        public bool WalkableAt(float x, float z, int owner) { return Walkable((int)Math.Floor(x), (int)Math.Floor(z), owner); }
+
+        /// <summary>Lets some owners through a blocked tile, one bit for each.</summary>
+        public void LetPass(int x, int y, byte owners) { pass[Index(x, y)] = owners; Version++; }
+
+        /// <summary>Tiles with the same number can be walked between by this owner's people. 0: nobody can stand there.</summary>
+        public int Region(int owner, int x, int y)
+        {
+            if (!InBounds(x, y)) return 0;
+            if (regionsOf[owner] != Version) FindRegions(owner);
+            return regions[owner][Index(x, y)];
+        }
+
+        void FindRegions(int owner)
+        {
+            regionsOf[owner] = Version;
+            var r = regions[owner] ?? (regions[owner] = new int[Size * Size]);
+            Array.Clear(r, 0, r.Length);
+            int next = 0;
+            for (int i = 0; i < r.Length; i++)
+            {
+                if (r[i] != 0 || !Walkable(i % Size, i / Size, owner)) continue;
+                r[i] = ++next;
+                flood.Push(i);
+                while (flood.Count > 0)
+                {
+                    int t = flood.Pop(), x = t % Size, y = t / Size;
+                    Spread(r, next, x + 1, y, owner); Spread(r, next, x - 1, y, owner);
+                    Spread(r, next, x, y + 1, owner); Spread(r, next, x, y - 1, owner);
+                }
+            }
+        }
+
+        void Spread(int[] r, int number, int x, int y, int owner)
+        {
+            if (!Walkable(x, y, owner) || r[Index(x, y)] != 0) return;
+            r[Index(x, y)] = number;
+            flood.Push(Index(x, y));
+        }
+
         public bool Buildable(int x, int y)
         {
             return Inside(x, y) && Occupant[y * Size + x] == 0 && Tiles[y * Size + x] != Ground.Water;
@@ -47,19 +97,24 @@ namespace Lakpura.Sim
         {
             Tiles[Index(x, y)] = Ground.Water;
             Blocked[Index(x, y)] = true;
+            Version++;
         }
 
-        public void Occupy(int x, int y, int size, int id, bool block)
+        public void Occupy(int x, int y, int size, int id, bool block) { Occupy(x, y, size, size, id, block); }
+
+        public void Occupy(int x, int y, int width, int depth, int id, bool block)
         {
-            for (int j = y; j < y + size; j++)
-                for (int i = x; i < x + size; i++)
+            Version++;
+            for (int j = y; j < y + depth; j++)
+                for (int i = x; i < x + width; i++)
                 {
+                    pass[Index(i, j)] = 0;
                     Occupant[Index(i, j)] = id;
                     Blocked[Index(i, j)] = block || Tiles[Index(i, j)] == Ground.Water;
                 }
         }
 
-        public void Free(int x, int y, int size) { Occupy(x, y, size, 0, false); }
+        public void Free(int x, int y, int width, int depth) { Occupy(x, y, width, depth, 0, false); }
 
         /// <summary>Nearest walkable tile to a point, searching outward in rings.</summary>
         public bool NearestWalkable(float px, float pz, out int rx, out int ry)

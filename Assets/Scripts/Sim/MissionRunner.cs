@@ -350,7 +350,7 @@ namespace Lakpura.Sim
                 case ActionType.Spawn:
                     if (!string.IsNullOrEmpty(a.building))
                     {
-                        var b = sim.SpawnBuilding(a.owner, Names.Parse<BuildingType>(a.building), (int)a.x, (int)a.y, true);
+                        var b = sim.SpawnBuilding(a.owner, Names.Parse<BuildingType>(a.building), (int)a.x, (int)a.y, true, a.turned);
                         if (!string.IsNullOrEmpty(a.name)) Named[a.name] = b.Id;
                         return;
                     }
@@ -376,7 +376,7 @@ namespace Lakpura.Sim
                     foreach (var u in sim.Units)
                         if (!u.Dead && (string.IsNullOrEmpty(a.name) ? u.Owner == a.from && Near(a, u) : Find(a.name) == u)) sim.Join(u, a.owner);
                     if (!string.IsNullOrEmpty(a.name)) return;
-                    foreach (var b in sim.Buildings) if (!b.Dead && b.Owner == a.from && Near(a, b)) { b.Owner = a.owner; b.Queue.Clear(); }
+                    foreach (var b in sim.Buildings) if (!b.Dead && b.Owner == a.from && Near(a, b)) { b.Owner = a.owner; b.Queue.Clear(); sim.OpenGate(b); }
                     return;
                 case ActionType.ShowDialogue:
                     if (Def.Dialogue(a.text) == null) throw new ArgumentException("No dialogue called '" + a.text + "'");

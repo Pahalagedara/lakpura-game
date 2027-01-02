@@ -3,7 +3,7 @@ namespace Lakpura.Sim
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
     public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers }
-    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock } // saved, so only ever add to the end
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -60,6 +60,11 @@ namespace Lakpura.Sim
         public string Name, Help;
         public Cost Cost;
         public int Size, Age, Pop;
+        public int Deep; // tiles from front to back, if it isn't square
+        /// <summary>Tiles along x.</summary>
+        public int Width(bool turned) { return turned && Deep > 0 ? Deep : Size; }
+        /// <summary>Tiles along z.</summary>
+        public int Depth(bool turned) { return !turned && Deep > 0 ? Deep : Size; }
         public float BuildTime, Hp;
         public float Damage, Range, Cooldown; // Damage > 0 means the building shoots
         public bool Sacred; // nobody can attack it or take it down
@@ -81,6 +86,8 @@ namespace Lakpura.Sim
         public const float Tick = 0.05f;       // simulation step: 20 per second
         public const int MaxPopulation = 60;   // keeps phones running smoothly
         public const int CarryCapacity = 10;
+        public const int WallLimit = 30;       // tiles of wall in one go
+        public const float BreachSight = 9f;   // how far soldiers look for a wall or gate that keeps them out
         public const float TakeDownRefund = 0.7f; // part of the price that comes back
         public const float SightRange = 8f;
         public const float GuideWaits = 5f, GuideGoesOn = 3f; // how far behind the follower may fall, and how near they must come again
@@ -200,12 +207,15 @@ namespace Lakpura.Sim
             new BuildingDef { Name = "Yakkha Hut", Help = "Home of the people who were here first.", Size = 2, BuildTime = 12, Hp = 300, Fixed = true },
             new BuildingDef { Name = "Vijaya's Ship", Help = "Drop-off point until you build a storehouse.", Size = 4, BuildTime = 60, Hp = 1000, Fixed = true },
             new BuildingDef { Name = "Signal Fire", Help = "Warns the town. Attack it to put it out.", Size = 1, BuildTime = 5, Hp = 90, Fixed = true },
-            new BuildingDef { Name = "Wall", Help = "Find the gate, or break through.", Size = 1, BuildTime = 8, Hp = 500, Fixed = true },
+            new BuildingDef { Name = "Wall", Help = "Keeps enemies out. Your own people need a gate too.", Age = 1,
+                Cost = new Cost(0, 10, 0), Size = 1, BuildTime = 4, Hp = 500 },
             new BuildingDef { Name = "Hospital", Help = "Heals hurt people nearby, but not during a fight.",
                 Cost = new Cost(0, 100, 30), Size = 3, BuildTime = 20, Hp = 400 },
             new BuildingDef { Name = "Dagoba", Help = "A sacred place. Monks come to live here.", Age = 2, Sacred = true,
                 Cost = new Cost(0, 300, 300), Size = 4, BuildTime = 160, Hp = 2000, Trains = new[] { UnitType.Monk } },
             new BuildingDef { Name = "Rock", Help = "Older than any city.", Size = 2, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true },
+            new BuildingDef { Name = "Gate", Help = "Opens for your people and stays shut for enemies.", Age = 1,
+                Cost = new Cost(0, 60, 20), Size = 3, Deep = 1, BuildTime = 15, Hp = 900 },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }

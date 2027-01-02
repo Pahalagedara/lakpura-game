@@ -102,6 +102,7 @@ namespace Lakpura
                 case BuildingType.Ship: return "VijayaShip";
                 case BuildingType.SignalFire: return "Campfire";
                 case BuildingType.Wall: return "Wall";
+                case BuildingType.Gate: return "Gate" + Team(owner);
                 case BuildingType.Dagoba: return "Dagoba";
                 case BuildingType.Rock: return "Boulder";
                 default: return t + Team(owner);

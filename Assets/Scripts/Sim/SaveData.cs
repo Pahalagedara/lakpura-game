@@ -25,7 +25,7 @@ namespace Lakpura.Sim
         {
             public int id, owner, type, x, y, farmer, rallyTarget;
             public float hp, progress, train, advance, rallyX, rallyZ, brew;
-            public bool brewing, advancing, rally, spotted;
+            public bool brewing, advancing, rally, spotted, turned;
             public int[] queue;
             public string title;
         }
@@ -88,7 +88,7 @@ namespace Lakpura.Sim
                 {
                     id = b.Id, owner = b.Owner, type = (int)b.Type, x = b.TileX, y = b.TileY, farmer = b.FarmerId, rallyTarget = b.RallyTargetId,
                     hp = b.Hp, progress = b.Progress, train = b.TrainProgress, advance = b.AdvanceProgress, rallyX = b.RallyX, rallyZ = b.RallyZ,
-                    brewing = b.Brewing, brew = b.BrewProgress, advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, queue = b.Queue.ConvertAll(t => (int)t).ToArray(), title = b.Title
+                    brewing = b.Brewing, brew = b.BrewProgress, advancing = b.Advancing, rally = b.HasRally, spotted = b.Spotted, turned = b.Turned, queue = b.Queue.ConvertAll(t => (int)t).ToArray(), title = b.Title
                 }).ToArray()
             };
             var allowed = new List<int>();
@@ -128,9 +128,10 @@ namespace Lakpura.Sim
             foreach (var d in s.buildings)
             {
                 sim.nextId = d.id;
-                var b = sim.SpawnBuilding(d.owner, (BuildingType)d.type, d.x, d.y, true);
+                var b = sim.SpawnBuilding(d.owner, (BuildingType)d.type, d.x, d.y, true, d.turned);
                 b.Hp = d.hp; b.Progress = d.progress; b.TrainProgress = d.train; b.Advancing = d.advancing; b.AdvanceProgress = d.advance; b.Brewing = d.brewing; b.BrewProgress = d.brew;
                 b.Title = d.title ?? "";
+                sim.OpenGate(b); // only if it's finished
                 b.HasRally = d.rally; b.RallyX = d.rallyX; b.RallyZ = d.rallyZ; b.RallyTargetId = d.rallyTarget; b.FarmerId = d.farmer; b.Spotted = d.spotted;
                 foreach (int q in d.queue) b.Queue.Add((UnitType)q);
             }

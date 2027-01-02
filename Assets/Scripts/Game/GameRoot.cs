@@ -30,6 +30,9 @@ namespace Lakpura
         public bool Placing { get; private set; }
         public BuildingType PlacingType { get; private set; }
         int ghostX, ghostY;
+        bool ghostTurned;              // the gate stands along z
+        readonly List<Tile> wall = new List<Tile>(), stroke = new List<Tile>(); // the blocks laid out so far, and those the finger just went over
+        int wallDrawn;
 
         Difficulty difficulty = Difficulty.Normal;
         float accumulator, lastTapTime;
@@ -147,7 +150,7 @@ namespace Lakpura
             dry = sim.Drought ? 1f : 0f;
             SetNight(sim.Mission != null && sim.Mission.Def.night);
             Sfx.Calm();
-            if (View != null) { View.ShowGhost(false, 0, 0, 0, false); View.Destroy(); }
+            if (View != null) { View.HideGhost(); View.Destroy(); }
             Sim = sim;
             View = new WorldView(this, seed);
             accumulator = 0;
@@ -258,7 +261,7 @@ namespace Lakpura
             }
             HandleEvents();
             PruneSelection();
-            if (Placing) View.ShowGhost(true, PlacingType, GhostCentre.x, GhostCentre.z, Sim.CanPlace(PlacingType, ghostX, ghostY, 0));
+            if (Placing) DrawGhost();
             View.Update(dt, Paused || ended || waiting);
             hud.Update(dt);
 
@@ -336,7 +339,7 @@ namespace Lakpura
                         var done = Sim.Get(e.EntityId) as Building;
                         if (done != null && done.Title.Length > 0) hud.Toast(done.Title + " is ready. Paddy fields nearby give more food");
                         else if (done != null && done.Type == BuildingType.Dagoba) hud.Toast("The dagoba is finished. Monks can come to live here");
-                        Sfx.Play(Sound.Done);
+                        if (done == null || done.Type != BuildingType.Wall) Sfx.Play(Sound.Done); // a wall has many pieces
                         hud.Refresh();
                         break;
                     case EventKind.Ability: hud.Toast(Defs.Of(e.Type).Ability + "!"); Sfx.Play(Sound.Ability); break;
@@ -483,6 +486,7 @@ namespace Lakpura
         public void Tap(Vector2 screen)
         {
             var ground = Cam.GroundPoint(screen);
+            if (PlacingWall) { TapWall(ground); return; }
             if (Placing) { MoveGhost(ground); return; }
 
             var hit = Pick(screen);
@@ -557,8 +561,70 @@ namespace Lakpura
 
         // ---------------------------------------------------------------- Building
 
-        int PlaceSize { get { return Defs.Of(PlacingType).Size; } }
-        Vector3 GhostCentre { get { return new Vector3(ghostX + PlaceSize * 0.5f, 0, ghostY + PlaceSize * 0.5f); } }
+        int PlaceWidth { get { return Defs.Of(PlacingType).Width(ghostTurned); } }
+        int PlaceDepth { get { return Defs.Of(PlacingType).Depth(ghostTurned); } }
+        Vector3 GhostCentre { get { return new Vector3(ghostX + PlaceWidth * 0.5f, 0, ghostY + PlaceDepth * 0.5f); } }
+
+        /// <summary>A wall is laid out block by block: a tap adds or removes one, a drag adds many.</summary>
+        public bool PlacingWall { get { return Placing && PlacingType == BuildingType.Wall; } }
+        public bool PlacingGate { get { return Placing && PlacingType == BuildingType.Gate; } }
+        public int WallBlocks { get { return wall.Count; } }
+        /// <summary>The price of the blocks laid out now.</summary>
+        public Cost WallPrice { get { return Simulation.WallCost(wall.Count); } }
+
+        void DrawGhost()
+        {
+            if (!PlacingWall) { View.ShowGhost(PlacingType, GhostCentre.x, GhostCentre.z, ghostTurned, Sim.CanPlace(PlacingType, ghostX, ghostY, 0, ghostTurned)); return; }
+            wall.RemoveAll(t => !Sim.CanPlace(BuildingType.Wall, t.X, t.Y, 0)); // something else was built there
+            View.ShowWallGhost(wall, Sim.Players[0].CanAfford(WallPrice));
+            if (wall.Count != wallDrawn) { wallDrawn = wall.Count; hud.Refresh(); } // shows the price
+        }
+
+        /// <summary>Puts down one block, or takes it back if there is one.</summary>
+        public void TapWall(Vector3 p)
+        {
+            MoveGhost(p);
+            if (wall.RemoveAll(t => t.X == ghostX && t.Y == ghostY) > 0) { Sfx.Play(Sound.Order); return; }
+            if (!Sim.CanPlace(BuildingType.Wall, ghostX, ghostY, 0)) { Fail("Can't build there"); return; }
+            StartWall(p);
+            Sfx.Play(Sound.Order);
+        }
+
+        public void StartWall(Vector3 p) { MoveGhost(p); AddBlocks(ghostX, ghostY); }
+
+        /// <summary>Adds blocks along the way the finger goes, with no gaps.</summary>
+        public void DragWall(Vector3 p)
+        {
+            int x = ghostX, y = ghostY;
+            MoveGhost(p);
+            if (x != ghostX || y != ghostY) AddBlocks(x, y);
+        }
+
+        void AddBlocks(int fromX, int fromY)
+        {
+            Sim.WallLine(0, fromX, fromY, ghostX, ghostY, stroke);
+            foreach (var t in stroke)
+            {
+                if (wall.Exists(o => o.X == t.X && o.Y == t.Y)) continue;
+                if (wall.Count >= Defs.WallLimit) { hud.Toast("Press Build first, then add more"); return; }
+                wall.Add(t);
+            }
+        }
+
+        public void TurnGhost()
+        {
+            var c = GhostCentre;
+            ghostTurned = !ghostTurned;
+            Settle(c);
+        }
+
+        /// <summary>A gate on a wall turns the way the wall runs.</summary>
+        void TurnWithWall()
+        {
+            int x = ghostX + PlaceWidth / 2, y = ghostY + PlaceDepth / 2;
+            bool alongX = Sim.WallAt(0, x - 1, y) != null || Sim.WallAt(0, x + 1, y) != null, alongZ = Sim.WallAt(0, x, y - 1) != null || Sim.WallAt(0, x, y + 1) != null;
+            if (alongX != alongZ && ghostTurned != alongZ) TurnGhost();
+        }
 
         public void BeginPlacing(BuildingType type)
         {
@@ -567,10 +633,14 @@ namespace Lakpura
             if (!Sim.Players[0].CanAfford(d.Cost)) { Fail("Not enough resources"); return; }
             PlacingType = type;
             Placing = true;
+            ghostTurned = false;
+            wall.Clear();
             MoveGhost(Cam.Focus);
+            wallDrawn = 0;
             NudgeGhostToFreeSpot();
             hud.Refresh();
-            hud.Toast("Tap or drag to move it, then press Build");
+            hud.Toast(PlacingWall ? "Tap to put down a block, or drag for many. Tap a block to remove it. Two fingers move the map"
+                : PlacingGate ? "Put it on a wall or on open ground, then press Build" : "Tap or drag to move it, then press Build");
         }
 
         void NudgeGhostToFreeSpot()
@@ -579,26 +649,38 @@ namespace Lakpura
             for (int r = 0; r < 8; r++)
                 for (int y = cy - r; y <= cy + r; y++)
                     for (int x = cx - r; x <= cx + r; x++)
-                        if (Mathf.Max(Mathf.Abs(x - cx), Mathf.Abs(y - cy)) == r && Sim.CanPlace(PlacingType, x, y, 0)) { ghostX = x; ghostY = y; return; }
+                        if (Mathf.Max(Mathf.Abs(x - cx), Mathf.Abs(y - cy)) == r && Sim.CanPlace(PlacingType, x, y, 0, ghostTurned)) { ghostX = x; ghostY = y; return; }
         }
 
         public void MoveGhost(Vector3 p)
         {
-            int s = PlaceSize, max = Sim.Map.Size - s;
-            ghostX = Mathf.Clamp(Mathf.RoundToInt(p.x - s * 0.5f), 0, max);
-            ghostY = Mathf.Clamp(Mathf.RoundToInt(p.z - s * 0.5f), 0, max);
+            Settle(p);
+            if (PlacingGate) TurnWithWall();
+        }
+
+        void Settle(Vector3 p)
+        {
+            ghostX = Mathf.Clamp(Mathf.RoundToInt(p.x - PlaceWidth * 0.5f), 0, Sim.Map.Size - PlaceWidth);
+            ghostY = Mathf.Clamp(Mathf.RoundToInt(p.z - PlaceDepth * 0.5f), 0, Sim.Map.Size - PlaceDepth);
         }
 
         public bool OverGhost(Vector3 p)
         {
-            float half = PlaceSize * 0.5f + 1f;
-            return Mathf.Abs(p.x - GhostCentre.x) < half && Mathf.Abs(p.z - GhostCentre.z) < half;
+            return Mathf.Abs(p.x - GhostCentre.x) < PlaceWidth * 0.5f + 1f && Mathf.Abs(p.z - GhostCentre.z) < PlaceDepth * 0.5f + 1f;
         }
 
         public void ConfirmPlacing()
         {
             if (!Placing) return;
-            string error = Sim.CmdBuild(0, PlacingType, ghostX, ghostY, Selection);
+            if (PlacingWall)
+            {
+                string no = wall.Count == 0 ? "Tap the ground to put down a block" : Sim.CmdBuildWall(0, wall, Selection);
+                if (no != null) { Fail(no); return; }
+                wall.Clear(); // and ready for more
+                Sfx.Play(Sound.Order);
+                return;
+            }
+            string error = Sim.CmdBuild(0, PlacingType, ghostX, ghostY, Selection, ghostTurned);
             if (error != null) { Fail(error); return; }
             var placed = Sim.Buildings[Sim.Buildings.Count - 1];
             if (placed.Title.Length > 0) hud.Toast("Your people are building " + placed.Title);
@@ -610,7 +692,7 @@ namespace Lakpura
         {
             if (!Placing) return;
             Placing = false;
-            View.ShowGhost(false, 0, 0, 0, false);
+            View.HideGhost();
             hud.Refresh();
         }
 

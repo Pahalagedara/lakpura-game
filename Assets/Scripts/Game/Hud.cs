@@ -445,7 +445,7 @@ namespace Lakpura
                 Set(title, (b.Owner == 1 ? "Enemy " : "") + b.FullName);
                 string s = b.Def.Sacred && b.Done ? "Nobody can harm it" : "Health " + Mathf.CeilToInt(b.Hp) + "/" + (int)b.MaxHp;
                 if (!b.Done) { s += "\nUnder construction. Villagers can help build"; progress = b.Progress; }
-                else if (b.Owner != 0) s += "\n" + b.Def.Help;
+                else if (b.Owner != 0) s += "\n" + (b.Owner != 1 ? b.Def.Help : b.Type == BuildingType.Wall ? "Find the gate, or break through" : b.Type == BuildingType.Gate ? "Shut for your people. Break it to get in" : b.Def.Help);
                 else if (b.Brewing) { s += "\nMaking strong medicine: +15% health"; progress = b.BrewProgress / Defs.MedicineTime; }
                 else if (b.Advancing) { s += "\nAdvancing to the " + Defs.Ages[root.Sim.Players[0].Age + 1].Name; progress = b.AdvanceProgress / Defs.Ages[root.Sim.Players[0].Age + 1].Time; }
                 else if (b.Queue.Count > 0)
@@ -522,8 +522,9 @@ namespace Lakpura
 
             if (root.Placing)
             {
-                Add("Build", null, "", UiKit.Good, null, root.ConfirmPlacing);
-                Add("Cancel", null, "", UiKit.Bad, null, root.CancelPlacing);
+                Add("Build", null, root.WallBlocks > 0 && root.PlacingWall ? root.WallPrice.ToString() : "", UiKit.Good, root.PlacingWall ? () => root.WallBlocks > 0 && p.CanAfford(root.WallPrice) : null, root.ConfirmPlacing);
+                if (root.PlacingGate) Add("Turn", null, "", UiKit.Button, null, root.TurnGhost);
+                Add(root.PlacingWall && root.WallBlocks == 0 ? "Done" : "Cancel", null, "", UiKit.Bad, null, root.CancelPlacing);
             }
             else if (b != null && b.Owner == 0)
             {
@@ -558,7 +559,7 @@ namespace Lakpura
             {
                 // Most used first
                 BuildingType[] order = { BuildingType.House, BuildingType.Farm, BuildingType.Storehouse, BuildingType.Barracks,
-                    BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Dagoba, BuildingType.Palace };
+                    BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Wall, BuildingType.Gate, BuildingType.Dagoba, BuildingType.Palace };
                 foreach (var type in order)
                 {
                     if (!root.Sim.CanBuildType(0, type)) continue;

@@ -122,6 +122,8 @@ namespace Lakpura.Sim
         public bool sentry;
         /// <summary>Spawn: walk back and forth between here and toX, toY.</summary>
         public bool patrol;
+        /// <summary>Spawn: a gate that stands along y instead of x.</summary>
+        public bool turned;
         /// <summary>Spawn: name for all of these units together.</summary>
         public string group;
         /// <summary>Only do this if the flag has the value.</summary>

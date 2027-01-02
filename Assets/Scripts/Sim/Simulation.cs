@@ -90,16 +90,16 @@ namespace Lakpura.Sim
         public static float EdgeDist(float x, float z, Entity e)
         {
             var b = e as Building;
-            if (b != null) return RectDist(x, z, b.TileX, b.TileY, b.Size);
+            if (b != null) return RectDist(x, z, b.TileX, b.TileY, b.Width, b.Depth);
             var n = e as ResourceNode;
-            if (n != null) return RectDist(x, z, n.TileX, n.TileY, 1);
+            if (n != null) return RectDist(x, z, n.TileX, n.TileY, 1, 1);
             return Math.Max(0f, Dist(x, z, e.X, e.Z) - ((Unit)e).Def.Radius);
         }
 
-        static float RectDist(float x, float z, int tx, int ty, int size)
+        static float RectDist(float x, float z, int tx, int ty, int width, int depth)
         {
-            float dx = Math.Max(0f, Math.Max(tx - x, x - (tx + size)));
-            float dz = Math.Max(0f, Math.Max(ty - z, z - (ty + size)));
+            float dx = Math.Max(0f, Math.Max(tx - x, x - (tx + width)));
+            float dz = Math.Max(0f, Math.Max(ty - z, z - (ty + depth)));
             return (float)Math.Sqrt(dx * dx + dz * dz);
         }
 
@@ -141,20 +141,30 @@ namespace Lakpura.Sim
             return u;
         }
 
-        public Building SpawnBuilding(int owner, BuildingType type, int tx, int ty, bool finished)
+        public Building SpawnBuilding(int owner, BuildingType type, int tx, int ty, bool finished, bool turned = false)
         {
             var d = Defs.Of(type);
             var b = new Building
             {
-                Id = nextId++, Owner = owner, Type = type, TileX = tx, TileY = ty,
-                X = tx + d.Size * 0.5f, Z = ty + d.Size * 0.5f, MaxHp = d.Hp,
+                Id = nextId++, Owner = owner, Type = type, TileX = tx, TileY = ty, Turned = turned,
+                X = tx + d.Width(turned) * 0.5f, Z = ty + d.Depth(turned) * 0.5f, MaxHp = d.Hp,
                 Hp = finished ? d.Hp : d.Hp * 0.1f, Progress = finished ? 1f : 0f
             };
-            Map.Occupy(tx, ty, d.Size, b.Id, type != BuildingType.Farm);
+            Map.Occupy(tx, ty, b.Width, b.Depth, b.Id, type != BuildingType.Farm);
+            OpenGate(b);
             if (type == BuildingType.Reservoir) b.Title = FreeWewaName();
             Buildings.Add(b);
             byId[b.Id] = b;
             return b;
+        }
+
+        /// <summary>A finished gate lets its owner's people and neutral people through the middle. Call this when it's finished or changes hands.</summary>
+        internal void OpenGate(Building b)
+        {
+            if (b.Type != BuildingType.Gate) return;
+            int who = 0;
+            if (b.Done) for (int o = 0; o < Players.Length; o++) if (o != Wild && !Hostile(b.Owner, o)) who |= 1 << o;
+            Map.LetPass(b.TileX + b.Width / 2, b.TileY + b.Depth / 2, (byte)who);
         }
 
         /// <summary>The first name that no wewa on the map has. Empty when they are all taken.</summary>
@@ -258,26 +268,80 @@ namespace Lakpura.Sim
         }
 
         /// <summary>Give the owner to also rule out ground that is still under cloud for them.</summary>
-        public bool CanPlace(BuildingType type, int tx, int ty, int owner = -1)
+        public bool CanPlace(BuildingType type, int tx, int ty, int owner = -1, bool turned = false)
         {
-            int s = Defs.Of(type).Size;
-            for (int y = ty; y < ty + s; y++)
-                for (int x = tx; x < tx + s; x++)
-                    if (!Map.Buildable(x, y) || (owner == 0 && !Seen(x, y))) return false;
+            var d = Defs.Of(type);
+            for (int y = ty; y < ty + d.Depth(turned); y++)
+                for (int x = tx; x < tx + d.Width(turned); x++)
+                    if (!(Map.Buildable(x, y) || (type == BuildingType.Gate && WallAt(owner, x, y) != null)) || (owner == 0 && !Seen(x, y))) return false;
             return true;
         }
 
+        /// <summary>This owner's wall on a tile, or null.</summary>
+        public Building WallAt(int owner, int x, int y)
+        {
+            var b = Map.InBounds(x, y) ? Get(Map.Occupant[Map.Index(x, y)]) as Building : null;
+            return b != null && b.Type == BuildingType.Wall && b.Owner == owner ? b : null;
+        }
+
+        /// <summary>The tiles of a wall between two points: along the longer way first, then round one corner. Leaves out tiles that are taken.</summary>
+        public void WallLine(int owner, int x0, int y0, int x1, int y1, List<Tile> line)
+        {
+            line.Clear();
+            bool alongX = Math.Abs(x1 - x0) >= Math.Abs(y1 - y0);
+            int x = x0, y = y0;
+            for (int n = 0; n < Defs.WallLimit; n++)
+            {
+                if (CanPlace(BuildingType.Wall, x, y, owner)) line.Add(new Tile(x, y));
+                if (x == x1 && y == y1) return;
+                if (x != x1 && (alongX || y == y1)) x += Math.Sign(x1 - x); else y += Math.Sign(y1 - y);
+            }
+        }
+
+        public static Cost WallCost(int tiles)
+        {
+            var c = Defs.Of(BuildingType.Wall).Cost;
+            return new Cost(c.Food * tiles, c.Wood * tiles, c.Gold * tiles);
+        }
+
+        /// <summary>Builds many pieces of wall at once, or none. Returns null on success, or the reason it failed.</summary>
+        public string CmdBuildWall(int owner, List<Tile> line, List<Unit> builders)
+        {
+            var d = Defs.Of(BuildingType.Wall);
+            var p = Players[owner];
+            if (!CanBuildType(owner, BuildingType.Wall)) return "You can't build that yet";
+            if (p.Age < d.Age) return "Needs the " + Defs.Ages[d.Age].Name;
+            var free = line.FindAll(t => CanPlace(BuildingType.Wall, t.X, t.Y, owner));
+            if (free.Count == 0) return "Can't build there";
+            if (!p.CanAfford(WallCost(free.Count))) return "Not enough resources";
+            p.Pay(WallCost(free.Count));
+            var made = free.ConvertAll(t => SpawnBuilding(owner, BuildingType.Wall, t.X, t.Y, false));
+            var workers = builders.FindAll(u => !u.Dead && u.Owner == owner && u.IsWorker);
+            for (int i = 0; i < workers.Count; i++) { SetOrder(workers[i], Order.Build, made[i * made.Count / workers.Count].Id); workers[i].Prey = 0; }
+            return null;
+        }
+
         /// <summary>Returns null on success, or the reason it failed.</summary>
-        public string CmdBuild(int owner, BuildingType type, int tx, int ty, List<Unit> builders)
+        public string CmdBuild(int owner, BuildingType type, int tx, int ty, List<Unit> builders, bool turned = false)
         {
             var d = Defs.Of(type);
             var p = Players[owner];
             if (!CanBuildType(owner, type)) return "You can't build that yet";
             if (p.Age < d.Age) return "Needs the " + Defs.Ages[d.Age].Name;
             if (!p.CanAfford(d.Cost)) return "Not enough resources";
-            if (!CanPlace(type, tx, ty, owner)) return "Can't build there";
+            if (!CanPlace(type, tx, ty, owner, turned)) return "Can't build there";
             p.Pay(d.Cost);
-            var b = SpawnBuilding(owner, type, tx, ty, false);
+            // A gate takes the place of the walls it stands on
+            for (int y = ty; y < ty + d.Depth(turned); y++)
+                for (int x = tx; x < tx + d.Width(turned); x++)
+                {
+                    var wall = WallAt(owner, x, y);
+                    if (wall == null) continue;
+                    p.Refund(TakeDownValue(wall));
+                    byId.Remove(wall.Id);
+                    Buildings.Remove(wall);
+                }
+            var b = SpawnBuilding(owner, type, tx, ty, false, turned);
             foreach (var u in builders)
                 if (!u.Dead && u.Owner == owner && u.IsWorker) { SetOrder(u, Order.Build, b.Id); u.Prey = 0; }
             return null;
@@ -485,14 +549,14 @@ namespace Lakpura.Sim
                 if (Buildings[i].Dead)
                 {
                     var b = Buildings[i];
-                    Map.Free(b.TileX, b.TileY, b.Size);
+                    Map.Free(b.TileX, b.TileY, b.Width, b.Depth);
                     byId.Remove(b.Id);
                     Buildings.RemoveAt(i);
                 }
             for (int i = Nodes.Count - 1; i >= 0; i--)
                 if (Nodes[i].Dead)
                 {
-                    Map.Free(Nodes[i].TileX, Nodes[i].TileY, 1);
+                    Map.Free(Nodes[i].TileX, Nodes[i].TileY, 1, 1);
                     byId.Remove(Nodes[i].Id);
                     Nodes.RemoveAt(i);
                 }
@@ -686,6 +750,37 @@ namespace Lakpura.Sim
             u.PostX = u.X; u.PostZ = u.Z;
         }
 
+        /// <summary>Whether a unit can walk up to something, or shoot it from where it stands. False when walls, water or trees keep them apart.</summary>
+        bool CanReach(Unit u, Entity e)
+        {
+            int from = Map.Region(u.Owner, (int)Math.Floor(u.X), (int)Math.Floor(u.Z));
+            if (from == 0 || (u.Def.Ranged && EdgeDist(u.X, u.Z, e) <= u.Def.Range)) return true;
+            int x0 = (int)Math.Floor(e.X), y0 = (int)Math.Floor(e.Z), x1 = x0, y1 = y0;
+            var b = e as Building;
+            if (b != null) { x0 = b.TileX - 1; y0 = b.TileY - 1; x1 = b.TileX + b.Width; y1 = b.TileY + b.Depth; }
+            else if (e is ResourceNode) { x0--; y0--; x1++; y1++; }
+            else if (Map.Region(u.Owner, x0, y0) == 0) return true; // in a doorway
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++) if (Map.Region(u.Owner, x, y) == from) return true;
+            return false;
+        }
+
+        /// <summary>The wall or gate to break when a unit can't get to where it was sent. Null when the way is open. Gates are weaker, so they come first.</summary>
+        Building Barrier(Unit u)
+        {
+            int from = Map.Region(u.Owner, (int)Math.Floor(u.X), (int)Math.Floor(u.Z)), to = Map.Region(u.Owner, (int)Math.Floor(u.DestX), (int)Math.Floor(u.DestZ));
+            if (from == 0 || to == 0 || from == to) return null;
+            Building best = null;
+            float bestD = Defs.BreachSight;
+            foreach (var b in Buildings)
+            {
+                if (b.Dead || !b.IsBarrier || !Foe(u.Owner, b) || HiddenFrom(u.Owner, b)) continue;
+                float d = EdgeDist(u.X, u.Z, b) - (b.Type == BuildingType.Gate ? 4f : 0f);
+                if (d < bestD && CanReach(u, b)) { bestD = d; best = b; }
+            }
+            return best;
+        }
+
         /// <summary>The best thing to attack nearby. Idle soldiers leave a quiet outpost alone, so that they don't spoil a surprise.</summary>
         Entity Acquire(Unit u, float range, bool idle = false)
         {
@@ -698,7 +793,7 @@ namespace Lakpura.Sim
                 float d = Dist(u, o);
                 if (d > range) continue;
                 if (!o.IsMilitary) d += 2f; // soldiers first
-                if (d < bestScore) { bestScore = d; best = o; }
+                if (d < bestScore && CanReach(u, o)) { bestScore = d; best = o; }
             }
             if (best != null) return best;
             foreach (var b in Buildings)
@@ -706,7 +801,7 @@ namespace Lakpura.Sim
                 if (b.Dead || !Foe(u.Owner, b) || HiddenFrom(u.Owner, b) || b.Type == BuildingType.Wall || (idle && b.Type == BuildingType.SignalFire)) continue;
                 float d = EdgeDist(u.X, u.Z, b);
                 if (b.Def.Damage <= 0) d += 1.5f;
-                if (d < bestScore) { bestScore = d; best = b; }
+                if (d < bestScore && CanReach(u, b)) { bestScore = d; best = b; }
             }
             return best;
         }

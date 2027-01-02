@@ -49,8 +49,8 @@ namespace Lakpura
             foreach (var r in root.Sim.Nodes)
                 if (root.Sim.Seen(r)) pixels[map.Index(r.TileX, r.TileY)] = r.Kind == ResKind.Wood ? new Color32(48, 88, 40, 255) : WorldView.ResColor(r.Kind);
             foreach (var b in root.Sim.Buildings)
-                if (root.Sim.Shown(b)) for (int y = 0; y < b.Size; y++)
-                    for (int x = 0; x < b.Size; x++) pixels[map.Index(b.TileX + x, b.TileY + y)] = Team(b.Owner);
+                if (root.Sim.Shown(b)) for (int y = 0; y < b.Depth; y++)
+                    for (int x = 0; x < b.Width; x++) pixels[map.Index(b.TileX + x, b.TileY + y)] = Team(b.Owner);
             var cloud = new Color32(214, 222, 232, 255);
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) 
                 if (!root.Sim.Seen(x, y)) pixels[y * n + x] = cloud;

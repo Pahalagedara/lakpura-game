@@ -19,6 +19,9 @@ namespace Lakpura
             public MeshFilter Shape;
             public Puppet Puppet; // null without moving arms and legs
             public float DeadFor = -1f;
+            public string Wall;              // which wall model it shows, and how it's turned
+            public Transform LeftDoor, RightDoor;
+            public float Open;               // 0: the gate is shut
         }
 
         public static Material Land, Ground, Bars, Ghost, Veil, Dry;
@@ -35,8 +38,11 @@ namespace Lakpura
         readonly List<Goal> goals = new List<Goal>();
         readonly Dictionary<int, float> hitFlash = new Dictionary<int, float>();
         Cutscene scene;
-        Transform ghost;
-        BuildingType ghostType;
+        readonly List<Transform> ghosts = new List<Transform>();
+        readonly List<string> ghostModels = new List<string>();
+        static Mesh door;
+        int wallsDrawn = -1;
+        bool wallsChanged;
         Vector3 pingPos;
         Color32 pingColor;
         float pingTime = -1f;
@@ -97,24 +103,62 @@ namespace Lakpura
         /// <summary>Shows a cut scene in the world instead of everyone who is really there, and the player's buildings. Null ends it.</summary>
         public void Stage(Cutscene s) { scene = s; clouds.Light(s); }
 
-        public void ShowGhost(bool show, BuildingType type, float x, float z, bool valid)
+        public void HideGhost()
         {
-            if (!show)
-            {
-                if (ghost != null) { Object.Destroy(ghost.gameObject); ghost = null; }
-                return;
-            }
-            if (ghost == null || ghostType != type)
-            {
-                if (ghost != null) Object.Destroy(ghost.gameObject);
-                ghost = Catalog.Get.Spawn(Catalog.BuildingModel(type, 0), parent);
-                foreach (var r in ghost.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Ghost;
-                ghost.rotation = Quaternion.Euler(0, BuildingYaw(type), 0);
-                ghostType = type;
-            }
-            ghost.position = new Vector3(x, 0.03f, z);
-            Ghost.SetColor("_Tint", valid ? new Color(0.7f, 1f, 0.7f, 0.75f) : new Color(1f, 0.35f, 0.3f, 0.7f));
+            foreach (var g in ghosts) Object.Destroy(g.gameObject);
+            ghosts.Clear();
+            ghostModels.Clear();
         }
+
+        public void ShowGhost(BuildingType type, float x, float z, bool turned, bool valid)
+        {
+            Trim(1);
+            PutGhost(0, Catalog.BuildingModel(type, 0), x, z, turned ? 90f : BuildingYaw(type));
+            Tint(valid);
+        }
+
+        /// <summary>A wall that is being drawn, piece by piece.</summary>
+        public void ShowWallGhost(List<Tile> line, bool valid)
+        {
+            Trim(line.Count);
+            for (int i = 0; i < line.Count; i++)
+            {
+                var t = line[i];
+                bool turned;
+                string model = WallModel(Joins(t.X - 1, t.Y, true) || Has(line, t.X - 1, t.Y) || Joins(t.X + 1, t.Y, true) || Has(line, t.X + 1, t.Y),
+                    Joins(t.X, t.Y - 1, false) || Has(line, t.X, t.Y - 1) || Joins(t.X, t.Y + 1, false) || Has(line, t.X, t.Y + 1), out turned);
+                PutGhost(i, model, t.X + 0.5f, t.Y + 0.5f, turned ? 90f : 0f);
+            }
+            Tint(valid);
+        }
+
+        static bool Has(List<Tile> line, int x, int y) { foreach (var t in line) if (t.X == x && t.Y == y) return true; return false; }
+
+        void Trim(int count)
+        {
+            while (ghosts.Count > count)
+            {
+                int last = ghosts.Count - 1;
+                Object.Destroy(ghosts[last].gameObject);
+                ghosts.RemoveAt(last);
+                ghostModels.RemoveAt(last);
+            }
+        }
+
+        void PutGhost(int i, string model, float x, float z, float yaw)
+        {
+            if (i == ghosts.Count) { ghosts.Add(null); ghostModels.Add(null); }
+            if (ghostModels[i] != model)
+            {
+                if (ghosts[i] != null) Object.Destroy(ghosts[i].gameObject);
+                ghosts[i] = Catalog.Get.Spawn(model, parent);
+                foreach (var r in ghosts[i].GetComponentsInChildren<Renderer>()) r.sharedMaterial = Ghost;
+                ghostModels[i] = model;
+            }
+            ghosts[i].SetPositionAndRotation(new Vector3(x, 0.03f, z), Quaternion.Euler(0, yaw, 0));
+        }
+
+        static void Tint(bool valid) { Ghost.SetColor("_Tint", valid ? new Color(0.7f, 1f, 0.7f, 0.75f) : new Color(1f, 0.35f, 0.3f, 0.7f)); }
 
         /// <summary>Removes a unit's model at once, with no death animation.</summary>
         public void Forget(int entityId)
@@ -138,6 +182,8 @@ namespace Lakpura
             var up = root.Cam.Up;
 
             foreach (var n in Sim.Nodes) UpdateNode(n, right, up);
+            wallsChanged = wallsDrawn != Sim.Map.Version;
+            wallsDrawn = Sim.Map.Version;
             foreach (var b in Sim.Buildings) UpdateBuilding(b, right, up);
             foreach (var u in Sim.Units) UpdateUnit(u, paused ? 0f : dt, right, up);
             foreach (var p in Sim.Projectiles) DrawArrow(p);
@@ -223,10 +269,61 @@ namespace Lakpura
             if (n.Amount < n.MaxAmount) bars.Bar(new Vector3(n.X, 0, n.Z) + up * 0.9f, right, up, 0.8f, 0.13f, n.Amount / n.MaxAmount, new Color32(240, 170, 60, 255));
         }
 
-        bool IsWall(int x, int y)
+        /// <summary>Whether a wall next to this tile should join on to it: another wall, or the end of a gate.</summary>
+        bool Joins(int x, int y, bool alongX)
         {
             var b = Sim.Map.InBounds(x, y) ? Sim.Get(Sim.Map.Occupant[Sim.Map.Index(x, y)]) as Building : null;
-            return b != null && b.Type == BuildingType.Wall;
+            return b != null && (b.Type == BuildingType.Wall || (b.Type == BuildingType.Gate && b.Turned != alongX));
+        }
+
+        static string WallModel(bool alongX, bool alongZ, out bool turned)
+        {
+            turned = alongZ && !alongX;
+            return alongX == alongZ ? "WallCorner" : "Wall"; // one block alone is a post
+        }
+
+        /// <summary>Gives a wall the straight or corner model, as the walls around it ask for.</summary>
+        void ShapeWall(Visual v, Building b)
+        {
+            bool turned;
+            string model = WallModel(Joins(b.TileX - 1, b.TileY, true) || Joins(b.TileX + 1, b.TileY, true), Joins(b.TileX, b.TileY - 1, false) || Joins(b.TileX, b.TileY + 1, false), out turned);
+            if (v.Wall == model + turned) return;
+            Object.Destroy(v.T.gameObject);
+            v.T = Catalog.Get.Spawn(model, parent);
+            v.T.SetPositionAndRotation(v.Pos, Quaternion.Euler(0, turned ? 90f : 0f, 0));
+            v.Wall = model + turned;
+        }
+
+        // The doorway of the gate model, in tiles
+        const float DoorWidth = 0.72f, DoorHeight = 1.2f;
+
+        Transform Door(Transform gate, float side)
+        {
+            if (door == null)
+            {
+                door = new MeshBuilder().Box(DoorWidth * 0.5f, 0.02f, 0f, DoorWidth, DoorHeight, 0.07f, Color.white).Build("door");
+                var uv = new Vector2[door.vertexCount];
+                for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(0.46875f, 0.96875f); // the palette's dark wood
+                door.uv = uv;
+            }
+            var wood = gate.GetComponentInChildren<Renderer>().sharedMaterial;
+            var t = Make("Door", door, wood);
+            t.SetParent(gate, false);
+            t.localPosition = new Vector3(DoorWidth * side, 0, 0);
+            return t;
+        }
+
+        /// <summary>The doors swing open when someone who may pass is near.</summary>
+        void SwingDoors(Visual v, Building b)
+        {
+            if (v.LeftDoor == null) { v.LeftDoor = Door(v.T, -1f); v.RightDoor = Door(v.T, 1f); }
+            bool near = false;
+            if (b.Done)
+                foreach (var u in Sim.Units)
+                    if (!u.Dead && u.Owner != Simulation.Wild && !Simulation.Hostile(b.Owner, u.Owner) && Simulation.Dist(u, b) < 1.9f) { near = true; break; }
+            v.Open = Mathf.MoveTowards(v.Open, near ? 1f : 0f, Time.deltaTime * 4f);
+            v.LeftDoor.localRotation = Quaternion.Euler(0, -86f * v.Open, 0);
+            v.RightDoor.localRotation = Quaternion.Euler(0, 180f + 86f * v.Open, 0);
         }
 
         void UpdateBuilding(Building b, Vector3 right, Vector3 up)
@@ -234,12 +331,12 @@ namespace Lakpura
             if (!Sim.Shown(b) && (scene == null || !scene.Clear(b.X, b.Z))) return;
             var v = Get(b, () =>
             {
-                bool alongZ = b.Type == BuildingType.Wall && (IsWall(b.TileX, b.TileY - 1) || IsWall(b.TileX, b.TileY + 1));
-                bool alongX = b.Type == BuildingType.Wall && (IsWall(b.TileX - 1, b.TileY) || IsWall(b.TileX + 1, b.TileY));
-                var t = Catalog.Get.Spawn(alongX && alongZ ? "WallCorner" : Catalog.BuildingModel(b.Type, b.Owner), parent);
-                t.rotation = Quaternion.Euler(0, b.Type == BuildingType.Rock ? b.Id * 67 % 360 : alongZ && !alongX ? 90f : BuildingYaw(b.Type), 0);
+                var t = Catalog.Get.Spawn(Catalog.BuildingModel(b.Type, b.Owner), parent);
+                t.rotation = Quaternion.Euler(0, b.Type == BuildingType.Rock ? b.Id * 67 % 360 : b.Turned ? 90f : BuildingYaw(b.Type), 0);
                 return t;
             });
+            if (b.Type == BuildingType.Wall && (v.Wall == null || wallsChanged)) ShapeWall(v, b);
+            if (b.Type == BuildingType.Gate) SwingDoors(v, b);
             bool hidden = scene != null && (scene.Def.elsewhere || b.Type == BuildingType.SignalFire || (b.Owner == 0 && !scene.Def.keepBuildings)); // scenes bring their own fires
             if (v.T.gameObject.activeSelf == hidden) v.T.gameObject.SetActive(!hidden);
             if (hidden) return;
@@ -260,10 +357,10 @@ namespace Lakpura
             if (selected)
             {
                 if (b.Type == BuildingType.Hospital && b.Owner == 0) floor.Ring(new Vector3(b.X, 0.03f, b.Z), Defs.HospitalRange, 0.07f, new Color32(120, 235, 140, 150), 48);
-                floor.Frame(b.X, b.Z, b.Size + 0.1f, 0.08f, 0.04f, SelectColor(b.Owner));
+                floor.Frame(b.X, b.Z, b.Width + 0.1f, b.Depth + 0.1f, 0.08f, 0.04f, SelectColor(b.Owner));
                 if (b.HasRally && b.Owner == 0) floor.Ring(new Vector3(b.RallyX, 0.05f, b.RallyZ), 0.25f, 0.1f, new Color32(255, 220, 90, 230));
             }
-            float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Dagoba ? 4.3f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
+            float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Wall ? 1.5f : b.Type == BuildingType.Dagoba ? 4.3f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
             var at = new Vector3(b.X, top, b.Z);
             if ((selected && !b.Def.Sacred) || !b.Done || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
             if (!b.Done) bars.Bar(at - up * 0.24f, right, up, b.Size * 0.6f, 0.1f, b.Progress, new Color32(240, 200, 80, 255));

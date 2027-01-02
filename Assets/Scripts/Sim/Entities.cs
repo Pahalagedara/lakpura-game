@@ -2,6 +2,12 @@ using System.Collections.Generic;
 
 namespace Lakpura.Sim
 {
+    public struct Tile
+    {
+        public int X, Y;
+        public Tile(int x, int y) { X = x; Y = y; }
+    }
+
     public abstract class Entity
     {
         public int Id;
@@ -24,6 +30,7 @@ namespace Lakpura.Sim
     {
         public BuildingType Type;
         public int TileX, TileY;
+        public bool Turned; // a gate that stands along z instead of x
         public float Progress; // 0..1, finished at 1
         public readonly List<UnitType> Queue = new List<UnitType>();
         public float TrainProgress; // seconds spent on Queue[0]
@@ -42,6 +49,10 @@ namespace Lakpura.Sim
 
         public BuildingDef Def { get { return Defs.Of(Type); } }
         public int Size { get { return Def.Size; } }
+        /// <summary>How many tiles it covers along x and z.</summary>
+        public int Width { get { return Def.Width(Turned); } }
+        public int Depth { get { return Def.Depth(Turned); } }
+        public bool IsBarrier { get { return Type == BuildingType.Wall || Type == BuildingType.Gate; } }
         public bool Done { get { return Progress >= 1f; } }
         public bool IsDropOff { get { return Done && (Type == BuildingType.Palace || Type == BuildingType.Storehouse || Type == BuildingType.Ship); } }
     }

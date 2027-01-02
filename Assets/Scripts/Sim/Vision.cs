@@ -30,8 +30,8 @@ namespace Lakpura.Sim
         {
             var b = e as Building;
             if (b == null) return SeenAt(e.X, e.Z);
-            for (int y = b.TileY; y < b.TileY + b.Size; y++)
-                for (int x = b.TileX; x < b.TileX + b.Size; x++) if (Seen(x, y)) return true;
+            for (int y = b.TileY; y < b.TileY + b.Depth; y++)
+                for (int x = b.TileX; x < b.TileX + b.Width; x++) if (Seen(x, y)) return true;
             return false;
         }
 
@@ -70,7 +70,7 @@ namespace Lakpura.Sim
                 if (!b.Dead && b.Owner == 0) Clear(b.X, b.Z, b.Size * 0.5f + (b.Type == BuildingType.Watchtower && b.Done ? Defs.TowerVision : Defs.BuildingVision));
             foreach (var b in Buildings)
                 if (!b.Spotted)
-                    for (int y = b.TileY; y < b.TileY + b.Size; y++) for (int x = b.TileX; x < b.TileX + b.Size; x++) b.Spotted |= InSight(x, y);
+                    for (int y = b.TileY; y < b.TileY + b.Depth; y++) for (int x = b.TileX; x < b.TileX + b.Width; x++) b.Spotted |= InSight(x, y);
             for (int i = 0; i < visible.Length; i++) if (visible[i] != before[i]) { VisionVersion++; break; }
         }
 

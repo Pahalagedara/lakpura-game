@@ -33,7 +33,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 
 Finish each step before the next.
 
-1. [ ] Walls and gates that the player can build. Today walls are only placed by a mission map
+1. [x] Walls and gates that the player can build, walls block by block. A mission has to list `Wall` and `Gate` in `allow`; `turned` on a `Spawn` stands a gate along y
 2. [ ] Siege: war elephants break gates, soldiers on watchtowers shoot over walls
 3. [ ] Hero models: Dutugemunu, Elara and the elephant Kandula
 4. [ ] Side choice before the mission, remembered by the campaign

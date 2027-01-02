@@ -102,13 +102,15 @@ namespace Lakpura
                 bool moved = (pos - start).magnitude > DragThreshold;
                 if (root.Placing)
                 {
-                    if (moved) mode = root.OverGhost(grab) ? Mode.Ghost : Mode.Pan;
+                    if (moved && root.PlacingWall) { mode = Mode.Ghost; root.StartWall(grab); }
+                    else if (moved) mode = root.OverGhost(grab) ? Mode.Ghost : Mode.Pan;
                 }
                 else if ((moved && CircleNext) || (!moved && pressTime > HoldTime)) mode = Mode.Circle;
                 else if (moved) mode = Mode.Pan;
             }
             if (mode == Mode.Pan) root.Cam.MoveBy(grab - root.Cam.GroundPoint(pos));
             else if (mode == Mode.Circle) CircleRadius = (pos - start).magnitude;
+            else if (mode == Mode.Ghost && root.PlacingWall) root.DragWall(root.Cam.GroundPoint(pos));
             else if (mode == Mode.Ghost) root.MoveGhost(root.Cam.GroundPoint(pos));
         }
 

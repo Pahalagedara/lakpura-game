@@ -55,13 +55,13 @@ namespace Lakpura
             }
         }
 
-        public void Frame(float x, float z, float size, float width, float y, Color32 col)
+        public void Frame(float x, float z, float sizeX, float sizeZ, float width, float y, Color32 col)
         {
-            float h = size * 0.5f, o = h + width;
-            Quad(new Vector3(x - o, y, z - o), new Vector3(x + o, y, z - o), new Vector3(x + o, y, z - h), new Vector3(x - o, y, z - h), col);
-            Quad(new Vector3(x - o, y, z + h), new Vector3(x + o, y, z + h), new Vector3(x + o, y, z + o), new Vector3(x - o, y, z + o), col);
-            Quad(new Vector3(x - o, y, z - h), new Vector3(x - h, y, z - h), new Vector3(x - h, y, z + h), new Vector3(x - o, y, z + h), col);
-            Quad(new Vector3(x + h, y, z - h), new Vector3(x + o, y, z - h), new Vector3(x + o, y, z + h), new Vector3(x + h, y, z + h), col);
+            float hx = sizeX * 0.5f, ox = hx + width, h = sizeZ * 0.5f, o = h + width;
+            Quad(new Vector3(x - ox, y, z - o), new Vector3(x + ox, y, z - o), new Vector3(x + ox, y, z - h), new Vector3(x - ox, y, z - h), col);
+            Quad(new Vector3(x - ox, y, z + h), new Vector3(x + ox, y, z + h), new Vector3(x + ox, y, z + o), new Vector3(x - ox, y, z + o), col);
+            Quad(new Vector3(x - ox, y, z - h), new Vector3(x - hx, y, z - h), new Vector3(x - hx, y, z + h), new Vector3(x - ox, y, z + h), col);
+            Quad(new Vector3(x + hx, y, z - h), new Vector3(x + ox, y, z - h), new Vector3(x + ox, y, z + h), new Vector3(x + hx, y, z + h), col);
         }
 
         /// <summary>Health or progress bar that faces the camera.</summary>

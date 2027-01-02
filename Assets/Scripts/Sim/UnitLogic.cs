@@ -96,15 +96,20 @@ namespace Lakpura.Sim
             {
                 u.AcquireTimer = 0.5f;
                 // Keep hitting a soldier; otherwise look for something better
-                if (!(target is Unit))
+                if (!(target is Unit) || !CanReach(u, target))
                 {
                     var found = Acquire(u, u.Sentry ? Defs.SentrySight : Defs.SightRange);
+                    if (found == null && target is Building && ((Building)target).IsBarrier) found = target; // not through yet
                     if (found != target) { ClearPath(u); target = found; u.TargetId = found == null ? 0 : found.Id; }
                 }
             }
             if (target != null) { Fight(u, target, dt); return; }
             if (u.TargetId != 0) { u.TargetId = 0; ClearPath(u); }
-            if (GoTo(u, dt)) Stop(u);
+            if (!GoTo(u, dt)) return;
+            var barrier = Barrier(u);
+            if (barrier == null) { Stop(u); return; }
+            u.TargetId = barrier.Id;
+            ClearPath(u);
         }
 
         void Fight(Unit u, Entity target, float dt)
@@ -272,6 +277,7 @@ namespace Lakpura.Sim
             {
                 b.Progress = 1f;
                 if (b.Hp > b.MaxHp * 0.99f) b.Hp = b.MaxHp;
+                OpenGate(b);
                 Emit(EventKind.BuildingDone, b);
                 AfterBuild(u, b);
             }
@@ -280,8 +286,11 @@ namespace Lakpura.Sim
         /// <summary>After finishing a building, do the obvious next job.</summary>
         void AfterBuild(Unit u, Building b)
         {
+            Building next = null;
+            float near = 10f;
             foreach (var o in Buildings)
-                if (!o.Dead && o.Owner == u.Owner && !o.Done && Dist(u, o) < 10f) { SetOrder(u, Order.Build, o.Id); return; }
+                if (!o.Dead && o.Owner == u.Owner && !o.Done && Dist(u, o) < near && CanReach(u, o)) { near = Dist(u, o); next = o; }
+            if (next != null) { SetOrder(u, Order.Build, next.Id); return; }
 
             if (b.Type == BuildingType.Farm) { u.GatherKind = ResKind.Food; SetOrder(u, Order.Gather, b.Id); return; }
             if (b.Type == BuildingType.Storehouse)
@@ -313,7 +322,7 @@ namespace Lakpura.Sim
             int tx = (int)Math.Floor(u.DestX), ty = (int)Math.Floor(u.DestZ);
             if (u.GoalKey == 0)
             {
-                pathfinder.Find(u.X, u.Z, tx, ty, 1, 1, 0, u.Path);
+                pathfinder.Find(u.X, u.Z, tx, ty, 1, 1, 0, u.Path, u.Owner);
                 u.PathIndex = 0;
                 u.GoalKey = 1;
             }
@@ -324,18 +333,18 @@ namespace Lakpura.Sim
         /// <summary>Walks until within reach of the target. Returns true once there.</summary>
         bool Approach(Unit u, Entity target, float reach, float dt)
         {
-            if (EdgeDist(u.X, u.Z, target) <= reach && Map.WalkableAt(u.X, u.Z))
+            if (EdgeDist(u.X, u.Z, target) <= reach && Map.WalkableAt(u.X, u.Z, u.Owner))
             {
                 if (u.Path.Count > 0) ClearPath(u);
                 u.PathFails = 0;
                 return true;
             }
-            int tx, ty, size = 1, grow = 1;
+            int tx, ty, width = 1, depth = 1, grow = 1;
             var b = target as Building;
             var n = target as ResourceNode;
             if (b != null)
             {
-                tx = b.TileX; ty = b.TileY; size = b.Size;
+                tx = b.TileX; ty = b.TileY; width = b.Width; depth = b.Depth;
                 if (b.Type == BuildingType.Farm) grow = 0;
             }
             else if (n != null) { tx = n.TileX; ty = n.TileY; }
@@ -348,7 +357,7 @@ namespace Lakpura.Sim
                 u.RepathTimer = 0.5f;
                 u.GoalKey = key;
                 u.PathIndex = 0;
-                if (!pathfinder.Find(u.X, u.Z, tx, ty, size, size, grow, u.Path)) u.PathFails++;
+                if (!pathfinder.Find(u.X, u.Z, tx, ty, width, depth, grow, u.Path, u.Owner)) u.PathFails++;
             }
             if (Follow(u, dt) && u.RepathTimer <= 0)
             {
@@ -397,7 +406,7 @@ namespace Lakpura.Sim
             float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Wandering ? Defs.AnimalCalmSpeed : 1f);
             float step = Math.Min(d, speed * dt);
             float nx = u.X + (x - u.X) / d * step, nz = u.Z + (z - u.Z) / d * step;
-            if (!Map.WalkableAt(nx, nz) && Map.WalkableAt(u.X, u.Z)) return false;
+            if (!Map.WalkableAt(nx, nz, u.Owner) && Map.WalkableAt(u.X, u.Z, u.Owner)) return false;
             u.FaceX = (x - u.X) / d; u.FaceZ = (z - u.Z) / d;
             u.X = nx; u.Z = nz;
             u.Moving = true;
@@ -435,7 +444,7 @@ namespace Lakpura.Sim
         void Nudge(Unit u, float dx, float dz)
         {
             if (u.Working && u.IsWorker) return;
-            if (Map.WalkableAt(u.X + dx, u.Z + dz)) { u.X += dx; u.Z += dz; }
+            if (Map.WalkableAt(u.X + dx, u.Z + dz, u.Owner)) { u.X += dx; u.Z += dz; }
         }
     }
 }
