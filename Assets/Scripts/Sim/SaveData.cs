@@ -12,7 +12,7 @@ namespace Lakpura.Sim
         [Serializable] public class Pair { public string key; public int value; }
         [Serializable] public class PlayerData { public float[] stock, gathered; public int age, kills, losses; public float total; public bool medicine; public int maxPop; public string name; public bool fallen; }
         /// <summary>What a computer king remembers.</summary>
-        [Serializable] public class KingData { public int owner, difficulty, wave; public float timer, attack, rebalance; }
+        [Serializable] public class KingData { public int owner, difficulty, wave, last; public float timer, attack, rebalance; }
         [Serializable] public class NodeData { public int id, kind, x, y, carcass; public float amount, max, faceX, faceZ; }
         [Serializable]
         public class UnitData

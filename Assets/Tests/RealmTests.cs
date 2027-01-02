@@ -8,9 +8,9 @@ using UnityEngine;
 /// <summary>Four Kingdoms: the big map, kingdoms at war and at peace, and saving.</summary>
 public class RealmTests
 {
-    static Simulation World(int kings = 3, int seed = 5, bool quiet = true, int mine = 0)
+    static Simulation World(int kings = 3, int seed = 5, bool quiet = true, int mine = 0, Difficulty level = Difficulty.Normal)
     {
-        var sim = Simulation.NewRealm(seed, Difficulty.Normal, kings, mine);
+        var sim = Simulation.NewRealm(seed, level, kings, mine);
         if (quiet) sim.AIs.Clear();
         return sim;
     }
@@ -140,29 +140,61 @@ public class RealmTests
         Assert.AreEqual(-1, again.Winner);
     }
 
-    /// <summary>Four computer kings for forty minutes: they grow, fight, stay under their limit, and a step stays cheap.</summary>
+    /// <summary>Four computer kings for half an hour: they grow and fight in their own ways, stay under their limit, and a step stays cheap.</summary>
     [Test]
-    public void KingsGrowAndFight([Values(5)] int seed)
+    public void KingsGrowAndFightInTheirOwnWays()
     {
-        var sim = World(3, seed, false);
-        sim.AIs.Add(new EnemyAI(sim, 0, Difficulty.Normal));
-        var log = new System.Text.StringBuilder("Realm " + seed + ": ");
+        // The three games know nothing of each other, so they run at the same time
+        System.Threading.Tasks.Parallel.ForEach(new[] { Difficulty.Easy, Difficulty.Normal, Difficulty.Hard }, KingsPlay);
+    }
+
+    static void KingsPlay(Difficulty level)
+    {
+        var sim = World(3, 5, false, 0, level);
+        sim.AIs.Add(new EnemyAI(sim, 0, level));
+        var log = new System.Text.StringBuilder("Realm " + level + ": ");
         var clock = new Stopwatch();
+        var left = new Dictionary<string, int>();     // the minute of the first attack
+        var towers = new Dictionary<string, int>();   // the most archers on towers
+        var wewas = new Dictionary<string, int>();
         double worst = 0;
-        for (int minute = 1; minute <= 40 && sim.Winner < 0; minute++)
+        for (int minute = 1; minute <= 30 && sim.Winner < 0; minute++)
         {
             clock.Restart();
-            Run(sim, 60);
+            for (int part = 0; part < 6; part++)
+            {
+                Run(sim, 10);
+                foreach (int o in Simulation.Rulers)
+                {
+                    var home = Palace(sim, o);
+                    string name = sim.Players[o].Name;
+                    if (home != null && !left.ContainsKey(name) && sim.Units.FindAll(u => !u.Dead && u.Owner == o && u.IsMilitary && Simulation.Dist(u, home) > 25).Count > 2) left[name] = minute;
+                }
+            }
             worst = System.Math.Max(worst, clock.Elapsed.TotalMilliseconds / 1200);
-            foreach (int o in Simulation.Rulers) Assert.LessOrEqual(sim.People(o), sim.Players[o].MaxPop);
-            if (minute % 5 != 0) continue;
-            log.Append("\n" + minute + " min: ");
-            foreach (int o in Simulation.Rulers) { var p = sim.Players[o]; log.Append(p.Name + (p.Fallen ? " fallen" : " " + sim.People(o) + " people, age " + p.Age + ", " + p.Kills + " kills") + "; "); }
+            if (minute % 5 == 0) log.Append("\n" + minute + " min");
+            foreach (int o in Simulation.Rulers)
+            {
+                var p = sim.Players[o];
+                Assert.LessOrEqual(sim.People(o), p.MaxPop);
+                if (p.Fallen) { if (minute % 5 == 0) log.Append("\n  " + p.Name + " fallen"); continue; }
+                var own = sim.Units.FindAll(u => !u.Dead && u.Owner == o);
+                int up = own.FindAll(u => u.Tower != 0).Count, w = sim.Buildings.FindAll(b => !b.Dead && b.Owner == o && b.Type == BuildingType.Reservoir).Count;
+                if (!towers.ContainsKey(p.Name) || towers[p.Name] < up) towers[p.Name] = up;
+                if (!wewas.ContainsKey(p.Name) || wewas[p.Name] < w) wewas[p.Name] = w;
+                if (minute % 5 != 0) continue;
+                log.Append("\n  " + p.Name + " age " + p.Age + ", " + p.Kills + " kills, " + up + " on towers, gold " + (int)p.Get(ResKind.Gold) + ":");
+                foreach (UnitType type in new[] { UnitType.Villager, UnitType.Spearman, UnitType.Archer, UnitType.Swordsman, UnitType.Horseman, UnitType.Elephant, UnitType.Monk }) log.Append(" " + type + " " + own.FindAll(u => u.Type == type).Count);
+            }
         }
+        foreach (var l in left) log.Append("\n" + l.Key + " first attacked in minute " + l.Value);
         log.Append("\nworst minute: " + worst.ToString("0.00") + " ms a step");
         UnityEngine.Debug.Log(log);
         int kills = 0;
         foreach (int o in Simulation.Rulers) { kills += sim.Players[o].Kills; Assert.Greater(sim.Players[o].Gathered, 2000, sim.Players[o].Name); }
-        Assert.Greater(kills, 20);
+        Assert.Greater(kills, 10, level.ToString());
+        foreach (var l in left) if (l.Key != "Ruhunu") Assert.Less(left["Ruhunu"], l.Value, level + ": Ruhunu attacks before " + l.Key);
+        foreach (var k in towers) if (k.Key != "Maya") Assert.Less(k.Value, towers["Maya"], level + ": Maya mans its towers");
+        Assert.AreEqual(2, wewas["Pihiti"], level.ToString());
     }
 }

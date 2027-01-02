@@ -4,7 +4,22 @@ using System.Collections.Generic;
 namespace Lakpura.Sim
 {
     /// <summary>A kingdom of the big map, and the side of the island on which it lies.</summary>
-    public class KingdomDef { public int DirX, DirY; public string Name; }
+    public class KingdomDef { public int DirX, DirY; public string Name; public KingStyle Style; }
+
+    /// <summary>How a computer king plays. The defaults are the plain opponent of a single battle.</summary>
+    public class KingStyle
+    {
+        public float FirstAttack = 1f, Between = 1f; // parts of the usual time
+        public float Army = 1f;                      // part of the usual number of soldiers in an attack
+        public int Villagers;                        // more or fewer than usual
+        public int Farms = 12, Reservoirs = 1, Towers = 2, Barracks = 2;
+        public float Gold;                           // a greater share of the villagers look for gold
+        public int ArmyFirst = 4;                    // soldiers before the Kingdom Age
+        public int GoldenArmy = 14;                  // and before the Golden Age
+        public bool MansTowers;                      // archers stand on the towers
+        public int ArmyBeforeStable = 99;            // keeps the other places for elephants
+        public UnitType? Likes;                      // trained first when nothing else is needed
+    }
 
     // Four Kingdoms: several kingdoms on one big map, each at war or at peace with each of the others
     public partial class Simulation

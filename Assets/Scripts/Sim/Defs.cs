@@ -94,10 +94,14 @@ namespace Lakpura.Sim
         /// <summary>The player can rule any of them. North is up on the screen, which is along x and z.</summary>
         public static readonly List<KingdomDef> Kingdoms = new List<KingdomDef>
         {
-            new KingdomDef { Name = "Pihiti", DirX = 1, DirY = 1 },    // north, also called Rajarata
-            new KingdomDef { Name = "Ruhunu", DirX = -1, DirY = -1 },  // south
-            new KingdomDef { Name = "Maya", DirX = 1, DirY = -1 },     // east
-            new KingdomDef { Name = "Mathota", DirX = -1, DirY = 1 },  // west: the old port near Mannar
+            new KingdomDef { Name = "Pihiti", DirX = 1, DirY = 1, // builds wewas and fields, and grows
+                Style = new KingStyle { FirstAttack = 1.3f, Between = 1.3f, Villagers = 4, Farms = 16, Reservoirs = 2, GoldenArmy = 8 } },    // north, also called Rajarata
+            new KingdomDef { Name = "Ruhunu", DirX = -1, DirY = -1, // strong soldiers, early and often
+                Style = new KingStyle { FirstAttack = 0.7f, Between = 0.7f, Army = 1.3f, Villagers = -3, Towers = 1, Barracks = 3, ArmyFirst = 6, Likes = UnitType.Swordsman } },  // south
+            new KingdomDef { Name = "Maya", DirX = 1, DirY = -1, // stays home behind towers full of archers
+                Style = new KingStyle { FirstAttack = 1.6f, Between = 1.6f, Army = 0.8f, Towers = 5, MansTowers = true, Likes = UnitType.Archer } },     // east
+            new KingdomDef { Name = "Mathota", DirX = -1, DirY = 1, // rich: gold pays for elephants
+                Style = new KingStyle { FirstAttack = 1.2f, Army = 0.9f, Villagers = 2, Gold = 0.14f, ArmyBeforeStable = 8, Likes = UnitType.Elephant } },  // west: the old port near Mannar
         };
         public const int CarryCapacity = 10;
         public const int WallLimit = 30;       // tiles of wall in one go

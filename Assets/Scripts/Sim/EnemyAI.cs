@@ -15,10 +15,11 @@ namespace Lakpura.Sim
         readonly float interval, firstAttack;
         readonly int maxVillagers, maxWave, waveGrowth;
         readonly Difficulty difficulty;
+        readonly KingStyle style = new KingStyle();
         public int Owner { get { return me; } }
         readonly List<Unit> one = new List<Unit>();
         float timer, rebalanceTimer, attackTimer;
-        int wave;
+        int wave, last = -1; // soldiers in the next attack, and the kingdom attacked before
 
         public EnemyAI(Simulation sim, int owner, Difficulty difficulty)
         {
@@ -35,14 +36,16 @@ namespace Lakpura.Sim
             }
             if (!sim.Realm) return;
             // A long game: smaller armies than in a battle, that set out later
-            firstAttack *= 3;
-            maxVillagers = Math.Min(maxVillagers, player.MaxPop / 2);
-            maxWave = Math.Min(maxWave, player.MaxPop - maxVillagers - 4);
-            wave = Math.Min(wave, maxWave);
+            var kingdom = Defs.Kingdoms.Find(k => k.Name == player.Name);
+            if (kingdom != null) style = kingdom.Style;
+            firstAttack *= 3 * style.FirstAttack;
+            maxVillagers = Math.Min(maxVillagers, player.MaxPop / 2) + style.Villagers;
+            maxWave = Math.Min((int)(maxWave * style.Army), player.MaxPop - maxVillagers - 4);
+            wave = Math.Min((int)Math.Ceiling(wave * style.Army), maxWave);
         }
 
-        internal EnemyAI(Simulation sim, SaveData.KingData d) : this(sim, d.owner, (Difficulty)d.difficulty) { wave = d.wave; timer = d.timer; attackTimer = d.attack; rebalanceTimer = d.rebalance; }
-        internal SaveData.KingData Save() { return new SaveData.KingData { owner = me, difficulty = (int)difficulty, wave = wave, timer = timer, attack = attackTimer, rebalance = rebalanceTimer }; }
+        internal EnemyAI(Simulation sim, SaveData.KingData d) : this(sim, d.owner, (Difficulty)d.difficulty) { wave = d.wave; last = d.last - 1; timer = d.timer; attackTimer = d.attack; rebalanceTimer = d.rebalance; }
+        internal SaveData.KingData Save() { return new SaveData.KingData { owner = me, difficulty = (int)difficulty, wave = wave, last = last + 1, timer = timer, attack = attackTimer, rebalance = rebalanceTimer }; }
 
         public void Step(float dt)
         {
@@ -82,6 +85,7 @@ namespace Lakpura.Sim
 
             AssignVillagers(villagers);
             Defend(army, palace);
+            if (style.MansTowers) ManTowers(army);
 
             // Growth
             if (villagers.Count < maxVillagers && palace.Queue.Count == 0) sim.CmdTrain(me, palace, UnitType.Villager);
@@ -95,27 +99,27 @@ namespace Lakpura.Sim
             if (unfinished < 2)
             {
                 int food = CountGatherers(villagers, ResKind.Food);
-                bool needFarm = farms < 12 && player.Get(ResKind.Wood) >= 50 && food >= farms + BerrySlots(palace);
+                bool needFarm = farms < style.Farms && player.Get(ResKind.Wood) >= 50 && food >= farms + BerrySlots(palace);
                 if (needFarm) TryBuild(BuildingType.Farm, palace.X, palace.Z, villagers, 3);
                 if (villagers.Count >= 8 && stores == 0) BuildStore(palace, villagers);
                 if (villagers.Count >= 9 && barracksCount == 0 && !TryBuild(BuildingType.Barracks, palace.X, palace.Z, villagers, 5)) return;
-                if (farms >= 4 && reservoirs == 0 && player.Get(ResKind.Wood) >= 120) TryBuild(BuildingType.Reservoir, palace.X, palace.Z, villagers, 3);
+                if (farms >= 4 + reservoirs * 3 && reservoirs < style.Reservoirs && player.Get(ResKind.Wood) >= 120) TryBuild(BuildingType.Reservoir, palace.X, palace.Z, villagers, 3);
                 if (player.Age > 0 && stables == 0 && !TryBuild(BuildingType.ElephantStable, palace.X, palace.Z, villagers, 6)) return;
-                if (player.Age > 0 && stables > 0 && towers < 2 && player.Get(ResKind.Wood) >= 150) TryBuild(BuildingType.Watchtower, palace.X, palace.Z, villagers, 5);
+                if (player.Age > 0 && stables > 0 && towers < style.Towers && player.Get(ResKind.Wood) >= 150) TryBuild(BuildingType.Watchtower, palace.X, palace.Z, villagers, 5);
                 if (player.Age > 0 && towers > 0 && hospitals == 0 && player.Get(ResKind.Wood) >= 200) TryBuild(BuildingType.Hospital, palace.X, palace.Z, villagers, 4);
-                if (stables > 0 && barracksCount < 2 && player.Get(ResKind.Wood) >= 250) TryBuild(BuildingType.Barracks, palace.X, palace.Z, villagers, 6);
+                if (stables > 0 && barracksCount < style.Barracks && player.Get(ResKind.Wood) >= 250) TryBuild(BuildingType.Barracks, palace.X, palace.Z, villagers, 6);
             }
 
             if (hospital != null && !player.Medicine && player.Get(ResKind.Food) >= 300 && player.Get(ResKind.Gold) >= 200) sim.CmdMedicine(me, hospital);
 
             // Advance once the economy can carry it, holding back a little while saving
-            if (player.Age == 0 && barracks != null && villagers.Count >= Math.Min(14, maxVillagers) && army.Count >= 4)
+            if (player.Age == 0 && barracks != null && villagers.Count >= Math.Min(14, maxVillagers) && army.Count >= style.ArmyFirst)
             {
                 sim.CmdAdvance(me, palace);
-                if (player.Age == 0 && !palace.Advancing && army.Count >= 8) return;
+                if (player.Age == 0 && !palace.Advancing && army.Count >= style.ArmyFirst + 4) return;
             }
 
-            if (player.Age == 1 && player.Medicine && army.Count >= 14 && player.CanAfford(Defs.Ages[2].Cost)) sim.CmdAdvance(me, palace);
+            if (player.Age == 1 && player.Medicine && army.Count >= style.GoldenArmy && player.CanAfford(Defs.Ages[2].Cost)) sim.CmdAdvance(me, palace);
             if (player.Age == 2)
             {
                 var dagoba = sim.Buildings.Find(b => !b.Dead && b.Owner == me && b.Type == BuildingType.Dagoba);
@@ -125,6 +129,7 @@ namespace Lakpura.Sim
 
             // Economy before army, unless the player is already building one up
             int guard = Math.Max(4, EnemySoldiers() + 2);
+            if (stable == null && army.Count >= style.ArmyBeforeStable) return;
             if (villagers.Count >= maxVillagers * 0.65f || army.Count < guard) Train(barracks, stable);
             Attack(army, palace);
         }
@@ -147,11 +152,12 @@ namespace Lakpura.Sim
                 else if (u.Type == UnitType.Archer) archers++;
                 else if (u.Type == UnitType.Elephant || u.Type == UnitType.Horseman) elephants++; // both lose to spears
             }
-            if (stable != null && stable.Queue.Count < 2 && spears <= archers + 6) sim.CmdTrain(me, stable, UnitType.Elephant);
+            if (stable != null && stable.Queue.Count < 2 && (style.Likes == UnitType.Elephant || spears <= archers + 6)) sim.CmdTrain(me, stable, UnitType.Elephant);
             if (barracks == null || barracks.Queue.Count >= 2) return;
             // Answer what the player has; otherwise mix
             if (player.Age > 0 && spears > archers && sim.CmdTrain(me, barracks, UnitType.Swordsman) == null) return;
             if (player.Age > 0 && archers > spears + 2 && sim.CmdTrain(me, barracks, UnitType.Horseman) == null) return;
+            if (style.Likes.HasValue && Defs.Of(style.Likes.Value).TrainedAt == BuildingType.Barracks && Defs.Of(style.Likes.Value).Age <= player.Age && sim.CmdTrain(me, barracks, style.Likes.Value) == null) return;
             bool archer = spears > elephants * 2 + 2 || (elephants == 0 && player.Get(ResKind.Gold) > 120 && player.Get(ResKind.Wood) > 60);
             if (!archer || sim.CmdTrain(me, barracks, UnitType.Archer) != null) sim.CmdTrain(me, barracks, UnitType.Spearman);
         }
@@ -163,19 +169,49 @@ namespace Lakpura.Sim
             foreach (var u in army) if (u.Order == Order.Idle) ready.Add(u);
             if (ready.Count < wave) return;
 
+            int foe = sim.Realm ? NextFoe(palace) : -1;
             Entity target = null;
             float best = float.MaxValue;
             foreach (var b in sim.Buildings)
             {
-                if (b.Dead || b.IsBarrier || !sim.Hostile(me, b.Owner)) continue; // walls are only broken to get past them
+                if (b.Dead || b.IsBarrier || !sim.Hostile(me, b.Owner) || (foe >= 0 && b.Owner != foe)) continue; // walls are only broken to get past them
                 float d = Simulation.Dist(b, palace) - (b.Type == BuildingType.Palace ? 12f : 0f);
                 if (d < best) { best = d; target = b; }
             }
             if (target == null) return;
             if (ready.Count > wave) ready.RemoveRange(wave, ready.Count - wave); // the rest stay home as guards
             sim.CmdMove(me, ready, target.X, target.Z, true);
-            attackTimer = sim.Realm ? 200f : 50f;
+            last = foe;
+            attackTimer = sim.Realm ? 200f * style.Between : 50f;
             wave = Math.Min(maxWave, wave + waveGrowth);
+        }
+
+        /// <summary>The nearest hostile kingdom, but not the same one twice in a row: everybody has more than one enemy.</summary>
+        int NextFoe(Building palace)
+        {
+            int foe = -1;
+            float best = float.MaxValue;
+            foreach (var b in sim.Buildings)
+            {
+                if (b.Dead || b.Type != BuildingType.Palace || !sim.Hostile(me, b.Owner)) continue;
+                float d = Simulation.Dist(b, palace) + (b.Owner == last ? sim.Map.Size : 0);
+                if (d < best) { best = d; foe = b.Owner; }
+            }
+            return foe;
+        }
+
+        /// <summary>Archers with nothing to do climb the towers that have room.</summary>
+        void ManTowers(List<Unit> army)
+        {
+            foreach (var b in sim.Buildings)
+            {
+                if (b.Dead || !b.Done || b.Owner != me || b.Type != BuildingType.Watchtower) continue;
+                int room = sim.Room(b);
+                if (room <= 0) continue;
+                var up = army.FindAll(u => u.Type == UnitType.Archer && u.Order == Order.Idle && u.Tower == 0);
+                if (up.Count > room) up.RemoveRange(room, up.Count - room);
+                if (up.Count > 0) sim.CmdTarget(me, up, b);
+            }
         }
 
         void Defend(List<Unit> army, Building palace)
@@ -210,6 +246,7 @@ namespace Lakpura.Sim
             if (k == ResKind.Food) w = 0.48f;
             else if (k == ResKind.Wood) w = player.Age == 0 ? 0.36f : 0.27f;
             else w = sim.Time < 90 ? 0f : player.Age == 0 ? 0.18f : 0.27f;
+            if (style.Gold > 0 && sim.Time >= 90) w += k == ResKind.Gold ? style.Gold : -style.Gold / 2;
             return player.Get(k) > 500 ? w * 0.4f : w;
         }
 

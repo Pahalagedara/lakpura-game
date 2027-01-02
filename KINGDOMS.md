@@ -6,12 +6,12 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do.
 
 ## Kingdoms
 
-| Kingdom | Place | Style as a computer king (part 2) |
+| Kingdom | Place | Style as a computer king |
 |---|---|---|
-| Pihiti (Rajarata) | North (top of the screen) | Builds wewas and fields, grows large |
-| Ruhunu | South (bottom) | Strong soldiers, attacks early |
-| Maya | East (right) | Hills, defends well, good archers |
-| Mathota, the port kingdom | West (left) | Rich, likes to trade |
+| Pihiti (Rajarata) | North (top of the screen) | Builds two wewas and many fields, has the most villagers, attacks late |
+| Ruhunu | South (bottom) | Swordsmen, three barracks. Attacks first and most often |
+| Maya | East (right) | Hills. Up to 5 towers with archers on them, attacks last |
+| Mathota, the port kingdom | West (left) | Rich: more villagers on gold, which pays for elephants. Trade comes in step 3 |
 
 The player picks one and a difficulty, and the other three always have computer kings. The player is always blue; the kings are red, green and yellow.
 Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (Mahatittha) was the great old port near Mannar, but it was never a kingdom: that is our idea, and so are the places on the map.
@@ -19,7 +19,8 @@ Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (M
 ## Build order
 
 1. [x] **Big map, four colours and saving.** 128 x 128 tiles, a river with fords, the same land around every palace, war or peace for each pair of kingdoms, a fallen kingdom goes to whoever took its palace
-2. [ ] **Kings with a style each,** then a speed test on a real phone
+2. [x] **Kings with a style each.** They attack a different neighbour each time
+   - [ ] Speed test on a real phone
 3. [ ] **Friendship:** gifts, trade, promises, free villages, peace between two other kings
 4. [ ] **Day and night, fear and ghosts,** and three healers: wedagedara (wounds, fever, snake bites), yakadura (fear, with a night ceremony), monk (calm)
 5. [ ] **Seasons, events, a fourth age and the ways to win:** defeat all, a great dagoba, survive 20 years, or One Island: all four are friends and face one great danger together
@@ -44,4 +45,5 @@ Main kingdoms hold the land and fight each other. A player begins as a small lea
 - `Realm.cs` (kingdoms, `SetPeace`, falling), `RealmGenerator.cs` (map), `Simulation.NewRealm`, `RealmTests`.
 - Owners: 0 the player, 1, 4 and 5 kings, 2 neutral, 3 wild animals. Ask `sim.Hostile(a, b)` who fights whom; never compare owners.
 - Green and yellow are the blue models with `Resources/Teams/Palette_*.png`, where only the team's cell differs. If the palette changes, change these too.
+- The styles are `KingStyle` in `Defs.Kingdoms`; `EnemyAI` finds its own by the name of the kingdom. Single battles use the plain defaults.
 - Saved in `realm.json`, apart from the story, when the game is paused and every 2 minutes.
