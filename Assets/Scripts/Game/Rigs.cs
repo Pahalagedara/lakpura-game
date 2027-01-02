@@ -392,9 +392,9 @@ namespace Lakpura
         }
 
         /// <summary>Her feet are hidden, so the skirt swings instead. The cape is her hair.</summary>
-        static Rig Kuveni()
+        static Rig Kuveni(int pieces = 12)
         {
-            var r = new Rig(12).Add(Body, None, 0, 0.44f, 0, 4, 5).Add(Skirt, None, 0, 0.44f, 0, 0).Add(Head, Body, 0, 0.69f, 0, 7, 8, 9, 10).Add(Cape, Head, 0, 0.84f, -0.11f, 2)
+            var r = new Rig(pieces).Add(Body, None, 0, 0.44f, 0, 4, 5).Add(Skirt, None, 0, 0.44f, 0, 0).Add(Head, Body, 0, 0.69f, 0, 7, 8, 9, 10).Add(Cape, Head, 0, 0.84f, -0.11f, 2)
                 .Add(ArmTool, Body, -0.16f, 0.65f, 0, 6).Add(Tool, ArmTool, -0.23f, 0.57f, 0.19f, 1, 11).Add(ArmFree, Body, 0.17f, 0.65f, 0, 3);
             r.Walk = 1.2f; r.StandSeconds = 3.5f; r.StandFrames = 32;
             r.Pose = (clip, t) =>

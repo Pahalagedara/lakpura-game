@@ -480,13 +480,15 @@ namespace Lakpura.Sim
         {
             if (hero == null || hero.Dead || hero.Owner != owner || hero.Def.Ability == null) return "No ability";
             if (hero.AbilityTimer > 0) return "Ready in " + (int)Math.Ceiling(hero.AbilityTimer) + " seconds";
-            if (hero.Type == UnitType.Kuveni)
+            if (hero.Type == UnitType.Kuveni || hero.Type == UnitType.Valagamba)
             {
-                if (!NearTrees(hero.X, hero.Z)) return hero.Def.Name + " must be near trees";
+                bool smoke = hero.Type == UnitType.Valagamba;
+                float time = smoke ? Defs.SmokeTime : Defs.VeilTime;
+                if (!smoke && !NearTrees(hero.X, hero.Z)) return hero.Def.Name + " must be near trees";
                 var near = Units.FindAll(u => !u.Dead && u != hero && u.Owner == owner && u.IsMilitary && Dist(u, hero) <= Defs.VeilRange);
                 near.Sort((a, b) => Dist(a, hero).CompareTo(Dist(b, hero)));
-                hero.VeilTime = Defs.VeilTime;
-                for (int i = 0; i < near.Count && i < Defs.VeilUnits; i++) near[i].VeilTime = Defs.VeilTime;
+                hero.VeilTime = time;
+                for (int i = 0; i < near.Count && i < (smoke ? Defs.SmokeUnits : Defs.VeilUnits); i++) near[i].VeilTime = time;
             }
             else if (hero.Type == UnitType.Pandukabhaya || hero.Type == UnitType.Kavantissa)
             {
@@ -550,6 +552,7 @@ namespace Lakpura.Sim
             Separate(dt);
             for (int i = 0; i < Buildings.Count; i++) if (!Buildings[i].Dead) UpdateBuilding(Buildings[i], dt);
             foreach (var u in Units) if (!u.Dead && u.Type == UnitType.Monk && u.Owner != Neutral) Heal(u, Defs.MonkRange, Defs.MonkHeals, dt);
+            foreach (var b in Buildings) if (b.Type == BuildingType.Cave) Shelter(b, dt);
             foreach (var p in Projectiles) UpdateProjectile(p, dt);
 
             if (Appetite > 0) Eat(dt);
@@ -586,6 +589,23 @@ namespace Lakpura.Sim
             if (leaver == null) return;
             Emit(EventKind.PersonLeft, leaver);
             Vanish(leaver);
+        }
+
+        /// <summary>
+        /// The player's people rest in a cave. In one out in the forest nobody sees them either, as long as they stand still
+        /// and nobody is on their heels. A cave that has become their home hides no one: there they have to defend themselves.
+        /// </summary>
+        void Shelter(Building cave, float dt)
+        {
+            int room = Defs.CaveRoom;
+            foreach (var u in Units)
+            {
+                if (room == 0) return;
+                if (u.Dead || u.Owner != 0 || u.Order != Order.Idle || u.Tower != 0 || u.HurtTime > 0 || Dist(u, cave) > Defs.CaveRange) continue;
+                room--;
+                u.Hp = Math.Min(u.MaxHp, u.Hp + u.MaxHp * Defs.CaveHeals * dt);
+                if (cave.Owner != 0) u.VeilTime = Math.Max(u.VeilTime, 0.3f);
+            }
         }
 
         void EmitFor(int owner, EventKind kind) { if (Events.Count < 500) Events.Add(new SimEvent { Kind = kind, Owner = owner }); }

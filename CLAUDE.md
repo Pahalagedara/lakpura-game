@@ -141,6 +141,14 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Units | Hero_Khanjadeva | 302 | 1.00 x 1.11 x 0.53 |
 | Units | Hero_Phussadeva | 336 | 0.45 x 1.05 x 0.55 |
 | Units | Hero_Labhiyavasabha | 370 | 0.78 x 1.18 x 0.63 |
+| Units | Hero_Valagamba | 354 | 0.67 x 1.19 x 0.67 |
+| Units | Hero_Tanasiva | 362 | 0.46 x 1.00 x 0.58 |
+| Units | Hero_Dathika | 454 | 0.72 x 1.28 x 0.70 |
+| Units | Hero_Mahaculika | 234 | 0.44 x 0.79 x 0.34 |
+| Units | Hero_Anula | 331 | 0.59 x 0.99 x 0.56 |
+| Units | Hero_Somadevi | 347 | 0.53 x 1.10 x 0.49 |
+| Props | RoyalChariot | 816 | 1.26 x 2.20 x 2.66 |
+| Buildings | Cave | 472 | 2.93 x 2.10 x 2.86 |
 | Buildings | BellOfJustice | 236 | 1.12 x 1.60 x 0.62 |
 | Buildings | ElaraTomb | 554 | 3.33 x 1.80 x 3.68 |
 | Units | SaplingBearers | 725 | 0.72 x 1.70 x 2.00 |

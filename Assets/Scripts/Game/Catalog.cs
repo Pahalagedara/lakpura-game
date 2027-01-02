@@ -96,6 +96,10 @@ namespace Lakpura
                 case UnitType.Khanjadeva:
                 case UnitType.Phussadeva:
                 case UnitType.Labhiyavasabha:
+                case UnitType.Valagamba:
+                case UnitType.Tanasiva:
+                case UnitType.Dathika:
+                case UnitType.Anula:
                 case UnitType.ElaraMounted: return "Hero_" + t;
                 case UnitType.Monk:
                 case UnitType.SaplingBearers:
@@ -123,6 +127,7 @@ namespace Lakpura
                 case BuildingType.Dagoba: return "Dagoba";
                 case BuildingType.Rock: return "Boulder";
                 case BuildingType.Bell: return "BellOfJustice";
+                case BuildingType.Cave: return "Cave";
                 default: return t + Team(owner);
             }
         }

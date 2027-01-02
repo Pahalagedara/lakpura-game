@@ -27,6 +27,13 @@ namespace Lakpura
             { "Hero_Khanjadeva", new Frame("LegB LegA Tool LegB Body ArmFree ArmFree Body Body ArmTool ArmTool Head Head Head Head Head Tool Tool Tool Head Head", 0.294f, 0.122f, 0.267f, 0.700f, 0.746f, -0.369f, 0.511f, 0.232f) },
             { "Hero_Phussadeva", new Frame("LegB LegA Body ArmFree String Body Body Body Body Body ArmTool ArmFree ArmFree Head Head Head Head Head Body Body Body Head Head", 0.300f, 0.093f, 0.176f, 0.650f, 0.690f, -0.246f, 0.495f, 0.190f) },
             { "Hero_Labhiyavasabha", new Frame("LegB LegA Tool Body Body ArmFree Body Body ArmTool ArmFree ArmTool Body Body Head Head Head Head Tool Head Head Head Head Tool Head", 0.378f, 0.103f, 0.241f, 0.777f, 0.823f, -0.321f, 0.600f, 0.217f) },
+            { "Hero_Valagamba", new Frame("LegB LegA Cape Body Body ArmFree ArmFree Body Tool Body ArmTool ArmTool Tool Tool Head Head Head Head Head Head Head Head Head Head", 0.342f, 0.098f, 0.208f, 0.720f, 0.763f, -0.281f, 0.554f, 0.203f) },
+            { "Hero_Tanasiva", new Frame("LegB LegA Body ArmFree String Body Body Body Body ArmTool ArmFree ArmFree Head Head Head Head Head Head Head Body Head Body Body", 0.294f, 0.110f, 0.209f, 0.665f, 0.707f, -0.286f, 0.510f, 0.190f) },
+            { "Hero_Dathika", new Frame("LegB LegA Cape Cape Body Body ArmFree ArmFree Body Tool Body Body ArmTool ArmTool Tool Body Tool Body Body Head Head Head Head Head Head Head Head Head", 0.330f, 0.108f, 0.222f, 0.722f, 0.767f, -0.301f, 0.555f, 0.205f) },
+            { "Hero_Mahaculika", new Frame("LegB LegA Body Body ArmFree ArmFree Tool Body ArmTool ArmTool Tool Head Head Head Head", 0.198f, 0.068f, 0.130f, 0.429f, 0.455f, -0.181f, 0.327f, 0.125f) },
+            { "Hero_Anula", new Frame("Skirt Cape Tool ArmFree Body Body Body Tool Tool Tool ArmTool Head Head Head Head") },
+            { "Hero_Somadevi", new Frame("Skirt Skirt Cape ArmFree Body Body Body ArmTool Tool Tool Body Head Head Head Head Head Head") },
+            { "RoyalChariot", new Frame("BackL FrontL BackR FrontR BackL FrontL BackR FrontR Skirt Skirt Skirt Skirt Skirt Skirt Tail Tail Skirt Body Body Skirt Skirt Skirt Skirt Skirt Skirt Skirt Skirt Head Head Skirt Body Body Head Head Skirt Head Head Head Head Head Head Skirt Skirt") },
         };
     }
 }

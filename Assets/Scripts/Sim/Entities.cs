@@ -54,7 +54,7 @@ namespace Lakpura.Sim
         public int Depth { get { return Def.Depth(Turned); } }
         public bool IsBarrier { get { return Type == BuildingType.Wall || Type == BuildingType.Gate; } }
         public bool Done { get { return Progress >= 1f; } }
-        public bool IsDropOff { get { return Done && (Type == BuildingType.Palace || Type == BuildingType.Storehouse || Type == BuildingType.Ship); } }
+        public bool IsDropOff { get { return Done && (Type == BuildingType.Palace || Type == BuildingType.Storehouse || Type == BuildingType.Ship || Type == BuildingType.Cave); } }
     }
 
     public enum Order { Idle, Move, AttackMove, Attack, Gather, Return, Build, Hunt, Climb } // saved, so only ever add to the end

@@ -15,15 +15,26 @@ namespace Lakpura
                 r.Add(Body, None, 0, f.Hip, 0).Add(Head, Body, 0, f.Neck, 0)
                     .Add(ArmTool, Body, -f.ShoulderX, f.ShoulderY, 0).Add(ArmFree, Body, f.ShoulderX, f.ShoulderY, 0)
                     .Add(LegB, None, -f.Leg, f.Hip, 0).Add(LegA, None, f.Leg, f.Hip, 0).Add(Tool, ArmTool, f.HandX, f.HandY, f.HandZ).Add(Cape, Body, 0, f.ShoulderY, -0.12f);
+            else if (model == "Hero_Anula" || model == "Hero_Somadevi") r = Kuveni(f.Joints.Length);
+            else if (model == "RoyalChariot")
+            {
+                // Two horses side by side step together. The car stays level behind them
+                var horse = Horseman(f.Joints.Length);
+                r = Legs(new Rig(f.Joints.Length), 0.13f, 0.47f, 0.21f, 0.87f, new int[0], new int[0], new int[0], new int[0])
+                    .Add(Body, None, 0, 0.47f, 0.55f).Add(Head, Body, 0, 0.80f, 0.93f).Add(Tail, Body, 0, 0.76f, 0.11f).Add(Skirt, None, 0, 0, 0);
+                r.Pose = horse.Pose; r.Walk = horse.Walk; r.Run = horse.Run;
+            }
             else r = Horseman(f.Joints.Length);
             for (int i = 0; i < f.Joints.Length; i++) r.Pieces[i] = (Joint)Enum.Parse(typeof(Joint), f.Joints[i]);
             r.StandSeconds = 3.5f; r.StandFrames = 32;
+            if (model == "Hero_Anula" || model == "Hero_Somadevi" || model == "RoyalChariot") return r;
             if (f.Hip > 0) r.Walk = r.Run = 0.96f * Mathf.Lerp(1f, f.Hip / 0.30f, 0.7f); // long legs take long steps
 
             var sword = Pandukabhaya().Pose;
             switch (model)
             {
                 case "Hero_Velusumana": r.StandSeconds = 5; r.StandFrames = 64; break;
+                case "Hero_Tanasiva":
                 case "Hero_Phussadeva": r.Extras = Extras.Bow; r.Pose = Archer().Pose; break;
                 case "Hero_Gemunu":
                 case "Hero_Bharana":

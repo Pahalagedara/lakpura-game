@@ -3,8 +3,8 @@ namespace Lakpura.Sim
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
     public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers, Dutugemunu, Elara, Kandula, DutugemunuMounted, ElaraMounted,
-        Kavantissa, Gemunu, Nandhimitta, Suranimila, Mahasona, Gothaimbara, Theraputtabhaya, Bharana, Velusumana, Khanjadeva, Phussadeva, Labhiyavasabha } // saved, so only ever add to the end
-    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate, Bell } // saved, so only ever add to the end
+        Kavantissa, Gemunu, Nandhimitta, Suranimila, Mahasona, Gothaimbara, Theraputtabhaya, Bharana, Velusumana, Khanjadeva, Phussadeva, Labhiyavasabha, Valagamba, Tanasiva, Dathika, Anula } // saved, so only ever add to the end
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate, Bell, Cave } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -121,6 +121,10 @@ namespace Lakpura.Sim
         public const float LionsCallBonus = 1.25f, LionsCallTime = 10f, LionsCallRange = 7f;
         public const float VeilTime = 12f, VeilRange = 6f;
         public const int VeilUnits = 6; // besides the hero
+        public const float SmokeTime = 8f;      // King Valagamba's Gone Like Smoke
+        public const int SmokeUnits = 8;
+        public const float CaveRange = 3.3f, CaveHeals = 0.02f; // from its middle; part of full health per second
+        public const int CaveRoom = 8;          // people who can hide in one cave
         public const float AmbushBonus = 3f; // first strike out of the veil
         // A sentry who sees someone calls out after this many seconds, unless stopped first
         public const float SentrySight = 5f, SentryDelay = 3f;
@@ -234,6 +238,15 @@ namespace Lakpura.Sim
                 Damage = 11, Range = 7.0f, Cooldown = 1.5f, Radius = 0.26f, TrainedAt = BuildingType.Palace, Hint = "He can hit what he only hears. Shoots very far" },
             new UnitDef { Name = "Labhiyavasabha", Plural = "Labhiyavasabha", Hp = 180, Speed = 2.5f, Hero = true,
                 Damage = 13, Range = 1.1f, Cooldown = 1.2f, Radius = 0.31f, Height = 1.35f, TrainedAt = BuildingType.Palace, Hint = "Builder of a wewa. Strong against spearmen" },
+            new UnitDef { Name = "King Valagamba", Plural = "King Valagamba", Hp = 270, Speed = 2.6f, Hero = true,
+                Damage = 13, Range = 1.0f, Cooldown = 1.2f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "Hero",
+                Ability = "Gone Like Smoke", AbilityHelp = "Hides him and 8 others for 8 s. The first strike from hiding hits 3 times as hard", AbilityCooldown = 50 },
+            new UnitDef { Name = "Tanasiva", Plural = "Tanasiva", Hp = 170, Speed = 2.5f, Hero = true,
+                Damage = 11, Range = 6.0f, Cooldown = 1.5f, Radius = 0.3f, TrainedAt = BuildingType.Palace, Hint = "He knows every path in the hills. Strong against spearmen" },
+            new UnitDef { Name = "King Dathika", Plural = "King Dathika", Hp = 420, Speed = 2.2f, Hero = true,
+                Damage = 15, Range = 1.0f, Cooldown = 1.3f, Radius = 0.33f, TrainedAt = BuildingType.Palace, Hint = "Hero" },
+            new UnitDef { Name = "Queen Anula", Plural = "Queen Anula", Hp = 100, Speed = 2.5f, Radius = 0.28f, Range = 0.9f, Cooldown = 2f,
+                TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "She shares the years in the forest. Nobody harms her" },
         };
 
         /// <summary>The ten warriors of King Kavantissa.</summary>
@@ -275,6 +288,8 @@ namespace Lakpura.Sim
             new BuildingDef { Name = "Gate", Help = "Opens for your people and stays shut for enemies.", Age = 1,
                 Cost = new Cost(0, 60, 20), Size = 3, Deep = 1, BuildTime = 15, Hp = 900 },
             new BuildingDef { Name = "Bell of Justice", Help = "Anyone who was wronged may ring it, and the king must come.", Size = 1, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true },
+            new BuildingDef { Name = "Cave", Help = "8 people can hide and rest here. Nobody sees them while they stand still.", Size = 3, Pop = 10, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true,
+                Trains = new[] { UnitType.Villager } },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }
@@ -297,6 +312,7 @@ namespace Lakpura.Sim
                 case UnitType.Theraputtabhaya: return UnitType.Elephant;
                 case UnitType.Bharana:
                 case UnitType.Khanjadeva: return UnitType.Spearman;
+                case UnitType.Tanasiva:
                 case UnitType.Phussadeva: return UnitType.Archer;
                 case UnitType.Velusumana: return UnitType.Horseman;
                 case UnitType.Suranimila:

@@ -43,7 +43,7 @@ namespace LakpuraPack
         }
 
         // The models in Rigs.cs
-        static readonly string[] Movable = { "Villager", "Spearman", "Swordsman", "Archer", "Horseman", "WarElephant", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Hero_DutugemunuMounted", "Hero_ElaraMounted", "Hero_Kavantissa", "Hero_Gemunu", "Hero_Nandhimitta", "Hero_Suranimila", "Hero_Mahasona", "Hero_Gothaimbara", "Hero_Theraputtabhaya", "Hero_Bharana", "Hero_Velusumana", "Hero_Khanjadeva", "Hero_Phussadeva", "Hero_Labhiyavasabha", "Monk", "SaplingBearers", "Cow_White", "Cow_Brown", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant" };
+        static readonly string[] Movable = { "Villager", "Spearman", "Swordsman", "Archer", "Horseman", "WarElephant", "YakkhaWarrior", "Hero_Vijaya", "Hero_Kuveni", "Hero_Pandukabhaya", "Hero_Tissa", "Hero_Dutugemunu", "Hero_Elara", "Hero_Kandula", "Hero_DutugemunuMounted", "Hero_ElaraMounted", "Hero_Kavantissa", "Hero_Gemunu", "Hero_Nandhimitta", "Hero_Suranimila", "Hero_Mahasona", "Hero_Gothaimbara", "Hero_Theraputtabhaya", "Hero_Bharana", "Hero_Velusumana", "Hero_Khanjadeva", "Hero_Phussadeva", "Hero_Labhiyavasabha", "Hero_Valagamba", "Hero_Tanasiva", "Hero_Dathika", "Hero_Mahaculika", "Hero_Anula", "Hero_Somadevi", "RoyalChariot", "Monk", "SaplingBearers", "Cow_White", "Cow_Brown", "Deer", "Boar", "Leopard", "Crocodile", "WildElephant" };
 
         void OnPreprocessModel()
         {
