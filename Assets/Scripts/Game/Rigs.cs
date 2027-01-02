@@ -65,6 +65,7 @@ namespace Lakpura
 
         public static Rig Of(string model)
         {
+            if (model == "Deer_Doe") return Doe();
             if (ChampionFrames.All.ContainsKey(model)) return Warrior(model);
             switch (model.Replace("_Blue", "").Replace("_Red", ""))
             {
@@ -533,6 +534,18 @@ namespace Lakpura
                 p[FrontL] = new Turn(9 * d); p[FrontR] = new Turn(-7 * d); p[Body] = new Turn(-3 * d);
                 return p;
             };
+            return r;
+        }
+
+        /// <summary>A deer without the pieces of the antlers.</summary>
+        static Rig Doe()
+        {
+            var joints = ChampionFrames.All["Deer_Doe"].Joints;
+            var deer = Deer();
+            var r = Legs(new Rig(joints.Length), 0.08f, 0.48f, -0.27f, 0.20f, new int[0], new int[0], new int[0], new int[0])
+                .Add(Body, None, 0, 0.48f, 0).Add(Head, Body, 0, 0.60f, 0.20f).Add(Tail, Body, 0, 0.67f, -0.36f);
+            for (int i = 0; i < joints.Length; i++) r.Pieces[i] = (Joint)System.Enum.Parse(typeof(Joint), joints[i]);
+            r.Walk = deer.Walk; r.Run = deer.Run; r.StandSeconds = deer.StandSeconds; r.StandFrames = deer.StandFrames; r.Pose = deer.Pose;
             return r;
         }
 

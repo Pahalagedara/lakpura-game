@@ -21,6 +21,7 @@ namespace Lakpura.Sim
             u.Working = false;
 
             if (u.Def.Animal) { UpdateAnimal(u, dt); return; }
+            if (u.ScoldTime > 0) { u.ScoldTime -= dt; return; }
             if (u.ListenTime > 0) { u.ListenTime -= dt; return; }
             if (u.Tower != 0) { ShootFromTower(u); return; }
 
@@ -175,6 +176,7 @@ namespace Lakpura.Sim
                 u.CarryAmount = 0;
             }
             var target = Get(u.TargetId);
+            if (target is ResourceNode && !Ripe((ResourceNode)target)) target = null;
             if (u.CarryAmount >= (target is ResourceNode && ((ResourceNode)target).Carcass != 0 ? Defs.MeatLoad : Defs.CarryCapacity)) { BeginReturn(u); return; }
 
             var farm = target as Building;
@@ -208,15 +210,16 @@ namespace Lakpura.Sim
                 float amount = Math.Min(node.Amount, (node.Carcass != 0 ? Defs.MeatRate : Defs.GatherRate(node.Kind)) * Haste(u) * dt);
                 u.CarryAmount += amount * Skill(u);
                 node.Amount -= amount;
-                if (node.Amount <= 0.001f) node.Dead = true;
+                node.Growing = false;
+                if (node.Amount <= 0.001f) UsedUp(node);
             }
-            else u.CarryAmount += Defs.FarmRate * FarmBonus(farm) * Skill(u) * Haste(u) * dt;
+            else u.CarryAmount += (farm.Type == BuildingType.GemPit ? Defs.GemRate : Defs.FarmRate * FarmBonus(farm)) * Skill(u) * Haste(u) * dt;
         }
 
         float Skill(Unit u) { return u.Owner == 0 ? 1f + GatherBonus : 1f; }
 
-        /// <summary>Villagers near King Tissa work faster for a while.</summary>
-        static float Haste(Unit u) { return u.IsWorker && u.BoostTime > 0 ? Defs.HelpingBonus : 1f; }
+        /// <summary>Villagers near King Tissa work faster for a while, and those of a beautiful city always.</summary>
+        float Haste(Unit u) { return u.IsWorker ? (u.BoostTime > 0 ? Defs.HelpingBonus : 1f) * BeautyBonus(u.Owner) : 1f; }
 
         static bool Works(Unit farmer, Building farm)
         {
@@ -250,14 +253,14 @@ namespace Lakpura.Sim
             float bestD = range;
             foreach (var n in Nodes)
             {
-                if (n.Dead || n.Kind != kind || HiddenFrom(u.Owner, n)) continue;
+                if (n.Dead || n.Kind != kind || !Ripe(n) || HiddenFrom(u.Owner, n)) continue;
                 float d = Dist(u, n);
                 if (d < bestD && HasOpenSide(n) && !Dangerous(u.Owner, n)) { bestD = d; best = n; }
             }
-            if (kind != ResKind.Food) return best;
+            if (kind == ResKind.Wood) return best;
             foreach (var b in Buildings)
             {
-                if (b.Dead || b.Owner != u.Owner || b.Type != BuildingType.Farm || !b.Done) continue;
+                if (b.Dead || b.Owner != u.Owner || !IsField(b) || FieldKind(b) != kind || !b.Done) continue;
                 var farmer = Get(b.FarmerId) as Unit;
                 if (farmer != null && farmer != u && Works(farmer, b)) continue;
                 float d = Dist(u, b);
@@ -318,7 +321,7 @@ namespace Lakpura.Sim
                 b.Progress = 1f;
                 if (b.Hp > b.MaxHp * 0.99f) b.Hp = b.MaxHp;
                 OpenGate(b);
-                Emit(EventKind.BuildingDone, b);
+                if (!Becomes(b)) Emit(EventKind.BuildingDone, b);
                 AfterBuild(u, b);
             }
         }
@@ -332,7 +335,7 @@ namespace Lakpura.Sim
                 if (!o.Dead && o.Owner == u.Owner && !o.Done && Dist(u, o) < near && CanReach(u, o)) { near = Dist(u, o); next = o; }
             if (next != null) { SetOrder(u, Order.Build, next.Id); return; }
 
-            if (b.Type == BuildingType.Farm) { u.GatherKind = ResKind.Food; SetOrder(u, Order.Gather, b.Id); return; }
+            if (IsField(b)) { u.GatherKind = FieldKind(b); SetOrder(u, Order.Gather, b.Id); return; }
             if (b.Type == BuildingType.Storehouse)
             {
                 Entity best = null;
@@ -385,7 +388,7 @@ namespace Lakpura.Sim
             if (b != null)
             {
                 tx = b.TileX; ty = b.TileY; width = b.Width; depth = b.Depth;
-                if (b.Type == BuildingType.Farm) grow = 0;
+                if (b.Type == BuildingType.Farm || b.Def.Flat) grow = 0;
             }
             else if (n != null) { tx = n.TileX; ty = n.TileY; }
             else { tx = (int)Math.Floor(target.X); ty = (int)Math.Floor(target.Z); }
@@ -443,7 +446,7 @@ namespace Lakpura.Sim
         {
             float d = Dist(u.X, u.Z, x, z);
             if (d < 0.001f) return true;
-            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Wandering ? Defs.AnimalCalmSpeed : 1f);
+            float speed = u.Def.Speed * (u.Type == UnitType.YakkhaWarrior && NearTrees(u.X, u.Z) ? Defs.ForestSpeed : u.Wandering ? Defs.AnimalCalmSpeed : 1f) * (!u.Def.Animal && Map.Tiles[Map.Index((int)u.X, (int)u.Z)] == Ground.Road ? Defs.RoadSpeed : 1f);
             float step = Math.Min(d, speed * dt);
             float nx = u.X + (x - u.X) / d * step, nz = u.Z + (z - u.Z) / d * step;
             if (!Map.WalkableAt(nx, nz, u.Owner) && Map.WalkableAt(u.X, u.Z, u.Owner)) return false;

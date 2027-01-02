@@ -4,8 +4,9 @@ namespace Lakpura.Sim
     public enum ResKind { Food, Wood, Gold }
     // Saves and missions store these, so only ever add to the end
     public enum UnitType { Villager, Spearman, Archer, Elephant, Swordsman, Horseman, YakkhaWarrior, Vijaya, Kuveni, Pandukabhaya, Deer, Boar, Leopard, Crocodile, WildElephant, Tissa, Monk, SaplingBearers, Dutugemunu, Elara, Kandula, DutugemunuMounted, ElaraMounted,
-        Kavantissa, Gemunu, Nandhimitta, Suranimila, Mahasona, Gothaimbara, Theraputtabhaya, Bharana, Velusumana, Khanjadeva, Phussadeva, Labhiyavasabha, Valagamba, Tanasiva, Dathika, Anula } // saved, so only ever add to the end
-    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate, Bell, Cave } // saved, so only ever add to the end
+        Kavantissa, Gemunu, Nandhimitta, Suranimila, Mahasona, Gothaimbara, Theraputtabhaya, Bharana, Velusumana, Khanjadeva, Phussadeva, Labhiyavasabha, Valagamba, Tanasiva, Dathika, Anula, Elder } // saved, so only ever add to the end
+    public enum BuildingType { Palace, House, Storehouse, Farm, Reservoir, Barracks, ElephantStable, Watchtower, YakkhaHut, Ship, SignalFire, Wall, Hospital, Dagoba, Rock, Gate, Bell, Cave,
+        Sapling, GemPit, Road, Lawn, StatueKing, StatueLion, StatueElephant, Moonstone, GuardStone, Pond } // saved, so only ever add to the end
     public enum Difficulty { Easy, Normal, Hard }
 
     public struct Cost
@@ -73,6 +74,10 @@ namespace Lakpura.Sim
         public float BuildTime, Hp;
         public float Damage, Range, Cooldown; // Damage > 0 means the building shoots
         public bool Sacred; // nobody can attack it or take it down
+        public bool Line;  // marked out tile by tile with the finger
+        public bool Flat;  // people walk over it
+        public bool Realm; // only in Four Kingdoms
+        public float Beauty;
         public bool Fixed; // placed by a map or mission, never built by a player
         public UnitType[] Trains = new UnitType[0];
     }
@@ -110,6 +115,17 @@ namespace Lakpura.Sim
         public const float GiftWait = 40, AskWait = 45, TradeWait = 20; // seconds until the next messenger
         public const float HelpWait = 180, HelpCosts = 5; // trust: a favour is paid back with gifts
         public const float JealousOfGift = 2, TradeTrust = 2;
+        // The living land of Four Kingdoms
+        public const float TreeWood = 100, TreeGrows = 240, BerriesGrow = 300, RipeAt = 0.5f; // seconds to grow; the part at which it can be used
+        public const float ForestSpreads = 5;      // seconds between seeds
+        public const float GemRate = 0.22f;        // gold from a gem pit, for ever but slowly
+        public const float YoungEvery = 150, YoungFor = 180; // seconds
+        public const int MostDeer = 110, MostBoar = 24, TreesForYoung = 4;
+        public const float ScoldChance = 0.2f, ScoldTime = 7f, ScoldRest = 600f;
+        public const int ScoldLines = 5;
+        // The beautiful city
+        public const float CityRange = 20, BeautyWork = 0.15f, RoadSpeed = 1.3f; // around the palace; how much faster people work at 100
+        public const int SameBeauty = 3;           // of one kind that count in full
         public const int CarryCapacity = 10;
         public const int WallLimit = 30;       // tiles of wall in one go
         public const float BreachSight = 9f;   // how far soldiers look for a wall or gate that keeps them out
@@ -268,6 +284,8 @@ namespace Lakpura.Sim
                 Damage = 15, Range = 1.0f, Cooldown = 1.3f, Radius = 0.33f, TrainedAt = BuildingType.Palace, Hint = "Hero" },
             new UnitDef { Name = "Queen Anula", Plural = "Queen Anula", Hp = 100, Speed = 2.5f, Radius = 0.28f, Range = 0.9f, Cooldown = 2f,
                 TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "She shares the years in the forest. Nobody harms her" },
+            new UnitDef { Name = "Old Villager", Plural = "Old villagers", Hp = 50, Speed = 4.2f, Radius = 0.25f, Range = 0.9f, Cooldown = 0.9f,
+                TrainedAt = BuildingType.Palace, Peaceful = true, Hint = "Knows every animal in the forest by name" },
         };
 
         /// <summary>The ten warriors of King Kavantissa.</summary>
@@ -285,7 +303,7 @@ namespace Lakpura.Sim
                 Cost = new Cost(0, 70, 0), Size = 2, BuildTime = 14, Hp = 350 },
             new BuildingDef { Name = "Paddy Field", Help = "Endless food for one villager.",
                 Cost = new Cost(0, 50, 0), Size = 2, BuildTime = 8, Hp = 150 },
-            new BuildingDef { Name = "Wewa", Help = "Reservoir. Nearby paddy fields give 40% more food.",
+            new BuildingDef { Name = "Wewa", Help = "Reservoir. Nearby paddy fields give 40% more food.", Beauty = 3,
                 Cost = new Cost(0, 80, 20), Size = 3, BuildTime = 20, Hp = 400 },
             new BuildingDef { Name = "Barracks", Help = "Trains foot soldiers and horsemen.",
                 Cost = new Cost(0, 130, 0), Size = 3, BuildTime = 22, Hp = 700,
@@ -303,7 +321,7 @@ namespace Lakpura.Sim
                 Cost = new Cost(0, 10, 0), Size = 1, BuildTime = 4, Hp = 500 },
             new BuildingDef { Name = "Hospital", Help = "Heals hurt people nearby, but not during a fight.",
                 Cost = new Cost(0, 100, 30), Size = 3, BuildTime = 20, Hp = 400 },
-            new BuildingDef { Name = "Dagoba", Help = "A sacred place. Monks come to live here.", Age = 2, Sacred = true,
+            new BuildingDef { Name = "Dagoba", Help = "A sacred place. Monks come to live here.", Age = 2, Sacred = true, Beauty = 15,
                 Cost = new Cost(0, 300, 300), Size = 4, BuildTime = 160, Hp = 2000, Trains = new[] { UnitType.Monk } },
             new BuildingDef { Name = "Rock", Help = "Older than any city.", Size = 2, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true },
             new BuildingDef { Name = "Gate", Help = "Opens for your people and stays shut for enemies.", Age = 1,
@@ -311,6 +329,26 @@ namespace Lakpura.Sim
             new BuildingDef { Name = "Bell of Justice", Help = "Anyone who was wronged may ring it, and the king must come.", Size = 1, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true },
             new BuildingDef { Name = "Cave", Help = "8 people can hide and rest here. Nobody sees them while they stand still.", Size = 3, Pop = 10, BuildTime = 1, Hp = 1000, Sacred = true, Fixed = true,
                 Trains = new[] { UnitType.Villager } },
+            new BuildingDef { Name = "Plant Trees", Help = "A young tree. It gives wood when it has grown.", Realm = true, Line = true,
+                Cost = new Cost(0, 5, 0), Size = 1, BuildTime = 3, Hp = 30 },
+            new BuildingDef { Name = "Gem Pit", Help = "A little gold for one villager, and it never ends.", Age = 1, Realm = true, Flat = true,
+                Cost = new Cost(0, 120, 0), Size = 2, BuildTime = 20, Hp = 250 },
+            new BuildingDef { Name = "Road", Help = "People walk faster on it.", Realm = true, Line = true, Flat = true,
+                Cost = new Cost(0, 2, 0), Size = 1, BuildTime = 2, Hp = 30 },
+            new BuildingDef { Name = "Grass", Help = "Covers bare ground and old roads.", Realm = true, Line = true, Flat = true,
+                Cost = new Cost(0, 1, 0), Size = 1, BuildTime = 1.5f, Hp = 30 },
+            new BuildingDef { Name = "Statue of a King", Help = "Makes the city beautiful.", Age = 1, Realm = true, Beauty = 10,
+                Cost = new Cost(0, 50, 120), Size = 1, BuildTime = 25, Hp = 400 },
+            new BuildingDef { Name = "Stone Lion", Help = "Makes the city beautiful.", Realm = true, Beauty = 7,
+                Cost = new Cost(0, 40, 70), Size = 1, BuildTime = 18, Hp = 400 },
+            new BuildingDef { Name = "Stone Elephant", Help = "Makes the city beautiful.", Realm = true, Beauty = 8,
+                Cost = new Cost(0, 40, 80), Size = 1, BuildTime = 20, Hp = 400 },
+            new BuildingDef { Name = "Moonstone", Help = "A carved step to walk over. Makes the city beautiful.", Realm = true, Flat = true, Beauty = 3,
+                Cost = new Cost(0, 10, 30), Size = 1, BuildTime = 10, Hp = 200 },
+            new BuildingDef { Name = "Guard Stone", Help = "Stands beside a door. Makes the city beautiful.", Realm = true, Beauty = 4,
+                Cost = new Cost(0, 10, 40), Size = 1, BuildTime = 10, Hp = 300 },
+            new BuildingDef { Name = "Pond", Help = "A stone bath with lotuses. Makes the city beautiful.", Realm = true, Beauty = 7,
+                Cost = new Cost(0, 80, 40), Size = 2, BuildTime = 20, Hp = 300 },
         };
 
         public static UnitDef Of(UnitType t) { return Units[(int)t]; }

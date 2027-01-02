@@ -188,7 +188,7 @@ namespace Lakpura.Sim
                 {
                     if (o == k || !Rules(o)) continue;
                     if (Hostile(k, o)) { if (Feeling(k, o) < 25f) Feel(k, o, 0.1f); continue; }
-                    if (Feeling(k, o) < 65f) Feel(k, o, 0.35f); // more than that takes gifts and trade
+                    if (Feeling(k, o) < 65f + 0.2f * Beauty(o)) Feel(k, o, 0.35f + 0.003f * Beauty(o)); // more than that takes gifts and trade
                     foreach (int x in Rulers)
                     {
                         if (x == k || x == o || !Rules(x) || !Hostile(k, x)) continue;

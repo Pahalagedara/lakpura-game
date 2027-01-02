@@ -64,7 +64,7 @@ namespace Lakpura.Sim
         /// <summary>Whether this owner's people fight it.</summary>
         public bool Foe(int owner, Entity e) { return Hostile(owner, e.Owner) && !Safe(e); }
 
-        public bool CanBuildType(int owner, BuildingType t) { return !Defs.Of(t).Fixed && (owner != 0 || Allowed == null || Allowed.Contains(t)); }
+        public bool CanBuildType(int owner, BuildingType t) { return !Defs.Of(t).Fixed && (Realm || !Defs.Of(t).Realm) && (owner != 0 || Allowed == null || Allowed.Contains(t)); }
 
         /// <summary>What an owner can train at a building.</summary>
         public List<UnitType> Trains(Building b)
@@ -149,7 +149,7 @@ namespace Lakpura.Sim
                 X = tx + d.Width(turned) * 0.5f, Z = ty + d.Depth(turned) * 0.5f, MaxHp = d.Hp,
                 Hp = finished ? d.Hp : d.Hp * 0.1f, Progress = finished ? 1f : 0f
             };
-            Map.Occupy(tx, ty, b.Width, b.Depth, b.Id, type != BuildingType.Farm);
+            Map.Occupy(tx, ty, b.Width, b.Depth, b.Id, type != BuildingType.Farm && !d.Flat);
             OpenGate(b);
             if (type == BuildingType.Reservoir) b.Title = FreeWewaName();
             Buildings.Add(b);
@@ -260,7 +260,7 @@ namespace Lakpura.Sim
                 else if (b != null && b.Owner == owner && u.IsWorker)
                 {
                     if (!b.Done || b.Hp < b.MaxHp) SetOrder(u, Order.Build, b.Id);
-                    else if (b.Type == BuildingType.Farm) { SetOrder(u, Order.Gather, b.Id); u.GatherKind = ResKind.Food; }
+                    else if (IsField(b)) { SetOrder(u, Order.Gather, b.Id); u.GatherKind = FieldKind(b); }
                     else if (b.IsDropOff && u.Carrying) { SetOrder(u, Order.Return, 0); }
                     else others.Add(u);
                 }
@@ -298,7 +298,7 @@ namespace Lakpura.Sim
             if (owner == 0 && Mission != null && Mission.Def.arena.r > 0 && RectDist(Mission.Def.arena.x, Mission.Def.arena.y, tx, ty, d.Width(turned), d.Depth(turned)) < Mission.Def.arena.r + 2f) return false; // kept free for the duel
             for (int y = ty; y < ty + d.Depth(turned); y++)
                 for (int x = tx; x < tx + d.Width(turned); x++)
-                    if (!(Map.Buildable(x, y) || ((type == BuildingType.Gate || type == BuildingType.Watchtower) && WallAt(owner, x, y) != null)) || (owner == 0 && !Seen(x, y))) return false;
+                    if (!(Map.Buildable(x, y) || ((type == BuildingType.Gate || type == BuildingType.Watchtower) && WallAt(owner, x, y) != null)) || (owner == 0 && !Seen(x, y)) || (d.Line && !Suits(type, x, y))) return false;
             return true;
         }
 
@@ -323,24 +323,24 @@ namespace Lakpura.Sim
             }
         }
 
-        public static Cost WallCost(int tiles)
+        public static Cost WallCost(int tiles, BuildingType type = BuildingType.Wall)
         {
-            var c = Defs.Of(BuildingType.Wall).Cost;
+            var c = Defs.Of(type).Cost;
             return new Cost(c.Food * tiles, c.Wood * tiles, c.Gold * tiles);
         }
 
-        /// <summary>Builds many pieces of wall at once, or none. Returns null on success, or the reason it failed.</summary>
-        public string CmdBuildWall(int owner, List<Tile> line, List<Unit> builders)
+        /// <summary>Builds many pieces of wall at once, or trees, road or grass, or none. Returns null on success, or the reason it failed.</summary>
+        public string CmdBuildWall(int owner, List<Tile> line, List<Unit> builders, BuildingType type = BuildingType.Wall)
         {
-            var d = Defs.Of(BuildingType.Wall);
+            var d = Defs.Of(type);
             var p = Players[owner];
-            if (!CanBuildType(owner, BuildingType.Wall)) return "You can't build that yet";
+            if (!CanBuildType(owner, type)) return "You can't build that yet";
             if (p.Age < d.Age) return "Needs the " + Defs.Ages[d.Age].Name;
-            var free = line.FindAll(t => CanPlace(BuildingType.Wall, t.X, t.Y, owner));
+            var free = line.FindAll(t => CanPlace(type, t.X, t.Y, owner));
             if (free.Count == 0) return "Can't build there";
-            if (!p.CanAfford(WallCost(free.Count))) return "Not enough resources";
-            p.Pay(WallCost(free.Count));
-            var made = free.ConvertAll(t => SpawnBuilding(owner, BuildingType.Wall, t.X, t.Y, false));
+            if (!p.CanAfford(WallCost(free.Count, type))) return "Not enough resources";
+            p.Pay(WallCost(free.Count, type));
+            var made = free.ConvertAll(t => SpawnBuilding(owner, type, t.X, t.Y, false));
             var workers = builders.FindAll(u => !u.Dead && u.Owner == owner && u.IsWorker);
             for (int i = 0; i < workers.Count; i++) { SetOrder(workers[i], Order.Build, made[i * made.Count / workers.Count].Id); workers[i].Prey = 0; }
             return null;
@@ -559,6 +559,7 @@ namespace Lakpura.Sim
             UpdateVision(dt);
             UpdatePopulation();
             StepFriendship(dt);
+            StepLand(dt);
             if (Mission != null) Mission.Step(dt); else CheckWinner();
         }
 
@@ -806,7 +807,7 @@ namespace Lakpura.Sim
             if (target.Hp <= 0)
             {
                 target.Dead = true;
-                if (u != null && u.Def.Animal) AnimalDied(u);
+                if (u != null && u.Def.Animal) { AnimalDied(u); MotherDied(u, source as Unit); }
                 else if (u != null)
                 {
                     Players[attackerOwner].Kills++;

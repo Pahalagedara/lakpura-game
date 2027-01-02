@@ -168,3 +168,14 @@ Every `_Blue` model also exists as `_Red`. Size is width x height x depth in til
 | Nature | WildElephant | 324 | 0.77 x 1.52 x 2.06 |
 | Props | Flag_Pihiti, Flag_Ruhunu, Flag_Maya, Flag_Mathota | 1628 to 1802 | 1.20 x 3.01 x 0.18 |
 | Props | Seat | 108 | 0.84 x 1.23 x 0.73 |
+| Nature | Deer_Doe | 360 | 0.30 x 1.12 x 1.02 |
+| Units | Elder | 270 | 0.52 x 1.04 x 0.41 |
+| Nature | Sapling | 102 | 0.42 x 0.52 x 0.39 |
+| Nature | RoadTile, LawnTile | 52 to 60 | 0.98 x 0.19 x 0.98 |
+| Buildings | GemPit | 236 | 1.86 x 1.46 x 1.86 |
+| Buildings | Statue_King | 306 | 0.86 x 2.15 x 0.78 |
+| Buildings | Statue_Lion | 308 | 0.87 x 1.14 x 1.47 |
+| Buildings | Statue_Elephant | 360 | 0.92 x 1.28 x 1.09 |
+| Buildings | Moonstone | 336 | 0.94 x 0.09 x 0.46 |
+| Buildings | GuardStone | 164 | 0.72 x 1.02 x 0.40 |
+| Buildings | Pond | 412 | 1.99 x 0.49 x 1.99 |

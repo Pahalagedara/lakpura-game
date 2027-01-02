@@ -73,6 +73,7 @@ namespace Lakpura.Sim
                 if (!sim.Connected(here) && attempt < 50) continue;
                 for (int i = 1; i < here.Count; i++) sim.AIs.Add(new EnemyAI(sim, Rulers[i], difficulty));
                 sim.FirstFeelings(difficulty);
+                sim.WakeLand();
                 sim.UpdatePopulation();
                 return sim;
             }

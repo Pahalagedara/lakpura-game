@@ -28,6 +28,9 @@ Ask the historian: Pihiti, Ruhunu and Maya are the three old regions. Mathota (M
    - [ ] Kings who ask the player for peace or help
    - [ ] Free villages to help or capture
    - [ ] Peace between two other kings
+   - [x] **Living land:** planted trees grow up in 4 minutes, forests spread until there are as many trees as at the start (never closing a path), berry bushes fill again in 5 minutes, deer and boar have young where there is forest, and a gem pit gives a little gold for ever. Gold mines don't grow back. Kings plant trees and dig gem pits too
+   - [x] **The angry villager** (a rare joke): mother animals walk with their young. When someone kills a mother, now and then an old villager comes running, scolds the hunter with a funny line, and walks away again. Nobody is hurt and nothing is lost
+   - [x] **Beautiful city:** roads that people walk faster on, grass to cover roads and bare ground, stone carvings, statues of kings, lions and elephants, ponds. Beauty makes people work a little faster and the other kings trust more. No Buddha statues, unless they are sacred and can't be attacked
 4. [ ] **Day and night, fear and ghosts,** and three healers: wedagedara (wounds, fever, snake bites), yakadura (fear, with a night ceremony), monk (calm)
 5. [ ] **Seasons, events, a fourth age and the ways to win:** defeat all, a great dagoba, survive 20 years, or One Island: all four are friends and face one great danger together
 
@@ -37,6 +40,10 @@ Each king trusts the player from 0 to 100. 40 is enough for peace, 50 for trade,
 
 - **Up:** gifts (Pihiti likes food, Ruhunu gold, Maya wood, Mathota gold most of all), trade, time at peace, a common enemy. Ruhunu also counts the player's soldiers.
 - **Down:** killing their people, destroying buildings, gifts to their enemies, being the friend of their enemy, and breaking the peace with anyone.
+
+## Beauty
+
+From 0 to 100, counted around the palace: carvings, statues, ponds, the dagoba and wewas, trees (up to 15) and roads (up to 20). Only the first three of a kind count in full. At 100 people work 15% faster, and kings at peace come to trust the player sooner. All the numbers are in `Defs.cs`, the rules in `LivingLand.cs`.
 
 ## Rules
 

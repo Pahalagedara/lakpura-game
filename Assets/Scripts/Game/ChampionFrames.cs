@@ -34,6 +34,8 @@ namespace Lakpura
             { "Hero_Anula", new Frame("Skirt Cape Tool ArmFree Body Body Body Tool Tool Tool ArmTool Head Head Head Head") },
             { "Hero_Somadevi", new Frame("Skirt Skirt Cape ArmFree Body Body Body ArmTool Tool Tool Body Head Head Head Head Head Head") },
             { "RoyalChariot", new Frame("BackL FrontL BackR FrontR BackL FrontL BackR FrontR Skirt Skirt Skirt Skirt Skirt Skirt Tail Tail Skirt Body Body Skirt Skirt Skirt Skirt Skirt Skirt Skirt Skirt Head Head Skirt Body Body Head Head Skirt Head Head Head Head Head Head Skirt Skirt") },
+            { "Deer_Doe", new Frame("BackL FrontL BackR FrontR BackL FrontL BackR FrontR Body Body Tail Body Body Body Body Body Body Head Body Body Body Body Body Body Head Head Head Head Head") },
+            { "Elder", new Frame("Tool LegB LegA Body ArmFree Body Body Body ArmTool Head Head Head Head Tool Head Head Head Head", 0.282f, 0.086f, 0.162f, 0.611f, 0.649f, -0.221f, 0.456f, 0.190f) },
         };
     }
 }

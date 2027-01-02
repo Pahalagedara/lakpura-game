@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Lakpura.Sim
 {
-    public enum Ground : byte { Grass, Dry, Water, Sand }
+    public enum Ground : byte { Grass, Dry, Water, Sand, Road } // saved, so only ever add to the end
 
     /// <summary>Round map on a tile grid. Occupied tiles can't be built on; blocked tiles can't be walked on.</summary>
     public class GameMap
@@ -93,6 +93,12 @@ namespace Lakpura.Sim
         {
             return Inside(x, y) && Occupant[y * Size + x] == 0 && Tiles[y * Size + x] != Ground.Water;
         }
+
+        /// <summary>Tiles whose look has changed since the map was made, for drawing.</summary>
+        public readonly List<Tile> Repainted = new List<Tile>();
+
+        /// <summary>Lays a road, or lets grass grow.</summary>
+        public void SetGround(int x, int y, Ground g) { Tiles[Index(x, y)] = g; Repainted.Add(new Tile(x, y)); }
 
         public void SetWater(int x, int y)
         {

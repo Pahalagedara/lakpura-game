@@ -30,15 +30,25 @@ namespace Lakpura
         public static Texture2D GroundMap(GameMap map, int seed)
         {
             int n = map.Size, size = n * Fine;
-            var px = new Color32[size * size];
+            var t = new Texture2D(size, size, TextureFormat.RGBA32, false, true) { name = "Ground map", wrapMode = TextureWrapMode.Clamp };
+            Repaint(t, map, seed, 0, 0, n, n);
+            t.Apply(false);
+            return t;
+        }
+
+        /// <summary>Draws some tiles of the ground map again. Call Apply afterwards.</summary>
+        public static void Repaint(Texture2D t, GameMap map, int seed, int tileX, int tileY, int wide, int deep)
+        {
+            int n = map.Size, size = wide * Fine;
+            var px = new Color32[size * deep * Fine];
             var wx = new float[3]; var wy = new float[3];
-            for (int j = 0; j < size; j++)
+            for (int j = 0; j < deep * Fine; j++)
             {
-                float y = (j + 0.5f) / Fine;
+                float y = tileY + (j + 0.5f) / Fine;
                 Weights(y, wy);
                 for (int i = 0; i < size; i++)
                 {
-                    float x = (i + 0.5f) / Fine, water = 0, sand = 0, dry = 0;
+                    float x = tileX + (i + 0.5f) / Fine, water = 0, sand = 0, dry = 0;
                     Weights(x, wx);
                     for (int b = 0; b < 3; b++)
                         for (int a = 0; a < 3; a++)
@@ -51,10 +61,7 @@ namespace Lakpura
                     px[j * size + i] = new Color32((byte)(water * 255), (byte)(sand * 255), (byte)(dry * 255), (byte)(Mathf.Clamp01(noise) * 255));
                 }
             }
-            var t = new Texture2D(size, size, TextureFormat.RGBA32, false, true) { name = "Ground map", wrapMode = TextureWrapMode.Clamp };
-            t.SetPixels32(px);
-            t.Apply(false, true);
-            return t;
+            t.SetPixels32(tileX * Fine, tileY * Fine, size, deep * Fine, px);
         }
 
         /// <summary>How much the tile before, at and after a position count (quadratic spline).</summary>

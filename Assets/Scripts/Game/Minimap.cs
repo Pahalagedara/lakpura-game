@@ -49,7 +49,7 @@ namespace Lakpura
                 for (int i = 0; i < ground.Length; i++)
                     ground[i] = map.Tiles[i] == Ground.Water ? new Color32(62, 140, 176, 255) : map.Tiles[i] == Ground.Sand ? new Color32(212, 192, 140, 255) : map.Tiles[i] == Ground.Dry ? new Color32(160, 144, 92, 255) : new Color32(104, 138, 64, 255);
             }
-            ground.CopyTo(pixels, 0);
+            for (int i = 0; i < ground.Length; i++) pixels[i] = map.Tiles[i] == Ground.Road ? new Color32(206, 186, 140, 255) : ground[i];
             foreach (var r in root.Sim.Nodes)
                 if (root.Sim.Seen(r)) pixels[map.Index(r.TileX, r.TileY)] = r.Kind == ResKind.Wood ? new Color32(48, 88, 40, 255) : WorldView.ResColor(r.Kind);
             foreach (var b in root.Sim.Buildings)

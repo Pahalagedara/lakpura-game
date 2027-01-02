@@ -46,6 +46,10 @@ namespace Lakpura
         readonly KingdomsUi kingdoms;
         readonly RoundButton kingdomsButton;
         readonly RawImage ownFlag;
+        Image speech;      // what the old villager says
+        Text speechText;
+        bool cityPage;     // the second page of things to build, in Four Kingdoms
+        static readonly string[] Scoldings = { "Hey! That was a mother!", "Who will feed the little one now? You?", "I will tell your mother about this!", "Would you like somebody to hunt your mother?", "Eat your rice, and leave the mothers alone!" };
         Button continueButton, storyButton, realmButton, battleButton, learnButton, exitButton, settingsButton;
         Image mainPage, storyPage, settingsPage, learnPage, realmPage;
         Button realmGo, realmNew;
@@ -161,6 +165,13 @@ namespace Lakpura
             toast = UiKit.Label(toastBox.transform, "", 20, TextAnchor.MiddleCenter, UiKit.Ink);
             UiKit.Fill(toast, 4);
             toastBox.gameObject.SetActive(false);
+
+            speech = UiKit.Box(game, "Speech", new Color(0.98f, 0.95f, 0.86f, 0.97f), false);
+            UiKit.Place(speech, 0.5f, 0.5f, 0, 0, 300, 66);
+            speech.rectTransform.pivot = new Vector2(0.5f, 0);
+            speechText = UiKit.Label(speech.transform, "", 20, TextAnchor.MiddleCenter, new Color(0.18f, 0.12f, 0.08f), true);
+            UiKit.Fill(speechText, 8);
+            speech.gameObject.SetActive(false);
 
             arrow = UiKit.Group(game, "Arrow").gameObject.AddComponent<ArrowGraphic>();
             arrow.color = new Color(1f, 0.84f, 0.3f);
@@ -508,6 +519,7 @@ namespace Lakpura
             Set(select.Name, ready ? "Drag" : "Select");
 
             PointArrow();
+            DrawSpeech();
 
             refreshTimer -= dt;
             if (!dirty && refreshTimer > 0) return;
@@ -531,6 +543,19 @@ namespace Lakpura
                 b.Icon.color = b.Name.color = ok ? Color.white : new Color(1, 1, 1, 0.55f);
                 b.Cost.color = ok ? UiKit.Ink : new Color(1f, 0.62f, 0.52f); // both easy to read on the dark strip
             }
+        }
+
+        /// <summary>A bubble over the head of the old villager.</summary>
+        void DrawSpeech()
+        {
+            var s = root.Sim.Scold;
+            var who = s != null && s.Now == Scolding.Part.Talks ? root.Sim.Get(s.Elder) as Unit : null;
+            bool on = who != null && root.Sim.InSight(who);
+            if (speech.gameObject.activeSelf != on) speech.gameObject.SetActive(on);
+            if (!on) return;
+            Set(speechText, Scoldings[(s.Line + (s.Left < Defs.ScoldTime * 0.5f ? 1 : 0)) % Scoldings.Length]);
+            speech.rectTransform.position = root.Cam.ToScreen(who.X, 1.45f, who.Z);
+            speech.rectTransform.localRotation = Quaternion.Euler(0, 0, 1.5f * Mathf.Sin(Time.time * 16f)); // really angry
         }
 
         /// <summary>In a lesson an arrow bobs beside the button to press next.</summary>
@@ -675,9 +700,17 @@ namespace Lakpura
         int sureOf; // the building that one more tap takes down
         float sureUntil;
 
+        void AddBuilding(BuildingType type, Player p)
+        {
+            if (!root.Sim.CanBuildType(0, type)) return;
+            var d = Defs.Of(type);
+            Add(d.Name, Catalog.BuildingIcon(type), d.Cost.ToString(), UiKit.Button, () => p.Age >= d.Age && p.CanAfford(d.Cost), () => root.BeginPlacing(type));
+        }
+
         void LayoutActions()
         {
             used = 0;
+            if (!root.HasVillagers) cityPage = false;
             var p = root.Sim.Players[0];
             var b = root.SelectedBuildingEntity;
 
@@ -717,6 +750,12 @@ namespace Lakpura
                     });
                 }
             }
+            else if (root.HasVillagers && !root.HasSoldiers && cityPage && root.Sim.Realm)
+            {
+                BuildingType[] order = { BuildingType.Sapling, BuildingType.Road, BuildingType.Lawn, BuildingType.Pond, BuildingType.Moonstone, BuildingType.GuardStone, BuildingType.StatueLion, BuildingType.StatueElephant, BuildingType.StatueKing, BuildingType.GemPit, BuildingType.Dagoba };
+                foreach (var type in order) AddBuilding(type, p);
+                Add("Back", null, "", UiKit.Bad, null, () => { cityPage = false; Refresh(); });
+            }
             else if (root.HasVillagers && !root.HasSoldiers)
             {
                 // Most used first
@@ -724,10 +763,10 @@ namespace Lakpura
                     BuildingType.Hospital, BuildingType.Reservoir, BuildingType.ElephantStable, BuildingType.Watchtower, BuildingType.Wall, BuildingType.Gate, BuildingType.Dagoba, BuildingType.Palace };
                 foreach (var type in order)
                 {
-                    if (!root.Sim.CanBuildType(0, type)) continue;
-                    var t = type; var d = Defs.Of(t);
-                    Add(d.Name, Catalog.BuildingIcon(t), d.Cost.ToString(), UiKit.Button, () => p.Age >= d.Age && p.CanAfford(d.Cost), () => root.BeginPlacing(t));
+                    if (type == BuildingType.Dagoba && root.Sim.Realm) continue; // on the other page
+                    AddBuilding(type, p);
                 }
+                if (root.Sim.Realm) Add("Land and city", Catalog.BuildingIcon(BuildingType.Sapling), (int)root.Sim.Beauty(0) + "/100", UiKit.Good, null, () => { cityPage = true; Refresh(); Toast("Trees, roads and carvings make a beautiful city: " + (int)root.Sim.Beauty(0) + " of 100"); });
             }
             else if (root.HasSoldiers)
             {

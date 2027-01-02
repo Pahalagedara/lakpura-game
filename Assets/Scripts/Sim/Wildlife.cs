@@ -29,10 +29,11 @@ namespace Lakpura.Sim
         /// <summary>A wild elephant that has given up is left in peace.</summary>
         static bool DrivenOff(Entity e) { var u = e as Unit; return u != null && u.Def.Unkillable && u.Calm > 0 && u.Hp < u.MaxHp; }
 
-        /// <summary>An animal close to a monk, no matter whose monk it is. Nobody hurts it, and it hurts nobody.</summary>
+        /// <summary>A young animal, or one close to a monk, no matter whose monk it is. Nobody hurts it, and it hurts nobody.</summary>
         public bool AtPeace(Entity e)
         {
             if (!IsAnimal(e)) return false;
+            if (((Unit)e).YoungTime > 0) return true; // nobody hunts the little ones
             foreach (var u in Units) if (u.Type == UnitType.Monk && !u.Dead && Dist(u, e) <= Defs.MonkRange) return true;
             return false;
         }
@@ -196,6 +197,7 @@ namespace Lakpura.Sim
             var meat = SpawnNode(ResKind.Food, x, y, u.Def.Meat);
             Map.Occupy(x, y, 1, meat.Id, false); // people can step over it
             meat.Carcass = u.Type;
+            meat.Mother = u.Mother;
             meat.FaceX = u.FaceX; meat.FaceZ = u.FaceZ;
             foreach (var h in Units)
                 if (!h.Dead && h.Order == Order.Hunt && h.TargetId == u.Id) SetOrder(h, Order.Gather, meat.Id);
@@ -246,7 +248,7 @@ namespace Lakpura.Sim
             foreach (var o in Units)
             {
                 if (o.Dead || o.Type != type || HiddenFrom(u.Owner, o) || AtPeace(o)) continue;
-                float d = Dist(u, o);
+                float d = Dist(u, o) + (o.Mother ? 5f : 0f); // rather not a mother
                 if (d < range) { range = d; best = o; }
             }
             return best;

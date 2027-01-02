@@ -22,6 +22,8 @@ namespace Lakpura.Sim
         public ResKind Kind;
         public int TileX, TileY;
         public float Amount, MaxAmount;
+        public bool Growing;     // a young tree, or a bush that fills again
+        public bool Mother;      // the meat of one
         public UnitType Carcass; // the animal this meat is from; Villager means it is no animal
         public float FaceX, FaceZ = 1f;
     }
@@ -75,6 +77,11 @@ namespace Lakpura.Sim
         public float GuardTime;    // seconds of Ten Champions left
         public float ListenTime;   // seconds until it stops listening to the Bell of Justice
         public bool Sentry;        // raises the alarm in a mission
+        public bool Mother;        // an animal that can have young
+        public float YoungTime;    // seconds until it is grown up
+        public int MotherId;
+        internal float MateTimer;  // seconds until the next young one
+        public float ScoldTime;    // seconds that it stands and is told off
         public bool Healing;       // a hospital is taking care of it
         internal float HurtTime;   // seconds until care can begin
         public float SpotTime;     // seconds this sentry has had someone in view
@@ -141,7 +148,7 @@ namespace Lakpura.Sim
         public void Refund(Cost c) { Stock[0] += c.Food; Stock[1] += c.Wood; Stock[2] += c.Gold; }
     }
 
-    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit, KingdomFell, PeaceBroken, FriendComes }
+    public enum EventKind { Hit, UnitDied, BuildingDestroyed, BuildingDone, UnitTrained, AgeUp, UnderAttack, Ability, Vanished, Shoot, Alarm, HeroFell, HeroBack, Warned, DrivenOff, GuideWaits, MedicineReady, FoodLow, PersonLeft, GuideAfraid, DuelWarns, DuelMissed, DuelHit, KingdomFell, PeaceBroken, FriendComes, Scolded, Beautiful }
 
     public struct SimEvent
     {

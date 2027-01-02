@@ -392,6 +392,8 @@ namespace Lakpura
                 if (e.Kind == EventKind.BuildingDestroyed && OnScreen(e.X, e.Z)) Sfx.Play(Sound.Crash);
                 if (e.Kind == EventKind.AgeUp && Sim.Realm && e.Owner != 0) hud.Toast(Sim.Players[e.Owner].Name + " has reached the " + Defs.Ages[Sim.Players[e.Owner].Age].Name);
                 else if (e.Kind == EventKind.AgeUp && e.Owner == 1) hud.Toast("The enemy has reached the " + Defs.Ages[Sim.Players[1].Age].Name);
+                if (e.Kind == EventKind.Scolded && InSight(e.X, e.Z)) Sfx.Play(Sound.Error);
+                if (e.Kind == EventKind.Beautiful) { hud.Toast("Your city is beautiful: " + (int)Sim.Beauty(0) + " of 100. People work faster"); Sfx.Play(Sound.Ready); hud.Refresh(); }
                 if (e.Kind == EventKind.FriendComes) { hud.Toast(Sim.Players[e.Owner].Name + " sends soldiers to protect you"); Sfx.Play(Sound.Ready); }
                 if (e.Kind == EventKind.PeaceBroken && Sim.Hostile(0, e.Owner)) { hud.Toast(Sim.Players[e.Owner].Name + " breaks the peace with you"); Sfx.Play(Sound.Alarm); }
                 if (e.Kind == EventKind.KingdomFell && e.Owner != 0) { hud.Toast("The kingdom of " + Sim.Players[e.Owner].Name + " has fallen"); Sfx.Play(Sound.Alarm); }
@@ -561,7 +563,7 @@ namespace Lakpura
                 if (e == null) continue;
                 var b = e as Building;
                 if (b != null && !Sim.Shown(b)) continue;
-                bool low = b != null && (b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir);
+                bool low = b != null && (b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir || b.Def.Flat);
                 if (i > 0 && low) continue;
                 return e;
             }
@@ -613,7 +615,7 @@ namespace Lakpura
                 // Villagers can use a building that needs work; otherwise tapping it selects it
                 bool drop = false;
                 foreach (var u in Selection) drop |= u.IsWorker && u.Carrying;
-                bool useful = HasVillagers && (!building.Done || building.Hp < building.MaxHp || building.Type == BuildingType.Farm || (building.IsDropOff && drop));
+                bool useful = HasVillagers && (!building.Done || building.Hp < building.MaxHp || Simulation.IsField(building) || (building.IsDropOff && drop));
                 if (building.Type == BuildingType.Hospital && building.Done) useful |= Selection.Exists(u => u.Hp < u.MaxHp); // off to be healed
                 if (building.Type == BuildingType.Watchtower && building.Done && Selection.Exists(Simulation.CanClimb))
                 {
@@ -623,7 +625,8 @@ namespace Lakpura
                 if (!useful) { SelectBuilding(building); return; }
             }
 
-            if ((HasSoldiers || HasVillagers) && Sim.AtPeace(hit)) { AttackMove = false; hud.Refresh(); Fail("Nobody harms an animal near a monk"); return; }
+            if ((HasSoldiers || HasVillagers) && Sim.AtPeace(hit)) { AttackMove = false; hud.Refresh(); Fail(((Unit)hit).YoungTime > 0 ? "It's only a little one. Let it grow" : "Nobody harms an animal near a monk"); return; }
+            if (hit is ResourceNode && HasVillagers && !Simulation.Ripe((ResourceNode)hit)) hud.Toast("It's still growing");
 
             bool animal = Simulation.IsAnimal(hit), enemy = hit != null && (animal || Sim.Foe(0, hit));
             if (animal && !HasSoldiers && !HasVillagers) { }
@@ -656,18 +659,18 @@ namespace Lakpura
         int PlaceDepth { get { return Defs.Of(PlacingType).Depth(ghostTurned); } }
         Vector3 GhostCentre { get { return new Vector3(ghostX + PlaceWidth * 0.5f, 0, ghostY + PlaceDepth * 0.5f); } }
 
-        /// <summary>A wall is laid out block by block: a tap adds or removes one, a drag adds many.</summary>
-        public bool PlacingWall { get { return Placing && PlacingType == BuildingType.Wall; } }
+        /// <summary>A wall, trees, a road or grass are laid out block by block: a tap adds or removes one, a drag adds many.</summary>
+        public bool PlacingWall { get { return Placing && Defs.Of(PlacingType).Line; } }
         public bool PlacingGate { get { return Placing && PlacingType == BuildingType.Gate; } }
         public int WallBlocks { get { return wall.Count; } }
         /// <summary>The price of the blocks laid out now.</summary>
-        public Cost WallPrice { get { return Simulation.WallCost(wall.Count); } }
+        public Cost WallPrice { get { return Simulation.WallCost(wall.Count, PlacingType); } }
 
         void DrawGhost()
         {
             if (!PlacingWall) { View.ShowGhost(PlacingType, GhostCentre.x, GhostCentre.z, ghostTurned, Sim.CanPlace(PlacingType, ghostX, ghostY, 0, ghostTurned)); return; }
-            wall.RemoveAll(t => !Sim.CanPlace(BuildingType.Wall, t.X, t.Y, 0)); // something else was built there
-            View.ShowWallGhost(wall, Sim.Players[0].CanAfford(WallPrice));
+            wall.RemoveAll(t => !Sim.CanPlace(PlacingType, t.X, t.Y, 0)); // something else was built there
+            View.ShowWallGhost(wall, Sim.Players[0].CanAfford(WallPrice), PlacingType);
             if (wall.Count != wallDrawn) { wallDrawn = wall.Count; hud.Refresh(); } // shows the price
         }
 
@@ -676,7 +679,7 @@ namespace Lakpura
         {
             MoveGhost(p);
             if (wall.RemoveAll(t => t.X == ghostX && t.Y == ghostY) > 0) { Sfx.Play(Sound.Order); return; }
-            if (!Sim.CanPlace(BuildingType.Wall, ghostX, ghostY, 0)) { Fail("Can't build there"); return; }
+            if (!Sim.CanPlace(PlacingType, ghostX, ghostY, 0)) { Fail("Can't build there"); return; }
             StartWall(p);
             Sfx.Play(Sound.Order);
         }
@@ -696,7 +699,7 @@ namespace Lakpura
             Sim.WallLine(0, fromX, fromY, ghostX, ghostY, stroke);
             foreach (var t in stroke)
             {
-                if (wall.Exists(o => o.X == t.X && o.Y == t.Y)) continue;
+                if (!Sim.CanPlace(PlacingType, t.X, t.Y, 0) || wall.Exists(o => o.X == t.X && o.Y == t.Y)) continue;
                 if (wall.Count >= Defs.WallLimit) { hud.Toast("Press Build first, then add more"); return; }
                 wall.Add(t);
             }
@@ -730,7 +733,7 @@ namespace Lakpura
             wallDrawn = 0;
             NudgeGhostToFreeSpot();
             hud.Refresh();
-            hud.Toast(PlacingWall ? "Tap to put down a block, or drag for many. Tap a block to remove it. Two fingers move the map"
+            hud.Toast(PlacingWall && type != BuildingType.Wall ? "Tap or drag on the ground, then press Build" : PlacingWall ? "Tap to put down a block, or drag for many. Tap a block to remove it. Two fingers move the map"
                 : PlacingGate ? "Put it on a wall or on open ground, then press Build" : "Tap or drag to move it, then press Build");
         }
 
@@ -765,7 +768,7 @@ namespace Lakpura
             if (!Placing) return;
             if (PlacingWall)
             {
-                string no = wall.Count == 0 ? "Tap the ground to put down a block" : Sim.CmdBuildWall(0, wall, Selection);
+                string no = wall.Count == 0 ? "Tap the ground to put down a block" : Sim.CmdBuildWall(0, wall, Selection, PlacingType);
                 if (no != null) { Fail(no); return; }
                 wall.Clear(); // and ready for more
                 Sfx.Play(Sound.Order);

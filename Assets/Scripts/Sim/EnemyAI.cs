@@ -100,7 +100,7 @@ namespace Lakpura.Sim
             if (unfinished < 2)
             {
                 int food = CountGatherers(villagers, ResKind.Food);
-                bool needFarm = farms < style.Farms && player.Get(ResKind.Wood) >= 50 && food >= farms + BerrySlots(palace);
+                bool needFarm = farms < style.Farms && player.Get(ResKind.Wood) >= 50 && food >= farms + (sim.Realm && sim.Time > 300f ? 0 : BerrySlots(palace)); // later, bushes that fill again are only an extra
                 if (needFarm) TryBuild(BuildingType.Farm, palace.X, palace.Z, villagers, 3);
                 if (villagers.Count >= 8 && stores == 0) BuildStore(palace, villagers);
                 if (villagers.Count >= 9 && barracksCount == 0 && !TryBuild(BuildingType.Barracks, palace.X, palace.Z, villagers, 5)) return;
@@ -111,6 +111,7 @@ namespace Lakpura.Sim
                 if (stables > 0 && barracksCount < style.Barracks && player.Get(ResKind.Wood) >= 250) TryBuild(BuildingType.Barracks, palace.X, palace.Z, villagers, 6);
             }
 
+            if (sim.Realm && unfinished < 2) CareForLand(palace, villagers, reservoirs >= style.Reservoirs || player.Get(ResKind.Wood) >= 300);
             if (hospital != null && !player.Medicine && player.Get(ResKind.Food) >= 300 && player.Get(ResKind.Gold) >= 200) sim.CmdMedicine(me, hospital);
 
             // Advance once the economy can carry it, holding back a little while saving
@@ -348,7 +349,7 @@ namespace Lakpura.Sim
         int BerrySlots(Building palace)
         {
             int n = 0;
-            foreach (var r in sim.Nodes) if (!r.Dead && r.Kind == ResKind.Food && Simulation.Dist(r, palace) < 14f) n++;
+            foreach (var r in sim.Nodes) if (!r.Dead && r.Kind == ResKind.Food && Simulation.Ripe(r) && Simulation.Dist(r, palace) < 14f) n++;
             return n;
         }
 
@@ -366,6 +367,27 @@ namespace Lakpura.Sim
             if (best == null) return;
             one.Clear(); one.Add(best);
             sim.CmdTarget(me, one, b);
+        }
+
+        /// <summary>When the gold or the trees near home run out: gem pits, and new trees.</summary>
+        void CareForLand(Building palace, List<Unit> villagers, bool spare)
+        {
+            int pits = 0, trees = 0, gold = 0;
+            foreach (var b in sim.Buildings) if (!b.Dead && b.Owner == me && b.Type == BuildingType.GemPit) pits++;
+            foreach (var n in sim.Nodes)
+            {
+                if (n.Dead || Simulation.Dist(n, palace) > 24f) continue;
+                if (n.Kind == ResKind.Wood) trees++; else if (n.Kind == ResKind.Gold) gold++;
+            }
+            if (spare && player.Age > 0 && gold < 3 && pits < 4) TryBuild(BuildingType.GemPit, palace.X, palace.Z, villagers, 5);
+            if (!spare || trees >= 25 || villagers.Count == 0) return;
+            one.Clear(); one.Add(villagers[villagers.Count - 1]);
+            for (int ring = 9; ring < 16; ring++)
+                for (int x = -ring; x <= ring; x += 3)
+                {
+                    var spot = new List<Tile> { new Tile((int)palace.X + x, (int)palace.Z - Inward(palace.Z) * ring) };
+                    if (Roomy(BuildingType.Sapling, spot[0].X, spot[0].Y)) { sim.CmdBuildWall(me, spot, one, BuildingType.Sapling); return; }
+                }
         }
 
         // ---------------------------------------------------------------- Building

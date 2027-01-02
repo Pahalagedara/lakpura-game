@@ -135,6 +135,7 @@ namespace Lakpura
                 case UnitType.Dathika:
                 case UnitType.Anula:
                 case UnitType.ElaraMounted: return "Hero_" + t;
+                case UnitType.Elder:
                 case UnitType.Monk:
                 case UnitType.SaplingBearers:
                 case UnitType.YakkhaWarrior:
@@ -146,6 +147,9 @@ namespace Lakpura
                 default: return t + Team(owner);
             }
         }
+
+        /// <summary>Mothers and young deer have no antlers.</summary>
+        public static string UnitModel(Unit u) { return u.Type == UnitType.Deer && (u.Mother || u.YoungTime > 0) ? "Deer_Doe" : UnitModel(u.Type, u.Owner); }
 
         public static string BuildingModel(BuildingType t, int owner)
         {
@@ -162,6 +166,16 @@ namespace Lakpura
                 case BuildingType.Rock: return "Boulder";
                 case BuildingType.Bell: return "BellOfJustice";
                 case BuildingType.Cave: return "Cave";
+                case BuildingType.Road: return "RoadTile";
+                case BuildingType.Lawn: return "LawnTile";
+                case BuildingType.StatueKing: return "Statue_King";
+                case BuildingType.StatueLion: return "Statue_Lion";
+                case BuildingType.StatueElephant: return "Statue_Elephant";
+                case BuildingType.Sapling:
+                case BuildingType.GemPit:
+                case BuildingType.Moonstone:
+                case BuildingType.GuardStone:
+                case BuildingType.Pond: return t.ToString();
                 default: return t + Team(owner);
             }
         }

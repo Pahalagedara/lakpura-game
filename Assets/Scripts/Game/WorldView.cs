@@ -18,6 +18,7 @@ namespace Lakpura
             public Renderer[] Renderers;
             public Material Own;
             public MeshFilter Shape;
+            public string Model;
             public Puppet Puppet; // null without moving arms and legs
             public float DeadFor = -1f;
             public string Wall;              // which wall model it shows, and how it's turned
@@ -26,14 +27,15 @@ namespace Lakpura
             public Transform Flag;           // of a kingdom, beside its palace
         }
 
-        public static Material Land, Ground, Bars, Ghost, Veil, Dry;
+        public static Material Land, Ground, Paving, Bars, Ghost, Veil, Dry;
 
         readonly GameRoot root;
         readonly Transform parent;
         readonly Dictionary<int, Visual> visuals = new Dictionary<int, Visual>();
         readonly List<int> gone = new List<int>();
         readonly List<Visual> dying = new List<Visual>();
-        readonly OverlayMesh floor, bars;
+        readonly OverlayMesh floor, bars, roads;
+        readonly int seed;
         readonly Clouds clouds;
         readonly Texture2D groundMap;
         readonly Mesh terrain;
@@ -54,6 +56,7 @@ namespace Lakpura
         public WorldView(GameRoot root, int seed)
         {
             this.root = root;
+            this.seed = seed;
             LoadMaterials();
             parent = new GameObject("World").transform;
             groundMap = Models.GroundMap(root.Sim.Map, seed);
@@ -61,6 +64,8 @@ namespace Lakpura
             Land.SetTexture("_Map", groundMap);
             Land.SetFloat("_MapSize", root.Sim.Map.Size);
             Make("Terrain", terrain, Land);
+            roads = new OverlayMesh("Roads", parent, Paving);
+            DrawRoads();
             floor = new OverlayMesh("Floor marks", parent, Ground);
             bars = new OverlayMesh("Bars", parent, Bars);
             clouds = new Clouds(parent, root.Sim);
@@ -73,6 +78,7 @@ namespace Lakpura
             var overlay = Resources.Load<Shader>("Shaders/RtsOverlay");
             Ground = new Material(overlay) { renderQueue = 2900 };
             Ground.SetFloat("_ZTest", 4); // normal depth test
+            Paving = new Material(Ground) { renderQueue = 2890 };
             Bars = new Material(overlay) { renderQueue = 3100 };
             Bars.SetFloat("_ZTest", 8);   // always on top
             Ghost = new Material(overlay) { renderQueue = 3000 };
@@ -119,10 +125,16 @@ namespace Lakpura
             Tint(valid);
         }
 
-        /// <summary>A wall that is being drawn, piece by piece.</summary>
-        public void ShowWallGhost(List<Tile> line, bool valid)
+        /// <summary>A wall that is being drawn, piece by piece, or trees, road or grass.</summary>
+        public void ShowWallGhost(List<Tile> line, bool valid, BuildingType type = BuildingType.Wall)
         {
             Trim(line.Count);
+            if (type != BuildingType.Wall)
+            {
+                for (int i = 0; i < line.Count; i++) PutGhost(i, Catalog.BuildingModel(type, 0), line[i].X + 0.5f, line[i].Y + 0.5f, 0);
+                Tint(valid);
+                return;
+            }
             for (int i = 0; i < line.Count; i++)
             {
                 var t = line[i];
@@ -178,6 +190,7 @@ namespace Lakpura
         public void Update(float dt, bool paused)
         {
             foreach (var v in visuals.Values) v.Seen = false;
+            if (Sim.Map.Repainted.Count > 0) Repaint();
             floor.Begin();
             bars.Begin();
             var right = root.Cam.Right;
@@ -212,6 +225,44 @@ namespace Lakpura
             floor.End();
             bars.End();
         }
+
+        /// <summary>New roads, and grass where there was none.</summary>
+        void Repaint()
+        {
+            int n = Sim.Map.Size;
+            foreach (var t in Sim.Map.Repainted)
+            {
+                int x = Mathf.Clamp(t.X - 1, 0, n - 3), y = Mathf.Clamp(t.Y - 1, 0, n - 3);
+                Models.Repaint(groundMap, Sim.Map, seed, x, y, 3, 3);
+            }
+            groundMap.Apply(false);
+            Sim.Map.Repainted.Clear();
+            DrawRoads();
+        }
+
+        /// <summary>Four flat stones on each tile of road, no two rows alike.</summary>
+        void DrawRoads()
+        {
+            roads.Begin();
+            var map = Sim.Map;
+            for (int y = 0; y < map.Size; y++)
+                for (int x = 0; x < map.Size; x++)
+                {
+                    if (map.Tiles[map.Index(x, y)] != Lakpura.Sim.Ground.Road) continue;
+                    Slab(x - 0.03f, y - 0.03f, x + 1.03f, y + 1.03f, 0.010f, new Color32(150, 126, 90, 255));
+                    int h = x * 73 + y * 151;
+                    float cx = x + 0.42f + h % 5 * 0.04f, cy = y + 0.42f + h % 7 * 0.027f;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        bool a = i % 2 == 0, b = i < 2;
+                        byte c = (byte)(178 + (h + i * 37) % 4 * 9);
+                        Slab(a ? x + 0.03f : cx + 0.03f, b ? y + 0.03f : cy + 0.03f, a ? cx - 0.03f : x + 0.97f, b ? cy - 0.03f : y + 0.97f, 0.014f, new Color32(c, (byte)(c - 12), (byte)(c - 42), 255));
+                    }
+                }
+            roads.End();
+        }
+
+        void Slab(float x0, float z0, float x1, float z1, float y, Color32 c) { roads.Quad(new Vector3(x0, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, z0), c); }
 
         /// <summary>The ring of the duel, and the line along which the other king is about to charge.</summary>
         void DrawDuel()
@@ -255,7 +306,7 @@ namespace Lakpura
         }
 
         /// <summary>The ship lies with its bow on the beach. The pack's other buildings already face the camera.</summary>
-        static float BuildingYaw(BuildingType t) { return t == BuildingType.Ship ? 90f : 0f; }
+        static float BuildingYaw(BuildingType t) { return t == BuildingType.Ship ? 90f : t == BuildingType.StatueKing || t == BuildingType.StatueLion || t == BuildingType.StatueElephant ? 205f : t == BuildingType.Moonstone || t == BuildingType.GuardStone ? 45f : 0f; }
 
         void UpdateNode(ResourceNode n, Vector3 right, Vector3 up)
         {
@@ -269,14 +320,14 @@ namespace Lakpura
                 return t;
             });
             // Shrinks as it's used up
-            float s = (0.92f + n.Id * 13 % 10 * 0.02f) * Mathf.Lerp(0.5f, 1f, n.Amount / n.MaxAmount);
+            float s = (0.92f + n.Id * 13 % 10 * 0.02f) * Mathf.Lerp(n.Growing && n.Kind == ResKind.Wood ? 0.22f : 0.5f, 1f, n.Amount / n.MaxAmount);
             v.T.localScale = new Vector3(s, s, s);
         }
 
         /// <summary>The animal itself, which falls on its side and gets smaller as it's used up.</summary>
         void UpdateCarcass(ResourceNode n, Vector3 right, Vector3 up)
         {
-            var v = Get(n, () => Catalog.Get.Spawn(Catalog.UnitModel(n.Carcass, n.Owner), parent));
+            var v = Get(n, () => Catalog.Get.Spawn(n.Mother && n.Carcass == UnitType.Deer ? "Deer_Doe" : Catalog.UnitModel(n.Carcass, n.Owner), parent));
             if (v.Yaw < -900f) { v.Yaw = Mathf.Atan2(n.FaceX, n.FaceZ) * Mathf.Rad2Deg; v.DeadFor = Time.time; }
             bool show = scene == null;
             if (v.T.gameObject.activeSelf != show) v.T.gameObject.SetActive(show);
@@ -389,7 +440,7 @@ namespace Lakpura
                 floor.Frame(b.X, b.Z, b.Width + 0.1f, b.Depth + 0.1f, 0.08f, 0.04f, SelectColor(b.Owner));
                 if (b.HasRally && b.Owner == 0) floor.Ring(new Vector3(b.RallyX, 0.05f, b.RallyZ), 0.25f, 0.1f, new Color32(255, 220, 90, 230));
             }
-            float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Wall ? 1.5f : b.Type == BuildingType.Dagoba ? 4.3f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
+            float top = b.Def.Line && b.Type != BuildingType.Wall || b.Type == BuildingType.Moonstone ? 0.6f : b.Type == BuildingType.Farm || b.Type == BuildingType.Pond || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Wall ? 1.5f : b.Type == BuildingType.Dagoba ? 4.3f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
             var at = new Vector3(b.X, top, b.Z);
             if ((selected && !b.Def.Sacred) || !b.Done || b.RepairTime > 0 || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
             if (b.Type == BuildingType.Watchtower && b.Owner == 0 && b.Done && scene == null)
@@ -422,14 +473,17 @@ namespace Lakpura
 
         void UpdateUnit(Unit u, float dt, Vector3 right, Vector3 up)
         {
+            string model = Catalog.UnitModel(u);
+            if (visuals.TryGetValue(u.Id, out var old) && old.Model != model) Forget(u.Id); // it has grown up
             var v = Get(u, () =>
             {
-                var t = Catalog.Get.Spawn(Catalog.UnitModel(u.Type, u.Owner), parent, u.Owner);
+                var t = Catalog.Get.Spawn(model, parent, u.Owner);
                 return t;
             });
             if (v.Shape == null)
             {
-                v.Puppet = Puppet.Get(Catalog.UnitModel(u.Type, u.Owner));
+                v.Model = model;
+                v.Puppet = Puppet.Get(model);
                 v.Shape = v.T.GetComponentInChildren<MeshFilter>();
             }
             if (v.Yaw < -900f) v.Yaw = Mathf.Atan2(u.FaceX, u.FaceZ) * Mathf.Rad2Deg; // new: no turning on the spot
@@ -466,7 +520,9 @@ namespace Lakpura
             var duel = Sim.Duel != null && u.Id == Sim.Duel.Foe ? Sim.Duel : null;
             if (u.Warning > 0 || (duel != null && duel.Now == Duel.Part.Warn)) { roll = Mathf.Sin(Time.time * 7f) * 5f; lean = -4f; } // swaying, head up
             if (u.Tower != 0) { StandOnTower(v, u); return; }
-            if (v.T.localScale.x != 1f) v.T.localScale = Vector3.one; // down again
+            float full = u.YoungTime > 0 ? Mathf.Lerp(1f, 0.45f, u.YoungTime / Defs.YoungFor) : 1f;
+            if (v.T.localScale.x != full) v.T.localScale = Vector3.one * full; // growing, or down from a tower again
+            if (u.ScoldTime > 0) lean = 14f; // looks at the ground, ashamed
             v.T.position = v.Pos + Vector3.up * bob;
             v.T.rotation = Quaternion.Euler(lean, v.Yaw, roll);
 
