@@ -398,7 +398,7 @@ namespace Lakpura
 
         void PruneSelection()
         {
-            int removed = Selection.RemoveAll(u => u.Dead);
+            int removed = Selection.RemoveAll(u => u.Dead || u.Tower != 0); // up on a tower, they belong to that
             if (removed > 0)
             {
                 selectedIds.Clear();
@@ -416,7 +416,7 @@ namespace Lakpura
             bool soldiers = false;
             foreach (var u in Sim.Units)
             {
-                if (u.Owner != 0) continue;
+                if (u.Owner != 0 || u.Tower != 0) continue;
                 if (((Vector2)Cam.ToScreen(u.X, 0.4f, u.Z) - middle).magnitude > radius) continue;
                 found.Add(u);
                 soldiers |= u.IsMilitary;
@@ -427,7 +427,7 @@ namespace Lakpura
 
         public void SelectArmy()
         {
-            var army = Sim.Units.FindAll(u => u.Owner == 0 && u.IsMilitary);
+            var army = Sim.Units.FindAll(u => u.Owner == 0 && u.IsMilitary && u.Tower == 0);
             if (army.Count == 0) { hud.Toast("No soldiers yet. Build a barracks first"); return; }
             Select(army);
         }
@@ -458,7 +458,7 @@ namespace Lakpura
             float bestD = reach;
             foreach (var u in Sim.Units)
             {
-                if (!Sim.InSight(u)) continue;
+                if (!Sim.InSight(u) || u.Tower != 0) continue;
                 float d = (Cam.ToScreen(u.X, Big(u) ? 0.9f : 0.45f, u.Z) - screen).magnitude;
                 if (Big(u)) d *= 0.6f;
                 if (Selection.Count > 0 && u.Owner != 0 && (HasVillagers || !u.Def.Animal)) d *= 0.7f; // favour enemies when about to command
@@ -498,7 +498,7 @@ namespace Lakpura
                 bool again = Time.unscaledTime - lastTapTime < 0.4f && lastTapType == unit.Type;
                 lastTapTime = Time.unscaledTime;
                 lastTapType = unit.Type;
-                if (again) Select(Sim.Units.FindAll(u => u.Owner == 0 && u.Type == unit.Type && OnScreen(u.X, u.Z)));
+                if (again) Select(Sim.Units.FindAll(u => u.Owner == 0 && u.Type == unit.Type && u.Tower == 0 && OnScreen(u.X, u.Z)));
                 else Select(new List<Unit> { unit });
                 return;
             }
@@ -530,6 +530,11 @@ namespace Lakpura
                 foreach (var u in Selection) drop |= u.IsWorker && u.Carrying;
                 bool useful = HasVillagers && (!building.Done || building.Hp < building.MaxHp || building.Type == BuildingType.Farm || (building.IsDropOff && drop));
                 if (building.Type == BuildingType.Hospital && building.Done) useful |= Selection.Exists(u => u.Hp < u.MaxHp); // off to be healed
+                if (building.Type == BuildingType.Watchtower && building.Done && Selection.Exists(Simulation.CanClimb))
+                {
+                    useful |= Sim.Room(building) > 0;
+                    if (!useful) hud.Toast("This tower is full");
+                }
                 if (!useful) { SelectBuilding(building); return; }
             }
 
@@ -708,6 +713,7 @@ namespace Lakpura
             hud.Toast(b.FullName + " taken down. You get back " + Simulation.TakeDownValue(b).ToWords());
             ClearSelection();
         }
+        public void ComeDown() { Sim.CmdComeDown(0, SelectedBuildingEntity); Sfx.Play(Sound.Order); hud.Refresh(); }
         public void CancelTrain() { Sim.CmdCancelTrain(0, SelectedBuildingEntity); hud.Refresh(); }
 
         public void UseAbility(Unit hero) { Report(Sim.CmdAbility(0, hero)); }

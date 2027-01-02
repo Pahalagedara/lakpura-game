@@ -88,6 +88,8 @@ namespace Lakpura.Sim
         public const int CarryCapacity = 10;
         public const int WallLimit = 30;       // tiles of wall in one go
         public const float BreachSight = 9f;   // how far soldiers look for a wall or gate that keeps them out
+        public const int TowerRoom = 3;        // archers on one watchtower
+        public const float TowerReach = 2f;    // how much further they shoot from up there
         public const float TakeDownRefund = 0.7f; // part of the price that comes back
         public const float SightRange = 8f;
         public const float GuideWaits = 5f, GuideGoesOn = 3f; // how far behind the follower may fall, and how near they must come again
@@ -148,7 +150,7 @@ namespace Lakpura.Sim
             new UnitDef { Name = "Archer", Plural = "Archers", Cost = new Cost(0, 30, 35), TrainTime = 13, Hp = 38, Speed = 2.4f,
                 Damage = 6, Range = 5.5f, Cooldown = 1.6f, Radius = 0.25f, TrainedAt = BuildingType.Barracks, Hint = "Strong against spearmen" },
             new UnitDef { Name = "War Elephant", Plural = "War elephants", Cost = new Cost(90, 0, 70), TrainTime = 22, Hp = 190, Speed = 1.9f,
-                Damage = 14, Range = 1.3f, Cooldown = 1.7f, Radius = 0.55f, TrainedAt = BuildingType.ElephantStable, Hint = "Strong against archers and buildings" },
+                Damage = 14, Range = 1.3f, Cooldown = 1.7f, Radius = 0.55f, TrainedAt = BuildingType.ElephantStable, Hint = "Breaks gates and buildings. Strong against archers" },
             new UnitDef { Name = "Swordsman", Plural = "Swordsmen", Cost = new Cost(50, 0, 25), TrainTime = 13, Hp = 75, Speed = 2.2f,
                 Damage = 9, Range = 1.0f, Cooldown = 1.3f, Radius = 0.28f, TrainedAt = BuildingType.Barracks, Age = 1, Hint = "Strong against spearmen" },
             new UnitDef { Name = "Horseman", Plural = "Horsemen", Cost = new Cost(70, 0, 40), TrainTime = 16, Hp = 95, Speed = 3.6f,
@@ -201,7 +203,7 @@ namespace Lakpura.Sim
             new BuildingDef { Name = "Elephant Stable", Help = "Trains war elephants.", Age = 1,
                 Cost = new Cost(0, 160, 40), Size = 3, BuildTime = 28, Hp = 800,
                 Trains = new[] { UnitType.Elephant } },
-            new BuildingDef { Name = "Watchtower", Help = "Shoots enemies in range.", Age = 1,
+            new BuildingDef { Name = "Watchtower", Help = "Shoots enemies. Up to 3 archers can climb it.", Age = 1,
                 Cost = new Cost(0, 80, 60), Size = 1, BuildTime = 22, Hp = 450,
                 Damage = 9, Range = 7.5f, Cooldown = 1.2f },
             new BuildingDef { Name = "Yakkha Hut", Help = "Home of the people who were here first.", Size = 2, BuildTime = 12, Hp = 300, Fixed = true },
@@ -231,6 +233,7 @@ namespace Lakpura.Sim
         {
             if (target is Building)
             {
+                if (((Building)target).Type == BuildingType.Gate) return attacker == UnitType.Elephant ? 3.5f : attacker == UnitType.Archer ? 0.1f : 0.5f;
                 switch (attacker)
                 {
                     case UnitType.Archer: return 0.25f;

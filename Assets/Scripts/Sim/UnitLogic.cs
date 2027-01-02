@@ -20,6 +20,7 @@ namespace Lakpura.Sim
             u.Working = false;
 
             if (u.Def.Animal) { UpdateAnimal(u, dt); return; }
+            if (u.Tower != 0) { ShootFromTower(u); return; }
 
             switch (u.Order)
             {
@@ -36,7 +37,43 @@ namespace Lakpura.Sim
                 case Order.Return: UpdateReturn(u, dt); break;
                 case Order.Build: UpdateBuild(u, dt); break;
                 case Order.Hunt: UpdateHunt(u, dt); break;
+                case Order.Climb: UpdateClimb(u, dt); break;
             }
+        }
+
+        void UpdateClimb(Unit u, float dt)
+        {
+            var b = Get(u.TargetId) as Building;
+            if (b == null || b.Owner != u.Owner || !b.Done || OnTop(b) >= Defs.TowerRoom || u.PathFails > 3) { Stop(u); return; }
+            if (!Approach(u, b, 0.9f, dt)) return;
+            float x = u.X, z = u.Z;
+            SetOrder(u, Order.Idle, 0);
+            u.Tower = b.Id;
+            u.PostX = x; u.PostZ = z;
+            u.X = b.X; u.Z = b.Z;
+        }
+
+        /// <summary>The arrows come from the tower, so whoever is hit goes for that.</summary>
+        void ShootFromTower(Unit u)
+        {
+            var b = Get(u.Tower) as Building;
+            if (b == null || b.Owner != u.Owner) { BackToPost(u); return; } // it fell, or changed hands
+            if (u.Cooldown <= 0)
+            {
+                u.Cooldown = 0.3f;
+                u.TargetId = 0;
+                var target = TowerTarget(b, u.Def.Range + Defs.TowerReach);
+                if (target != null)
+                {
+                    u.TargetId = target.Id;
+                    u.Cooldown = u.Def.Cooldown;
+                    Shoot(b, target, u.Def.Damage * Defs.Multiplier(u.Type, target) * (u.BoostTime > 0 ? Defs.LionsCallBonus : 1f));
+                }
+            }
+            var aim = Get(u.TargetId);
+            if (aim == null) return;
+            Face(u, aim);
+            u.Working = true;
         }
 
         static void BackToPost(Unit u)
@@ -419,11 +456,11 @@ namespace Lakpura.Sim
             for (int i = 0; i < Units.Count; i++)
             {
                 var a = Units[i];
-                if (a.Dead) continue;
+                if (a.Dead || a.Tower != 0) continue;
                 for (int j = i + 1; j < Units.Count; j++)
                 {
                     var b = Units[j];
-                    if (b.Dead) continue;
+                    if (b.Dead || b.Tower != 0) continue;
                     float min = a.Def.Radius + b.Def.Radius + 0.05f;
                     float dx = b.X - a.X, dz = b.Z - a.Z;
                     if (Math.Abs(dx) >= min || Math.Abs(dz) >= min) continue;

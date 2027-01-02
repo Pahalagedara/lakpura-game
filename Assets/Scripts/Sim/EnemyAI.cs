@@ -66,7 +66,7 @@ namespace Lakpura.Sim
             var villagers = new List<Unit>();
             var army = new List<Unit>();
             foreach (var u in sim.Units)
-                if (!u.Dead && u.Owner == me) { if (u.IsMilitary) army.Add(u); else if (u.IsWorker) villagers.Add(u); }
+                if (!u.Dead && u.Owner == me) { if (u.IsMilitary) { if (u.Tower == 0) army.Add(u); } else if (u.IsWorker) villagers.Add(u); }
 
             AssignVillagers(villagers);
             Defend(army, palace);

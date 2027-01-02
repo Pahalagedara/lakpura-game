@@ -457,6 +457,7 @@ namespace Lakpura
                 else if (b.Def.Trains.Length > 0) s += "\nTap the map to set where units go";
                 else if (b.Type == BuildingType.Hospital && root.Sim.Patients(b) > 0) s += "\nTaking care of " + root.Sim.Patients(b) + (root.Sim.Patients(b) == 1 ? " person" : " people");
                 else if (b.Type == BuildingType.Hospital && root.Sim.WhyNoMedicine(0, b) == null) s += "\nHeals people nearby. Strong medicine: +15% health for everyone";
+                else if (b.Type == BuildingType.Watchtower) s += "\nArchers on top: " + root.Sim.OnTop(b) + " of " + Defs.TowerRoom + (root.Sim.OnTop(b) == 0 ? ". Choose archers, then tap the tower" : "");
                 else if (b.Type == BuildingType.Farm && root.Sim.Drought) s += root.Sim.Watered(b) ? "\nThe wewa keeps it green" : "\nDry. Nothing grows here without a wewa nearby";
                 else if (b.Type == BuildingType.Farm && root.Sim.FarmBonus(b) > 1f) s += "\nWatered by a wewa: +40% food";
                 else s += "\n" + b.Def.Help;
@@ -542,6 +543,7 @@ namespace Lakpura
                 if (root.Sim.WhyNoMedicine(0, b) == null)
                     Add("Strong medicine", Catalog.BuildingIcon(BuildingType.Hospital), Defs.MedicineCost.ToString(), UiKit.Accent, () => p.CanAfford(Defs.MedicineCost), root.Medicine);
                 if (b.Done && b.Def.Trains.Length > 0) Add("Cancel\nlast", null, "", UiKit.Bad, () => b.Queue.Count > 0, root.CancelTrain);
+                if (b.Done && b.Type == BuildingType.Watchtower) Add("Come\ndown", null, "", UiKit.Button, () => root.Sim.OnTop(b) > 0, root.ComeDown);
                 if (root.Sim.WhyKeep(0, b) == null)
                 {
                     bool sure = sureOf == b.Id && Time.unscaledTime < sureUntil;

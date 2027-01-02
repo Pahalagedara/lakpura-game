@@ -57,7 +57,7 @@ namespace Lakpura.Sim
         public bool IsDropOff { get { return Done && (Type == BuildingType.Palace || Type == BuildingType.Storehouse || Type == BuildingType.Ship); } }
     }
 
-    public enum Order { Idle, Move, AttackMove, Attack, Gather, Return, Build, Hunt } // saved, so only ever add to the end
+    public enum Order { Idle, Move, AttackMove, Attack, Gather, Return, Build, Hunt, Climb } // saved, so only ever add to the end
 
     public class Unit : Entity
     {
@@ -77,6 +77,7 @@ namespace Lakpura.Sim
         public float SpotTime;     // seconds this sentry has had someone in view
         public bool Guarding;      // fighting on its own accord, and will return to PostX, PostZ
         public float PostX, PostZ;
+        public int Tower;          // the watchtower it stands on, where nobody can hurt it. It climbed up from PostX, PostZ
         public bool Patrol;        // walks between two points while there is nobody to fight
         public float PatrolX, PatrolZ, PatrolX2, PatrolZ2;
 

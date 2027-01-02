@@ -18,6 +18,7 @@ namespace Lakpura.Sim
             public int id, owner, type, order, target, carryKind, gatherKind, prey;
             public float x, z, hp, destX, destZ, faceX, faceZ, carry, ability, boost, veil, spot, max, calm;
             public bool sentry, patrol, guarding;
+            public int tower;
             public float postX, postZ, px, pz, px2, pz2;
         }
         [Serializable]
@@ -81,7 +82,7 @@ namespace Lakpura.Sim
                     id = u.Id, owner = u.Owner, type = (int)u.Type, order = (int)u.Order, target = u.TargetId, carryKind = (int)u.CarryKind,
                     gatherKind = (int)u.GatherKind, prey = (int)u.Prey, x = u.X, z = u.Z, hp = u.Hp, destX = u.DestX, destZ = u.DestZ, faceX = u.FaceX, faceZ = u.FaceZ,
                     carry = u.CarryAmount, ability = u.AbilityTimer, boost = u.BoostTime,
-                    veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, calm = u.Calm, sentry = u.Sentry,
+                    veil = u.VeilTime, spot = u.SpotTime, max = u.MaxHp, calm = u.Calm, sentry = u.Sentry, tower = u.Tower,
                     guarding = u.Guarding, postX = u.PostX, postZ = u.PostZ, patrol = u.Patrol, px = u.PatrolX, pz = u.PatrolZ, px2 = u.PatrolX2, pz2 = u.PatrolZ2
                 }).ToArray(),
                 buildings = Buildings.FindAll(b => !b.Dead).ConvertAll(b => new SaveData.BuildingData
@@ -146,6 +147,7 @@ namespace Lakpura.Sim
                 u.Guarding = d.guarding; u.PostX = d.postX; u.PostZ = d.postZ;
                 u.Patrol = d.patrol; u.PatrolX = d.px; u.PatrolZ = d.pz; u.PatrolX2 = d.px2; u.PatrolZ2 = d.pz2;
                 if (d.max > 0) u.MaxHp = d.max;
+                if (d.tower != 0) { u.Tower = d.tower; u.X = d.x; u.Z = d.z; }
             }
             sim.nextId = s.nextId;
             if (s.limited) { sim.Allowed = new HashSet<BuildingType>(); foreach (int t in s.allowed) sim.Allowed.Add((BuildingType)t); }

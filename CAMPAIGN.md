@@ -34,7 +34,7 @@ Updated 2 January 2027. `[x]` is done, `[ ]` is still to do. Mark a line here wh
 Finish each step before the next.
 
 1. [x] Walls and gates that the player can build, walls block by block. A mission has to list `Wall` and `Gate` in `allow`; `turned` on a `Spawn` stands a gate along y
-2. [ ] Siege: war elephants break gates, soldiers on watchtowers shoot over walls
+2. [x] Siege: war elephants break gates, soldiers on watchtowers shoot over walls. Only the player's archers climb by themselves so far; a mission can't put the enemy's archers on towers yet
 3. [x] Hero models: Dutugemunu, Elara and the elephant Kandula. Blender file and script: `D:\Project\Graphics\Assets\lakpura`. The duel in step 7 still needs both kings on elephants
 4. [ ] Side choice before the mission, remembered by the campaign
 5. [ ] Dutugemunu's mission: march north, take Vijithapura, duel
@@ -44,6 +44,13 @@ Finish each step before the next.
 9. [ ] Tests that play both sides to the end
 
 Read the ground rules again before writing this chapter. The war is about a throne, both kings are honourable, and neither side is named after a people.
+
+### After chapter 6: the tutorial
+
+- [ ] A tutorial for new players, short lessons that can be skipped and played again from the menu
+  - Villagers: gather food, wood and gold, hunt, build, repair, farm near a wewa
+  - Army: select by circle, move, attack move, which soldier beats which, heal at a hospital or near a monk
+  - Town: houses, training, ages, walls block by block, gates, archers on towers, elephants against gates
 
 ### To do for chapters 7 to 11
 

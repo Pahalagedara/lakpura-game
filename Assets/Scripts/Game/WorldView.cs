@@ -273,7 +273,7 @@ namespace Lakpura
         bool Joins(int x, int y, bool alongX)
         {
             var b = Sim.Map.InBounds(x, y) ? Sim.Get(Sim.Map.Occupant[Sim.Map.Index(x, y)]) as Building : null;
-            return b != null && (b.Type == BuildingType.Wall || (b.Type == BuildingType.Gate && b.Turned != alongX));
+            return b != null && (b.Type == BuildingType.Wall || b.Type == BuildingType.Watchtower || (b.Type == BuildingType.Gate && b.Turned != alongX));
         }
 
         static string WallModel(bool alongX, bool alongZ, out bool turned)
@@ -363,6 +363,11 @@ namespace Lakpura
             float top = b.Type == BuildingType.Farm || b.Type == BuildingType.Reservoir ? 0.6f : b.Type == BuildingType.Wall ? 1.5f : b.Type == BuildingType.Dagoba ? 4.3f : b.Type == BuildingType.Palace || b.Type == BuildingType.Ship ? 3.5f : 2.5f;
             var at = new Vector3(b.X, top, b.Z);
             if ((selected && !b.Def.Sacred) || !b.Done || Flashing(b.Id)) bars.Bar(at, right, up, b.Size * 0.6f, 0.13f, b.Hp / b.MaxHp, HealthColor(b.Hp / b.MaxHp));
+            if (b.Type == BuildingType.Watchtower && b.Owner == 0 && b.Done)
+            {
+                int men = Sim.OnTop(b); // one mark for each archer up there
+                for (int i = 0; i < men; i++) bars.Bar(at + up * 0.32f + right * ((i - (men - 1) * 0.5f) * 0.26f), right, up, 0.14f, 0.14f, 1f, new Color32(255, 220, 90, 255));
+            }
             if (!b.Done) bars.Bar(at - up * 0.24f, right, up, b.Size * 0.6f, 0.1f, b.Progress, new Color32(240, 200, 80, 255));
         }
 
@@ -430,6 +435,8 @@ namespace Lakpura
             else if (u.Moving) { bob = Mathf.Abs(Mathf.Sin(v.Phase)) * 0.06f; roll = Mathf.Sin(v.Phase) * (big ? 3f : 5f); lean = 4f; }
             else if (u.Working) lean = (0.5f + 0.5f * Mathf.Sin(v.Phase)) * (big ? 9f : 20f);
             if (u.Warning > 0) { roll = Mathf.Sin(Time.time * 7f) * 5f; lean = -4f; } // swaying, head up
+            if (u.Tower != 0) { StandOnTower(v, u); return; }
+            if (v.T.localScale.x != 1f) v.T.localScale = Vector3.one; // down again
             v.T.position = v.Pos + Vector3.up * bob;
             v.T.rotation = Quaternion.Euler(lean, v.Yaw, roll);
 
@@ -466,6 +473,17 @@ namespace Lakpura
             }
         }
 
+        /// <summary>Archers on a watchtower look over its rail. There isn't much room, so they're smaller up there.</summary>
+        void StandOnTower(Visual v, Unit u)
+        {
+            int place = 0;
+            foreach (var o in Sim.Units) if (o.Tower == u.Tower && o.Id < u.Id) place++;
+            float a = (225f + (place == 0 ? 0f : place == 1 ? -62f : 62f)) * Mathf.Deg2Rad; // the sides that face the camera
+            v.Pos = new Vector3(u.X, 0, u.Z);
+            v.T.localScale = Vector3.one * 0.66f;
+            v.T.SetPositionAndRotation(new Vector3(u.X + Mathf.Sin(a) * 0.4f, 1.5f, u.Z + Mathf.Cos(a) * 0.4f), Quaternion.Euler(0, v.Yaw, 0));
+        }
+
         /// <summary>How fast the legs have to go for the feet to keep up with the ground.</summary>
         static float StepRate(Unit u, Rig rig)
         {
@@ -494,6 +512,8 @@ namespace Lakpura
             float arc = Mathf.Min(1.4f, p.Total * 0.18f);
             var pos = new Vector3(p.X, 0.7f + Mathf.Sin(t * Mathf.PI) * arc, p.Z);
             dir.y = Mathf.Cos(t * Mathf.PI) * 0.5f;
+            var from = Sim.Get(p.SourceId) as Building;
+            if (from != null) { pos.y += 1.2f * (1f - t); dir.y -= 1.2f / Mathf.Max(1f, p.Total); } // down from the top
             var side = root.Cam.Up * 0.025f;
             var tail = pos - dir * 0.45f;
             floor.Quad(tail - side, pos - side, pos + side, tail + side, new Color32(60, 38, 20, 255));

@@ -183,4 +183,114 @@ public class WallTests
         sim.Players[1].Age = 0;
         Assert.AreEqual("Needs the Kingdom Age", sim.CmdBuild(1, BuildingType.Gate, C, C, new List<Unit>()));
     }
+
+    // ---------------------------------------------------------------- Siege
+
+    static float TimeToBreak(UnitType type, int count)
+    {
+        var gate = sim.SpawnBuilding(0, BuildingType.Gate, C, C, true);
+        var army = new List<Unit>();
+        for (int i = 0; i < count; i++) army.Add(sim.SpawnUnit(1, type, C + i, C - 3));
+        sim.CmdTarget(1, army, gate);
+        float time = 0;
+        for (; time < 300 && !gate.Dead; time += Defs.Tick) sim.Step();
+        foreach (var u in army) u.Dead = true;
+        sim.Step();
+        return time;
+    }
+
+    [Test]
+    public void ElephantsBreakAGateMuchFaster()
+    {
+        float elephants = TimeToBreak(UnitType.Elephant, 2), swords = TimeToBreak(UnitType.Swordsman, 2);
+        Assert.Less(elephants, 30);
+        Assert.Greater(swords, elephants * 3);
+    }
+
+    static Building Tower(int x, int y) { return sim.SpawnBuilding(0, BuildingType.Watchtower, x, y, true); }
+
+    static List<Unit> Archers(int n, float x, float z)
+    {
+        var list = new List<Unit>();
+        for (int i = 0; i < n; i++) list.Add(sim.SpawnUnit(0, UnitType.Archer, x + i * 0.6f, z));
+        return list;
+    }
+
+    [Test]
+    public void ThreeArchersClimbATower_AndComeDownWhereTheyWentUp()
+    {
+        var tower = Tower(C, C);
+        var archers = Archers(4, C - 1, C - 4);
+        var sword = sim.SpawnUnit(0, UnitType.Swordsman, C, C - 5);
+        var all = new List<Unit>(archers) { sword };
+        sim.CmdTarget(0, all, tower);
+        Run(8);
+        Assert.AreEqual(Defs.TowerRoom, sim.OnTop(tower));
+        Assert.AreEqual(0, sword.Tower);
+        Assert.AreEqual(0, sim.Room(tower));
+        sim.CmdComeDown(0, tower);
+        Run(4);
+        Assert.AreEqual(0, sim.OnTop(tower));
+        foreach (var a in archers) { Assert.IsTrue(sim.Map.WalkableAt(a.X, a.Z)); Assert.Less(a.Z, C, "the side they came from"); }
+    }
+
+    [Test]
+    public void ArchersOnATowerShootOverTheWall_AndAreSafeUntilItFalls()
+    {
+        Fort(0, C, C, 4);
+        var tower = Tower(C - 3, C - 3);
+        var archers = Archers(2, C - 1, C - 1);
+        sim.CmdTarget(0, archers, tower);
+        Run(6);
+        Assert.AreEqual(2, sim.OnTop(tower));
+        var foe = sim.SpawnUnit(1, UnitType.Spearman, C - 3, C - 9);
+        sim.CmdMove(1, new List<Unit> { foe }, C - 3, C - 7, true);
+        float hp = foe.Hp;
+        Run(6);
+        Assert.Less(foe.Hp, hp - 15, "more than the tower alone");
+        foreach (var a in archers) Assert.AreEqual(a.MaxHp, a.Hp);
+        foe.Dead = true;
+        tower.Hp = 1;
+        var army = new List<Unit>();
+        for (int i = 0; i < 3; i++) army.Add(sim.SpawnUnit(1, UnitType.Elephant, C - 1 + i, C + 1));
+        sim.CmdTarget(1, army, tower);
+        for (int i = 0; i < 200 && !tower.Dead; i++) sim.Step();
+        Run(0.2f);
+        Assert.IsTrue(tower.Dead);
+        foreach (var a in archers) Assert.AreEqual(0, a.Tower, "down on the ground again");
+    }
+
+    [Test]
+    public void AnOrderBringsAnArcherDown_AndATowerCanStandInAWall()
+    {
+        Fort(0, C, C, 4);
+        Assert.IsNull(sim.CmdBuild(0, BuildingType.Watchtower, C - 4, C - 2, new List<Unit>()));
+        Assert.AreEqual(0, sim.Map.Region(1, C - 4, C - 2), "still closed");
+        var tower = Tower(C, C);
+        var one = Archers(1, C - 1, C - 2);
+        sim.CmdTarget(0, one, tower);
+        Run(5);
+        Assert.AreEqual(tower.Id, one[0].Tower);
+        sim.CmdMove(0, one, C + 2.5f, C + 2.5f, false);
+        Run(5);
+        Assert.AreEqual(0, one[0].Tower);
+        Assert.AreEqual(C + 2.5f, one[0].X, 0.3f);
+    }
+
+    [Test]
+    public void ArchersAreStillOnTheTowerAfterLoading()
+    {
+        var def = Lakpura.Story.Mission("chapter4");
+        sim = MissionRunner.Start(def, null);
+        Building tower = null;
+        for (int y = 10; y < 50 && tower == null; y++) for (int x = 10; x < 50 && tower == null; x++) if (sim.CanPlace(BuildingType.Gate, x, y)) tower = Tower(x, y);
+        var a = sim.SpawnUnit(0, UnitType.Archer, tower.X + 1.5f, tower.Z);
+        sim.CmdTarget(0, new List<Unit> { a }, tower);
+        Run(5);
+        Assert.AreEqual(tower.Id, a.Tower);
+        string json = UnityEngine.JsonUtility.ToJson(sim.Save());
+        var again = Simulation.Load(UnityEngine.JsonUtility.FromJson<SaveData>(json), def);
+        Assert.AreEqual(1, again.OnTop((Building)again.Get(tower.Id)));
+        Assert.AreEqual(json, UnityEngine.JsonUtility.ToJson(again.Save()));
+    }
 }

@@ -59,8 +59,8 @@ namespace Lakpura.Sim
         /// <summary>Who fights on sight. Neutral people fight nobody, and animals are left alone until someone goes after them.</summary>
         public static bool Hostile(int a, int b) { return a >= 0 && b >= 0 && a != b && a != Neutral && b != Neutral && a != Wild && b != Wild; }
 
-        /// <summary>Sacred places, monks and the people with them: nobody attacks these.</summary>
-        public static bool Safe(Entity e) { var b = e as Building; return b != null ? b.Def.Sacred : e is Unit && ((Unit)e).Def.Peaceful; }
+        /// <summary>Sacred places, monks and the people with them, and archers on a tower: nobody attacks these.</summary>
+        public static bool Safe(Entity e) { var b = e as Building; return b != null ? b.Def.Sacred : e is Unit && (((Unit)e).Def.Peaceful || ((Unit)e).Tower != 0); }
 
         /// <summary>Whether this owner's people fight it.</summary>
         public static bool Foe(int owner, Entity e) { return Hostile(owner, e.Owner) && !Safe(e); }
@@ -195,6 +195,7 @@ namespace Lakpura.Sim
             u.Order = order;
             u.TargetId = target;
             u.Guarding = false;
+            u.Tower = 0; // comes down
             ClearPath(u);
             u.PathFails = 0;
             u.Working = false;
@@ -245,6 +246,8 @@ namespace Lakpura.Sim
         {
             if (target == null || target.Dead || AtPeace(target)) return;
             var others = new List<Unit>();
+            var tower = target as Building;
+            int room = tower != null ? Room(tower) : 0;
             foreach (var u in units)
             {
                 if (u.Dead || u.Owner != owner) continue;
@@ -262,9 +265,31 @@ namespace Lakpura.Sim
                     else if (b.IsDropOff && u.Carrying) { SetOrder(u, Order.Return, 0); }
                     else others.Add(u);
                 }
+                else if (room > 0 && b.Owner == owner && CanClimb(u)) { room--; SetOrder(u, Order.Climb, b.Id); }
                 else others.Add(u);
             }
             if (others.Count > 0) CmdMove(owner, others, target.X, target.Z, false);
+        }
+
+        public static bool CanClimb(Unit u) { return u.Def.Ranged && !u.Def.Animal; }
+
+        /// <summary>How many archers stand on a tower.</summary>
+        public int OnTop(Building b) { int n = 0; foreach (var u in Units) if (!u.Dead && u.Tower == b.Id) n++; return n; }
+
+        /// <summary>How many more archers a tower has room for, with those on their way.</summary>
+        public int Room(Building b)
+        {
+            if (b.Type != BuildingType.Watchtower || !b.Done) return 0;
+            int n = Defs.TowerRoom;
+            foreach (var u in Units) if (!u.Dead && (u.Tower == b.Id || (u.Order == Order.Climb && u.TargetId == b.Id))) n--;
+            return Math.Max(0, n);
+        }
+
+        /// <summary>Calls the archers down from a tower, to where they climbed up.</summary>
+        public void CmdComeDown(int owner, Building b)
+        {
+            if (b == null || b.Dead || b.Owner != owner) return;
+            foreach (var u in Units) if (!u.Dead && u.Tower == b.Id) BackToPost(u);
         }
 
         /// <summary>Give the owner to also rule out ground that is still under cloud for them.</summary>
@@ -273,7 +298,7 @@ namespace Lakpura.Sim
             var d = Defs.Of(type);
             for (int y = ty; y < ty + d.Depth(turned); y++)
                 for (int x = tx; x < tx + d.Width(turned); x++)
-                    if (!(Map.Buildable(x, y) || (type == BuildingType.Gate && WallAt(owner, x, y) != null)) || (owner == 0 && !Seen(x, y))) return false;
+                    if (!(Map.Buildable(x, y) || ((type == BuildingType.Gate || type == BuildingType.Watchtower) && WallAt(owner, x, y) != null)) || (owner == 0 && !Seen(x, y))) return false;
             return true;
         }
 
@@ -331,7 +356,7 @@ namespace Lakpura.Sim
             if (!p.CanAfford(d.Cost)) return "Not enough resources";
             if (!CanPlace(type, tx, ty, owner, turned)) return "Can't build there";
             p.Pay(d.Cost);
-            // A gate takes the place of the walls it stands on
+            // A gate or tower takes the place of the walls it stands on
             for (int y = ty; y < ty + d.Depth(turned); y++)
                 for (int x = tx; x < tx + d.Width(turned); x++)
                 {
@@ -657,17 +682,23 @@ namespace Lakpura.Sim
                 if (b.Cooldown <= 0)
                 {
                     b.Cooldown = 0.3f;
-                    Unit target = null;
-                    float best = d.Range;
-                    foreach (var u in Units)
-                    {
-                        if (u.Dead || !(Foe(b.Owner, u) || Menaces(u, b.Owner)) || HiddenFrom(b.Owner, u)) continue;
-                        float dist = EdgeDist(u.X, u.Z, b);
-                        if (dist < best) { best = dist; target = u; }
-                    }
+                    var target = TowerTarget(b, d.Range);
                     if (target != null) { Shoot(b, target, d.Damage); b.Cooldown = d.Cooldown; }
                 }
             }
+        }
+
+        /// <summary>The nearest enemy, or angry animal, that can be shot from a building.</summary>
+        Unit TowerTarget(Building b, float range)
+        {
+            Unit target = null;
+            foreach (var u in Units)
+            {
+                if (u.Dead || !(Foe(b.Owner, u) || Menaces(u, b.Owner)) || HiddenFrom(b.Owner, u)) continue;
+                float dist = EdgeDist(u.X, u.Z, b);
+                if (dist < range) { range = dist; target = u; }
+            }
+            return target;
         }
 
         void Produce(Building b, UnitType type)
